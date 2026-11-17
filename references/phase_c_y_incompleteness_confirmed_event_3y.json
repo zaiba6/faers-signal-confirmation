@@ -1,0 +1,221 @@
+{
+ "rule": "the signal rule: a >= 3, ror_lcl > 1",
+ "target": "confirmed_event_3y",
+ "decision": 117,
+ "recall_used_pct": 35.0,
+ "recall_source": "recall_eval_rescored.json, detection quarters before 2022Q3 (lock-box excluded)",
+ "stratum_miss_rates_pct": {
+  "near": 17.1,
+  "far": 4.2,
+  "none": 0.0
+ },
+ "replicates": 200,
+ "seed": 0,
+ "scope_note": "evaluation only; models are NOT retrained under the simulated Y",
+ "folds": [
+  {
+   "name": "fold1",
+   "test": "2020Q1-2020Q4",
+   "n_test": 34440,
+   "pos_test": 93,
+   "prevalence_test_pct": 0.27,
+   "eligible_rows": 22040,
+   "eligible_by_stratum": {
+    "none": 17926,
+    "near": 2585,
+    "far": 1529
+   },
+   "implied_misses": 173,
+   "misses_drawn": 173,
+   "implied_exceeded_eligible": false,
+   "simulated_prevalence_pct": 0.772,
+   "measured_lift": {
+    "logistic_l2": 4.33,
+    "lightgbm": 2.33,
+    "ror_lcl_baseline": 0.86
+   },
+   "arms": {
+    "uniform": {
+     "logistic_l2": {
+      "median_lift": 1.49,
+      "lo": 1.38,
+      "hi": 1.68
+     },
+     "lightgbm": {
+      "median_lift": 1.25,
+      "lo": 1.15,
+      "hi": 1.42
+     },
+     "ror_lcl_baseline": {
+      "median_lift": 0.92,
+      "lo": 0.85,
+      "hi": 1.02
+     }
+    },
+    "lexically_concentrated": {
+     "logistic_l2": {
+      "median_lift": 1.45,
+      "lo": 1.36,
+      "hi": 1.55
+     },
+     "lightgbm": {
+      "median_lift": 1.27,
+      "lo": 1.16,
+      "hi": 1.43
+     },
+     "ror_lcl_baseline": {
+      "median_lift": 0.95,
+      "lo": 0.88,
+      "hi": 1.06
+     }
+    }
+   }
+  },
+  {
+   "name": "fold2",
+   "test": "2021Q1-2021Q4",
+   "n_test": 29711,
+   "pos_test": 63,
+   "prevalence_test_pct": 0.212,
+   "eligible_rows": 18196,
+   "eligible_by_stratum": {
+    "none": 15024,
+    "near": 2052,
+    "far": 1120
+   },
+   "implied_misses": 117,
+   "misses_drawn": 117,
+   "implied_exceeded_eligible": false,
+   "simulated_prevalence_pct": 0.606,
+   "measured_lift": {
+    "logistic_l2": 3.6,
+    "lightgbm": 1.69,
+    "ror_lcl_baseline": 1.13
+   },
+   "arms": {
+    "uniform": {
+     "logistic_l2": {
+      "median_lift": 1.44,
+      "lo": 1.26,
+      "hi": 1.81
+     },
+     "lightgbm": {
+      "median_lift": 1.15,
+      "lo": 1.03,
+      "hi": 1.38
+     },
+     "ror_lcl_baseline": {
+      "median_lift": 1.02,
+      "lo": 0.91,
+      "hi": 1.43
+     }
+    },
+    "lexically_concentrated": {
+     "logistic_l2": {
+      "median_lift": 1.37,
+      "lo": 1.24,
+      "hi": 2.35
+     },
+     "lightgbm": {
+      "median_lift": 1.13,
+      "lo": 1.03,
+      "hi": 1.26
+     },
+     "ror_lcl_baseline": {
+      "median_lift": 1.06,
+      "lo": 0.94,
+      "hi": 1.34
+     }
+    }
+   }
+  },
+  {
+   "name": "fold3",
+   "test": "2022Q1-2022Q2",
+   "n_test": 13923,
+   "pos_test": 42,
+   "prevalence_test_pct": 0.302,
+   "eligible_rows": 8768,
+   "eligible_by_stratum": {
+    "none": 7304,
+    "near": 926,
+    "far": 538
+   },
+   "implied_misses": 78,
+   "misses_drawn": 78,
+   "implied_exceeded_eligible": false,
+   "simulated_prevalence_pct": 0.862,
+   "measured_lift": {
+    "logistic_l2": 2.29,
+    "lightgbm": 1.56,
+    "ror_lcl_baseline": 2.9
+   },
+   "arms": {
+    "uniform": {
+     "logistic_l2": {
+      "median_lift": 1.23,
+      "lo": 1.07,
+      "hi": 1.49
+     },
+     "lightgbm": {
+      "median_lift": 1.16,
+      "lo": 1.0,
+      "hi": 1.51
+     },
+     "ror_lcl_baseline": {
+      "median_lift": 1.29,
+      "lo": 1.12,
+      "hi": 1.69
+     }
+    },
+    "lexically_concentrated": {
+     "logistic_l2": {
+      "median_lift": 1.21,
+      "lo": 1.06,
+      "hi": 2.26
+     },
+     "lightgbm": {
+      "median_lift": 1.14,
+      "lo": 1.01,
+      "hi": 1.73
+     },
+     "ror_lcl_baseline": {
+      "median_lift": 1.35,
+      "lo": 1.18,
+      "hi": 2.53
+     }
+    }
+   }
+  }
+ ],
+ "pre_committed_reading": {
+  "rule": "the headline stands if the simulated lift's 2.5th percentile stays above the fold's measured random-lift p95 under BOTH arms (decision 117B)",
+  "by_fold": {
+   "fold1": {
+    "noise_floor_p95": 1.35,
+    "logistic_holds_under": {
+     "uniform": true,
+     "lexically_concentrated": true
+    },
+    "holds_under_both": true
+   },
+   "fold2": {
+    "noise_floor_p95": 1.57,
+    "logistic_holds_under": {
+     "uniform": false,
+     "lexically_concentrated": false
+    },
+    "holds_under_both": false
+   },
+   "fold3": {
+    "noise_floor_p95": 1.7,
+    "logistic_holds_under": {
+     "uniform": false,
+     "lexically_concentrated": false
+    },
+    "holds_under_both": false
+   }
+  },
+  "headline_stands": false
+ }
+}

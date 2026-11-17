@@ -1,0 +1,139 @@
+{
+ "purpose": "decision 42's recall estimate re-scored against the current matcher, using the same 90 adjudications; no human was asked anything new",
+ "judged_rows": 90,
+ "judged_rows_not_found_in_current_candidate_set": 4,
+ "not_found_note": "a judged row can vanish if the rebuilt cohort no longer contains that pair or that change; it is dropped from the rate rather than counted as a hit or miss",
+ "decision_42_recall_pct": 33.8,
+ "decision_42_recall_ci95": [
+  3.1,
+  54.5
+ ],
+ "scopes": [
+  {
+   "scope": "all in-window detection quarters (comparable to decision 42)",
+   "precision_used_for_TP": 92.0,
+   "stratum_sizes": {
+    "matched": 9182,
+    "near": 78820,
+    "far": 54103,
+    "none": 1485845,
+    "total": 1627950
+   },
+   "per_stratum": {
+    "near": {
+     "judged_originally": 40,
+     "judged_still_missed": 40,
+     "yes_recovered_by_current_matcher": 0,
+     "yes_still_missed": 6,
+     "miss_rate_pct": 15.0,
+     "stratum_size": 78820,
+     "implied_misses": 11823,
+     "implied_misses_ci": [
+      5565,
+      22915
+     ]
+    },
+    "far": {
+     "judged_originally": 25,
+     "judged_still_missed": 25,
+     "yes_recovered_by_current_matcher": 0,
+     "yes_still_missed": 1,
+     "miss_rate_pct": 4.0,
+     "stratum_size": 54103,
+     "implied_misses": 2164,
+     "implied_misses_ci": [
+      383,
+      10574
+     ]
+    },
+    "none": {
+     "judged_originally": 25,
+     "judged_still_missed": 25,
+     "yes_recovered_by_current_matcher": 0,
+     "yes_still_missed": 0,
+     "miss_rate_pct": 0.0,
+     "stratum_size": 1485845,
+     "implied_misses": 0,
+     "implied_misses_ci": [
+      0,
+      197909
+     ]
+    }
+   },
+   "judged_yes_recovered": 0,
+   "judged_no_now_matched": 0,
+   "judged_no_now_matched_note": "judged NO that the current matcher accepts: new false positives, reported here and NOT folded into recall",
+   "estimated_TP": 8447,
+   "estimated_FN": 13987,
+   "recall_pct": 37.7,
+   "recall_ci95": [
+    3.5,
+    58.7
+   ],
+   "note": "binomial error per stratum only; no adjudication error, and the strata are assumed exhaustive"
+  },
+  {
+   "scope": "detection quarters before 2022Q3 (lock-box excluded)",
+   "precision_used_for_TP": 92.0,
+   "stratum_sizes": {
+    "matched": 8540,
+    "near": 72896,
+    "far": 49737,
+    "none": 1359837,
+    "total": 1491010
+   },
+   "per_stratum": {
+    "near": {
+     "judged_originally": 35,
+     "judged_still_missed": 35,
+     "yes_recovered_by_current_matcher": 0,
+     "yes_still_missed": 6,
+     "miss_rate_pct": 17.1,
+     "stratum_size": 72896,
+     "implied_misses": 12496,
+     "implied_misses_ci": [
+      5906,
+      23824
+     ]
+    },
+    "far": {
+     "judged_originally": 24,
+     "judged_still_missed": 24,
+     "yes_recovered_by_current_matcher": 0,
+     "yes_still_missed": 1,
+     "miss_rate_pct": 4.2,
+     "stratum_size": 49737,
+     "implied_misses": 2072,
+     "implied_misses_ci": [
+      367,
+      10067
+     ]
+    },
+    "none": {
+     "judged_originally": 25,
+     "judged_still_missed": 25,
+     "yes_recovered_by_current_matcher": 0,
+     "yes_still_missed": 0,
+     "miss_rate_pct": 0.0,
+     "stratum_size": 1359837,
+     "implied_misses": 0,
+     "implied_misses_ci": [
+      0,
+      181125
+     ]
+    }
+   },
+   "judged_yes_recovered": 0,
+   "judged_no_now_matched": 0,
+   "judged_no_now_matched_note": "judged NO that the current matcher accepts: new false positives, reported here and NOT folded into recall",
+   "estimated_TP": 7856,
+   "estimated_FN": 14568,
+   "recall_pct": 35.0,
+   "recall_ci95": [
+    3.5,
+    55.6
+   ],
+   "note": "binomial error per stratum only; no adjudication error, and the strata are assumed exhaustive"
+  }
+ ]
+}

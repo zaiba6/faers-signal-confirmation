@@ -90,3 +90,50 @@ administered instead of LEVEMIR".
   fix will move the matched/unmatched boundary; `references/recall_judged.csv` keeps `drug_ai`,
   `pt_clean`, change date and section per row so the weights can be recomputed without
   re-adjudicating.
+
+---
+
+# Addendum — re-scored against the current matcher (2026-11-17)
+
+`scripts/eval_event_recall_rescore.py`, raw numbers in `references/recall_eval_rescored.json`.
+The 90 adjudications above were **not** redone: they are judgements about whether a label change
+confirms an event, which is a property of the text and the PT, not of the matcher. What changed is
+the matcher (decisions 99–101) and the cohort rebuild.
+
+## Result
+
+| scope | matched | near | far | none | est. TP | est. FN | **recall** | 95% CI |
+|---|---|---|---|---|---|---|---|---|
+| decision 42, Oct 2026 | 6,868 | 69,960 | 47,189 | 1,280,105 | 6,318 | 12,381 | **33.8%** | 3.1 – 54.5 |
+| all in-window quarters | 9,182 | 78,820 | 54,103 | 1,485,845 | 8,447 | 13,987 | **37.7%** | 3.5 – 58.7 |
+| pre-lock-box only | 8,540 | 72,896 | 49,737 | 1,359,837 | 7,856 | 14,568 | **35.0%** | 3.5 – 55.6 |
+
+The candidate set is reported twice because it spans every in-window quarter, 2022Q3–2023Q2
+included. Nothing here fits or scores a model, which is the footing decision 42 ran on, but the
+pre-lock-box row is there for a reader who wants the stricter reading — and it is the row the
+phase C sensitivity uses, since every fold tests pre-lock-box quarters.
+
+## The part that matters
+
+**Not one of the seven adjudicated misses was recovered.** `judged_yes_recovered` is 0 in both
+scopes. All of the movement from 33.8% to 37.7% comes from the matched stratum growing, 6,868 →
+9,182, which shrinks the pool the misses are extrapolated over — not from the matcher catching
+anything it used to miss.
+
+So the limitations line saying recall rose "by an unmeasured amount" after the salt-form and
+false-veto fixes was right that it rose and wrong about why. **The six near-stratum defects listed
+above are all still live**, including the two this write-up called straightforward:
+
+1. `OSTEONECROSIS OF JAW` vs "Osteonecrosis of **the** Jaw" — an inserted article breaks the
+   exact-phrase match.
+2. SYMTUZA / `AUTOIMMUNE HEPATITIS` — the phrase is present verbatim and the population veto fires
+   anyway.
+
+**No precision was lost.** Zero judged `no` rows are matched by the current matcher, so none of the
+changes since October bought recall by loosening the matcher.
+
+## What is still not settled
+
+The interval. `none` is still 91% of the candidate set and still 0 of 25, so the lower bound is
+still ~3.5% and the sample-size table above still applies unchanged. Quote the point estimate with
+the upper bound, not the interval.

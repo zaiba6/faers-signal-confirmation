@@ -1,0 +1,79 @@
+{
+ "decision": 123,
+ "target": "confirmed_event_3y",
+ "test_fold": "fold3",
+ "test_window": "2022Q1-2022Q2",
+ "n_test": 13925,
+ "pos_test": 43,
+ "prevalence_pct": 0.3088,
+ "noise_floor_p95": 1.909,
+ "training_windows": {
+  "w2016": {
+   "train": "2016Q1-2016Q4",
+   "n_train": 33875,
+   "pos_train": 275
+  },
+  "w2017": {
+   "train": "2016Q1-2017Q4",
+   "n_train": 65720,
+   "pos_train": 446
+  },
+  "w2018": {
+   "train": "2016Q1-2018Q4",
+   "n_train": 100959,
+   "pos_train": 587
+  }
+ },
+ "specification": "median impute + indicators, standardise, PCA to 3 components, logistic L2 C=1.0 class_weight=balanced; every transform fitted on train rows only",
+ "stability_prediction_level": {
+  "logistic_l2": {
+   "pairwise_spearman": {
+    "w2016~w2017": 0.9386,
+    "w2016~w2018": 0.9207,
+    "w2017~w2018": 0.9601
+   },
+   "minimum": 0.9207,
+   "mean": 0.9398
+  },
+  "pca3": {
+   "pairwise_spearman": {
+    "w2016~w2017": 0.9953,
+    "w2016~w2018": 0.998,
+    "w2017~w2018": 0.9947
+   },
+   "minimum": 0.9947,
+   "mean": 0.996
+  }
+ },
+ "performance_fold3": {
+  "logistic_l2": {
+   "auprc": 0.00658,
+   "lift": 2.131,
+   "auroc": 0.6708,
+   "p_at_100": 0.0,
+   "clears_noise_floor": true
+  },
+  "pca3": {
+   "auprc": 0.0106,
+   "lift": 3.431,
+   "auroc": 0.6922,
+   "p_at_100": 0.03,
+   "clears_noise_floor": true
+  }
+ },
+ "paired_pca3_minus_logistic": {
+  "unit": "drug",
+  "draws_usable": 2000,
+  "point": 1.3,
+  "lo": -0.911,
+  "hi": 7.408,
+  "p_pca3_better": 0.852,
+  "excludes_zero_against_pca3": false
+ },
+ "pre_committed_reading": {
+  "rule": "both must hold: (1) minimum pairwise Spearman higher for pca3 than for the primary logistic; (2) pca3 clears fold 3's noise floor AND the paired interval does not exclude zero against it",
+  "stability_holds": true,
+  "non_inferiority_holds": true,
+  "verdict": "pca3 becomes a pre-registered SECONDARY specification; the primary model for the lock-box is unchanged"
+ }
+}

@@ -1,6 +1,6 @@
 """Leakage audit. Run BEFORE trusting any model number; exits 1 if any check fails.
 
-Run: /usr/local/bin/python3 scripts/audit_leakage.py [T1|T2|T3]
+Run: /usr/local/bin/python3 scripts/audit_leakage.py [--rule evans|strict]
 
 Checks
  1  no outcome-derived column reaches the model's feature list
@@ -19,7 +19,11 @@ from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "data/processed"
-RULE = (sys.argv[1] if len(sys.argv) > 1 else "T1").upper()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import rule_from_argv, artifact, describe, LABEL
+RULE = rule_from_argv(sys.argv)          # 'signal' unless --rule says otherwise
+FEAT = artifact(str(P / "features"), RULE, ".parquet")
+CT = artifact(str(P / "confirmation_target"), RULE, ".parquet")
 SPLIT = "2020Q4"
 N_SAMPLE = 300
 SEED = 7
@@ -35,7 +39,7 @@ def feature_cols(df):
 
 
 con = duckdb.connect()
-f = con.execute(f"select * from read_parquet('{P}/features_{RULE}.parquet')").df()
+f = con.execute(f"select * from read_parquet('{FEAT}')").df()
 cols = feature_cols(f)
 
 # 1 ---------------------------------------------------------------- outcome columns excluded
@@ -68,7 +72,7 @@ d = int((~np.isclose(chk.frac_serious.fillna(-1), chk.recomputed_frac_serious.fi
 
 # 3 ------------------------------------------------- no case counted after the detection quarter
 future = con.execute(f"""
- select count(*) n from read_parquet('{P}/features_{RULE}.parquet') t
+ select count(*) n from read_parquet('{FEAT}') t
  where t.n_cases is not null and t.n_cases > (
    select count(*) from read_parquet('{P}/ps_drug_event_cases.parquet') l
     join read_parquet('{P}/case_table.parquet') c on c.caseid=l.caseid and c.in_counting_universe
@@ -95,12 +99,12 @@ ok = tr.detection_quarter.max() < te.detection_quarter.min()
 (notes if ok else fails).append(
     f"check5 split temporal: train<={tr.detection_quarter.max()} test>={te.detection_quarter.min()} -> {ok}")
 
-print(f"=== leakage audit {RULE} ===")
+print(f"=== leakage audit: {LABEL[RULE]} ===")
 for n in notes: print("  PASS", n)
 for n in fails: print("  FAIL", n)
 rep = dict(rule=RULE, passed=not fails, notes=notes, fails=fails,
            known_limitation="Case content comes from the latest version but is placed in the "
                             "init_fda_dt quarter (DECISIONS.md), so the counting universe itself "
                             "carries a documented look-ahead this audit cannot remove.")
-(ROOT / "references" / f"leakage_audit_{RULE}.json").write_text(json.dumps(rep, indent=1))
+(ROOT / "references" / artifact("leakage_audit", RULE, ".json")).write_text(json.dumps(rep, indent=1))
 sys.exit(1 if fails else 0)

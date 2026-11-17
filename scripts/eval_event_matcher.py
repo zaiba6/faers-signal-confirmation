@@ -5,7 +5,7 @@ Run: /usr/local/bin/python3 scripts/eval_event_matcher.py sample   -> writes the
      /usr/local/bin/python3 scripts/eval_event_matcher.py score    -> reads judgements, scores
 
 Candidate set = every (pair, risk-section SrLC change for that drug within 3 years of detection)
-for rule T1, which is the widest. The matcher's job on each candidate is a yes/no: does this label
+under the signal rule, which is the widest. The matcher's job on each candidate is a yes/no: does this label
 change address THIS pair's event? Strata are the matcher's own answer, so precision comes from the
 matched stratum and recall needs both, reweighted by stratum size.
 """
@@ -36,7 +36,7 @@ def candidates(con):
     changes, _ = map_drugs(con)
     con.register("ch", changes)
     pairs = con.execute(f"""select drug_ai, pt_clean, detection_quarter
-        from read_parquet('{P}/detected_pairs_T1.parquet') where status='in_window'""").df()
+        from read_parquet('{P}/detected_pairs.parquet') where status='in_window'""").df()
     pairs["detect_dt"] = pairs.detection_quarter.map(quarter_end)
     con.register("pr", pairs)
     j = con.execute("""

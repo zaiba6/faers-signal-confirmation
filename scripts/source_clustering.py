@@ -20,7 +20,7 @@ THE RULE, fixed before measurement:
 
 Both conditions are needed. burst_share alone would kill ordinary small pairs: a pair
 with a = 3 that happens to have all three reports in one quarter is unremarkable, and at
-the detection thresholds in use (a >= 3 for T1) most pairs are small. Requiring at least
+the detection thresholds in use (a >= 3 under the signal rule) most pairs are small. Requiring at least
 10 cases in the burst restricts the rule to pairs where a single episode is large enough
 to drive the statistic on its own.
 

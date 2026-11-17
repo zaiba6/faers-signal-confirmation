@@ -50,7 +50,7 @@ def candidates(con):
     changes, _ = map_drugs(con)
     con.register("ch", changes)
     pairs = con.execute(f"""select drug_ai, pt_clean, detection_quarter
-        from read_parquet('{P}/detected_pairs_T1.parquet') where status='in_window'""").df()
+        from read_parquet('{P}/detected_pairs.parquet') where status='in_window'""").df()
     pairs["detect_dt"] = pairs.detection_quarter.map(quarter_end)
     con.register("pr", pairs)
     j = con.execute("""

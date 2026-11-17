@@ -78,7 +78,7 @@ d2s = {r.drug_ai: [x for x in str(r.setids).split(";") if x] for r in m.itertupl
 multi = {d: s for d, s in d2s.items() if len(s) > 1}
 
 bl = duckdb.connect().execute(
-    f"select * from read_parquet('{ROOT}/data/processed/baseline_label_T1.parquet')").df()
+    f"select * from read_parquet('{ROOT}/data/processed/baseline_label.parquet')").df()
 # Only pairs the rule could actually answer. A null already_labelled means the baseline text was
 # unavailable, and those rows leave the cohort anyway; asking whether a sibling would have answered
 # is a different question (coverage, not bias) and is not what decision 81 pre-registered.

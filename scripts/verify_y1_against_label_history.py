@@ -53,7 +53,7 @@ con = duckdb.connect()
 out = []
 for drug, pt, brand, dq in PAIRS:
     row = con.execute(f"""select first_confirm_date, a from read_parquet(
-        '{ROOT}/data/processed/confirmation_target_T1.parquet')
+        '{ROOT}/data/processed/confirmation_target.parquet')
         where drug_ai = ? and pt_clean = ?""", [drug, pt]).df()
     confirm = pd.to_datetime(row.first_confirm_date[0]) if len(row) else None
     det_end = qend(dq)

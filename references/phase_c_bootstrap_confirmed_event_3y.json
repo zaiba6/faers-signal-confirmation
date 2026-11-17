@@ -1,0 +1,376 @@
+{
+ "rule": "the signal rule: a >= 3, ror_lcl > 1",
+ "target": "confirmed_event_3y",
+ "draws": 2000,
+ "seed": 0,
+ "method": "nonparametric bootstrap over test rows; one index set per draw, shared by every model, so model differences are paired",
+ "lift_denominator": "observed test prevalence, held fixed across draws",
+ "hyperparameters": {
+  "logistic_C": 1.0,
+  "lightgbm_n_estimators": 100,
+  "tuned": false
+ },
+ "status": "development folds; the lock-box was not read",
+ "folds": [
+  {
+   "name": "fold1",
+   "train": "2016Q1-2016Q4",
+   "test": "2020Q1-2020Q4",
+   "n_test": 34440,
+   "pos_test": 93,
+   "n_drugs": 1315,
+   "n_drugs_with_a_positive": 72,
+   "prevalence_test_pct": 0.27,
+   "bootstrap": {
+    "row": {
+     "unit": "row",
+     "n_units": 34440,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0117,
+        "lo": 0.0047,
+        "hi": 0.0384
+       },
+       "lift": {
+        "point": 4.33,
+        "lo": 1.74,
+        "hi": 14.23
+       },
+       "auroc": {
+        "point": 0.7002,
+        "lo": 0.6484,
+        "hi": 0.7515
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0063,
+        "lo": 0.0045,
+        "hi": 0.0106
+       },
+       "lift": {
+        "point": 2.33,
+        "lo": 1.68,
+        "hi": 3.92
+       },
+       "auroc": {
+        "point": 0.6852,
+        "lo": 0.6252,
+        "hi": 0.7413
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0023,
+        "lo": 0.0018,
+        "hi": 0.0032
+       },
+       "lift": {
+        "point": 0.86,
+        "lo": 0.67,
+        "hi": 1.18
+       },
+       "auroc": {
+        "point": 0.4259,
+        "lo": 0.3653,
+        "hi": 0.491
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.0054,
+       "lo": -0.0028,
+       "hi": 0.0315
+      },
+      "lift": {
+       "point": 2.0,
+       "lo": -1.04,
+       "hi": 11.65
+      },
+      "auroc": {
+       "point": 0.015,
+       "lo": -0.0428,
+       "hi": 0.0738
+      },
+      "p_logistic_better_auprc": 0.78,
+      "p_logistic_better_auroc": 0.692
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.4259,
+      "lo": 0.3653,
+      "hi": 0.491,
+      "excludes_0_5": true
+     }
+    },
+    "drug": {
+     "unit": "drug",
+     "n_units": 1315,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0117,
+        "lo": 0.0046,
+        "hi": 0.0385
+       },
+       "lift": {
+        "point": 4.33,
+        "lo": 1.7,
+        "hi": 14.27
+       },
+       "auroc": {
+        "point": 0.7002,
+        "lo": 0.6508,
+        "hi": 0.7491
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0063,
+        "lo": 0.0041,
+        "hi": 0.0111
+       },
+       "lift": {
+        "point": 2.33,
+        "lo": 1.51,
+        "hi": 4.13
+       },
+       "auroc": {
+        "point": 0.6852,
+        "lo": 0.621,
+        "hi": 0.7444
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0023,
+        "lo": 0.0017,
+        "hi": 0.0033
+       },
+       "lift": {
+        "point": 0.86,
+        "lo": 0.64,
+        "hi": 1.23
+       },
+       "auroc": {
+        "point": 0.4259,
+        "lo": 0.3629,
+        "hi": 0.4872
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.0054,
+       "lo": -0.0032,
+       "hi": 0.0319
+      },
+      "lift": {
+       "point": 2.0,
+       "lo": -1.18,
+       "hi": 11.82
+      },
+      "auroc": {
+       "point": 0.015,
+       "lo": -0.0462,
+       "hi": 0.078
+      },
+      "p_logistic_better_auprc": 0.767,
+      "p_logistic_better_auroc": 0.698
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.4259,
+      "lo": 0.3629,
+      "hi": 0.4872,
+      "excludes_0_5": true
+     }
+    }
+   }
+  },
+  {
+   "name": "fold2",
+   "train": "2016Q1-2017Q4",
+   "test": "2021Q1-2021Q4",
+   "n_test": 29711,
+   "pos_test": 63,
+   "n_drugs": 1376,
+   "n_drugs_with_a_positive": 58,
+   "prevalence_test_pct": 0.212,
+   "bootstrap": {
+    "row": {
+     "unit": "row",
+     "n_units": 29711,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0076,
+        "lo": 0.0039,
+        "hi": 0.0167
+       },
+       "lift": {
+        "point": 3.6,
+        "lo": 1.85,
+        "hi": 7.87
+       },
+       "auroc": {
+        "point": 0.6589,
+        "lo": 0.5875,
+        "hi": 0.7286
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0036,
+        "lo": 0.0024,
+        "hi": 0.0065
+       },
+       "lift": {
+        "point": 1.69,
+        "lo": 1.11,
+        "hi": 3.07
+       },
+       "auroc": {
+        "point": 0.6106,
+        "lo": 0.5387,
+        "hi": 0.6771
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0024,
+        "lo": 0.0016,
+        "hi": 0.0051
+       },
+       "lift": {
+        "point": 1.13,
+        "lo": 0.77,
+        "hi": 2.39
+       },
+       "auroc": {
+        "point": 0.4828,
+        "lo": 0.408,
+        "hi": 0.5628
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.004,
+       "lo": 0.0006,
+       "hi": 0.012
+      },
+      "lift": {
+       "point": 1.91,
+       "lo": 0.28,
+       "hi": 5.65
+      },
+      "auroc": {
+       "point": 0.0483,
+       "lo": -0.0135,
+       "hi": 0.1113
+      },
+      "p_logistic_better_auprc": 0.991,
+      "p_logistic_better_auroc": 0.93
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.4828,
+      "lo": 0.408,
+      "hi": 0.5628,
+      "excludes_0_5": false
+     }
+    },
+    "drug": {
+     "unit": "drug",
+     "n_units": 1376,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0076,
+        "lo": 0.0039,
+        "hi": 0.0175
+       },
+       "lift": {
+        "point": 3.6,
+        "lo": 1.82,
+        "hi": 8.25
+       },
+       "auroc": {
+        "point": 0.6589,
+        "lo": 0.5888,
+        "hi": 0.7312
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0036,
+        "lo": 0.0025,
+        "hi": 0.0063
+       },
+       "lift": {
+        "point": 1.69,
+        "lo": 1.16,
+        "hi": 2.95
+       },
+       "auroc": {
+        "point": 0.6106,
+        "lo": 0.5409,
+        "hi": 0.6815
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0024,
+        "lo": 0.0017,
+        "hi": 0.0049
+       },
+       "lift": {
+        "point": 1.13,
+        "lo": 0.78,
+        "hi": 2.31
+       },
+       "auroc": {
+        "point": 0.4828,
+        "lo": 0.4107,
+        "hi": 0.5629
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.004,
+       "lo": 0.0005,
+       "hi": 0.0129
+      },
+      "lift": {
+       "point": 1.91,
+       "lo": 0.22,
+       "hi": 6.08
+      },
+      "auroc": {
+       "point": 0.0483,
+       "lo": -0.0087,
+       "hi": 0.1109
+      },
+      "p_logistic_better_auprc": 0.992,
+      "p_logistic_better_auroc": 0.947
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.4828,
+      "lo": 0.4107,
+      "hi": 0.5629,
+      "excludes_0_5": false
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 """Baseline models for signal confirmation. Temporal split, expanding-window CV inside train.
 
-Run: /usr/local/bin/python3 scripts/fit_models.py [T1] [confirmed_event_3y|confirmed_drug_3y]
+Run: /usr/local/bin/python3 scripts/fit_models.py [confirmed_event_3y|confirmed_drug_3y] [--rule evans|strict]
 Out: references/model_results_<rule>_<target>.json
      figures/model_pr_<rule>_<target>.png, figures/model_calibration_<rule>_<target>.png
 
@@ -30,12 +30,18 @@ import lightgbm as lgb
 ROOT = Path(__file__).resolve().parents[1]
 P, REF, FIG = ROOT / "data/processed", ROOT / "references", ROOT / "figures"
 FIG.mkdir(exist_ok=True)
-RULE = (sys.argv[1] if len(sys.argv) > 1 else "T1").upper()
-TARGET = sys.argv[2] if len(sys.argv) > 2 else "confirmed_event_3y"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import rule_from_argv, artifact, describe, LABEL
+RULE = rule_from_argv(sys.argv)          # 'signal' unless --rule says otherwise
+FEAT = artifact(str(P / "features"), RULE, ".parquet")
+CT = artifact(str(P / "confirmation_target"), RULE, ".parquet")
+# The target is the first positional argument that is not a rule key or a flag, so
+# both `fit_models.py confirmed_drug_3y` and a bare run work.
+TARGET = next((a for a in sys.argv[1:] if a.startswith("confirmed_")), "confirmed_event_3y")
 SPLIT, CV_CUTS = "2020Q4", [("2017Q4", "2018"), ("2018Q4", "2019"), ("2019Q4", "2020")]
 OUTCOME = ("confirmed_", "first_confirm", "days_to_confirm", "dsc_drug", "s921_drug")
 
-f = duckdb.connect().execute(f"select * from read_parquet('{P}/features_{RULE}.parquet')").df()
+f = duckdb.connect().execute(f"select * from read_parquet('{FEAT}')").df()
 drop = {"drug_ai", "pt_clean", "detection_quarter", "first_quarter_at_3"}
 COLS = [c for c in f.columns if c not in drop and not any(p in c for p in OUTCOME)]
 # A filter applied to the cohort can leave its own flag constant: source_clustered is 0
@@ -100,7 +106,7 @@ for k, m in models.items():
 rng = np.random.default_rng(0)
 scores["prevalence_baseline"] = rng.random(len(yte))     # no information, by construction
 
-res = {"rule": RULE, "target": TARGET, "n_train": len(tr), "n_test": len(te),
+res = {"rule": describe(RULE), "target": TARGET, "n_train": len(tr), "n_test": len(te),
        "pos_train": int(ytr.sum()), "pos_test": int(yte.sum()),
        "prevalence_train_pct": round(100 * prev_tr, 3), "prevalence_test_pct": round(100 * prev_te, 3),
        "cv_logistic_ap_by_C": cv_log, "chosen_C": best_C,
@@ -124,9 +130,9 @@ for k in ("lightgbm", "logistic_l2"):
     plt.plot(rc, pr, label=f"{k} (AP={res['models'][k]['auprc']:.3f})")
 plt.axhline(prev_te, ls="--", c="grey", label=f"test prevalence ({100*prev_te:.2f}%)")
 plt.xlabel("Recall"); plt.ylabel("Precision"); plt.yscale("log")
-plt.title(f"Precision-recall, {RULE} {TARGET}\ntest = detection 2021Q1-2023Q2, n={len(te):,}")
+plt.title(f"Precision-recall, {LABEL[RULE]}, {TARGET}\ntest = detection 2021Q1-2023Q2, n={len(te):,}")
 plt.legend(fontsize=8); plt.tight_layout()
-plt.savefig(FIG / f"model_pr_{RULE}_{TARGET}.png", dpi=150); plt.close()
+plt.savefig(FIG / artifact(f"model_pr", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
 
 plt.figure(figsize=(5.5, 5))
 for k in ("lightgbm", "logistic_l2"):
@@ -135,10 +141,10 @@ for k in ("lightgbm", "logistic_l2"):
 plt.plot([0, max(scores['lightgbm'].max(), 0.01)], [0, max(scores['lightgbm'].max(), 0.01)], "--", c="grey", label="perfect")
 plt.axhline(prev_te, ls=":", c="red", lw=1, label="test prevalence")
 plt.xlabel("Mean predicted probability"); plt.ylabel("Observed fraction positive")
-plt.title(f"Calibration, {RULE} {TARGET}"); plt.legend(fontsize=8); plt.tight_layout()
-plt.savefig(FIG / f"model_calibration_{RULE}_{TARGET}.png", dpi=150); plt.close()
+plt.title(f"Calibration, {LABEL[RULE]}, {TARGET}"); plt.legend(fontsize=8); plt.tight_layout()
+plt.savefig(FIG / artifact("model_calibration", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
 
 imp = sorted(zip(COLS, models["lightgbm"].feature_importances_), key=lambda x: -x[1])[:15]
 res["lightgbm_top_features"] = [(c, int(v)) for c, v in imp]
-(REF / f"model_results_{RULE}_{TARGET}.json").write_text(json.dumps(res, indent=1))
+(REF / artifact("model_results", RULE, f"_{TARGET}.json")).write_text(json.dumps(res, indent=1))
 print(json.dumps({k: v for k, v in res.items() if k != "features"}, indent=1))

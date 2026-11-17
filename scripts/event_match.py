@@ -107,7 +107,7 @@ def _is_soc_heading(text, m):
 # MedDRA writes PTs in British English; US prescribing information does not. Without this,
 # DYSPNOEA can never match "dyspnea", DIARRHOEA never matches "diarrhea" and OEDEMA
 # PERIPHERAL never matches "peripheral edema". Measured before the fix: 1,383 PTs carrying
-# 34,393 T1 signals (9.8% of the cohort) confirmed at 0.12% against 1.23% for the rest,
+# 34,393 signals (9.8% of the cohort) confirmed at 0.12% against 1.23% for the rest,
 # a tenfold deficit on some of the most commonly labelled events there are.
 # Each entry maps a British fragment to a pattern accepting both spellings. Applied to the
 # ESCAPED pattern, longest first, so the digraph rules cannot cut a word-level rule in half.

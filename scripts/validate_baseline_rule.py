@@ -57,7 +57,7 @@ def context(sid, ver, pt, width=170):
 
 if __name__ == "__main__":
     con = duckdb.connect()
-    bl = ROOT / "data/processed/baseline_label_T1.parquet"
+    bl = ROOT / "data/processed/baseline_label.parquet"
     if not bl.exists():
         raise SystemExit(f"missing {bl}: run phase_b2_label_history.py --step rule first")
     # LEFT JOIN, not an inner one. The rows the rule EXCLUDES (already_labelled = 1) are
@@ -69,11 +69,11 @@ if __name__ == "__main__":
         select b.*, t.confirmed_event_3y as y, p.a, p.ror
         from read_parquet('{bl}') b
         join (select drug_ai, pt_clean, detection_quarter, max(a) as a, max(ror) as ror
-              from read_parquet('{ROOT}/data/processed/detected_pairs_T1.parquet')
+              from read_parquet('{ROOT}/data/processed/detected_pairs.parquet')
               where status = 'in_window' group by 1,2,3) p
           on p.drug_ai = b.drug_ai and p.pt_clean = b.pt_clean
          and p.detection_quarter = b.detection_quarter
-        left join read_parquet('{ROOT}/data/processed/confirmation_target_T1.parquet') t
+        left join read_parquet('{ROOT}/data/processed/confirmation_target.parquet') t
           on t.drug_ai = b.drug_ai and t.pt_clean = b.pt_clean
          and t.detection_quarter = b.detection_quarter
         where b.already_labelled is not null""").df()

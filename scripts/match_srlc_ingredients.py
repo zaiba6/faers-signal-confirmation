@@ -20,6 +20,14 @@ DECANOATE|AXETIL|ARGININE|LYSINE|MEGLUMINE|OXALATE|LACTATE|GLUCONATE|HEMIHYDRATE
 SALT_RE = re.compile(r"\b(" + SALTS.replace("\n", "") + r")\b")
 
 
+
+# Decision 107: one rule by default. `--with-sensitivity` also builds the stricter rules, whose
+# artifacts carry a _sensitivity_<key> suffix so a rerun can never overwrite the headline.
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import PRIMARY, RULES, artifact
+RULE_KEYS = list(RULES) if "--with-sensitivity" in _sys.argv else [PRIMARY]
+
 def comps(s, strip):
     s = (s or "").upper().strip()
     parts = [p.strip() for p in re.split(r"[;\\/,]|\bAND\b", s) if p.strip()]
@@ -34,7 +42,7 @@ def comps(s, strip):
 
 def main():
     con = duckdb.connect()
-    fa = con.sql(" union ".join(f"select drug_ai, '{t}' t from '{P}/detected_pairs_{t}.parquet'" for t in ("T1", "T2", "T3"))).df()
+    fa = con.sql(" union ".join(f"select drug_ai, '{k}' t from '{artifact(str(P / 'detected_pairs'), k, '.parquet')}'" for k in RULE_KEYS)).df()
     fdrugs = fa.groupby("drug_ai").t.agg(lambda x: ",".join(sorted(set(x)))).reset_index()
     ex, nrm, comp_ix = {}, {}, {}
     for d in fdrugs.drug_ai:

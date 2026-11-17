@@ -1,0 +1,250 @@
+{
+ "rule": "the signal rule: a >= 3, ror_lcl > 1",
+ "target": "confirmed_event_3y",
+ "method": "exact Shapley values for a linear model: phi_j = beta_j * (z_j - mean_background(z_j)) on the imputed+scaled matrix; background = the fold's own test set",
+ "groups": {
+  "disproportionality": [
+   "ror",
+   "ror_lcl",
+   "prr",
+   "chi2",
+   "q_value",
+   "log_ror",
+   "log_prr"
+  ],
+  "volume": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "log_a",
+   "n_cases",
+   "drug_sum_a",
+   "event_sum_a",
+   "a_growth_1q",
+   "a_growth_1q_rel"
+  ],
+  "report quality": [
+   "frac_death",
+   "frac_serious",
+   "frac_hcp",
+   "frac_consumer",
+   "frac_lawyer",
+   "burst_share"
+  ],
+  "context": [
+   "drug_n_events",
+   "event_n_drugs",
+   "drug_event_share",
+   "event_drug_share",
+   "n_quarters_observed",
+   "is_combo",
+   "frac_us",
+   "median_age",
+   "frac_female"
+  ]
+ },
+ "status": "development folds; the lock-box was not read",
+ "folds": [
+  {
+   "name": "fold1",
+   "train": "2016Q1-2016Q4",
+   "test": "2020Q1-2020Q4",
+   "n_test": 34440,
+   "pos_test": 93,
+   "groups": {
+    "disproportionality": {
+     "mean_abs_shap": 0.7413,
+     "share_pct": 24.4,
+     "corr_with_log_odds": 0.996,
+     "direction": "raises the predicted probability"
+    },
+    "volume": {
+     "mean_abs_shap": 0.4687,
+     "share_pct": 15.4,
+     "corr_with_log_odds": -0.002,
+     "direction": "lowers the predicted probability"
+    },
+    "report quality": {
+     "mean_abs_shap": 0.3051,
+     "share_pct": 10.0,
+     "corr_with_log_odds": 0.007,
+     "direction": "raises the predicted probability"
+    },
+    "context": {
+     "mean_abs_shap": 1.5218,
+     "share_pct": 50.1,
+     "corr_with_log_odds": 0.044,
+     "direction": "raises the predicted probability"
+    }
+   },
+   "top_features": [
+    {
+     "feature": "drug_n_events",
+     "group": "context",
+     "mean_abs_shap": 1.2588,
+     "coef": -0.995
+    },
+    {
+     "feature": "event_sum_a",
+     "group": "volume",
+     "mean_abs_shap": 1.2294,
+     "coef": -0.99
+    },
+    {
+     "feature": "c",
+     "group": "volume",
+     "mean_abs_shap": 0.9033,
+     "coef": 0.729
+    },
+    {
+     "feature": "chi2",
+     "group": "disproportionality",
+     "mean_abs_shap": 0.7354,
+     "coef": -2.723
+    },
+    {
+     "feature": "ror_lcl",
+     "group": "disproportionality",
+     "mean_abs_shap": 0.5661,
+     "coef": 2.261
+    },
+    {
+     "feature": "event_n_drugs",
+     "group": "context",
+     "mean_abs_shap": 0.4897,
+     "coef": 0.443
+    },
+    {
+     "feature": "prr",
+     "group": "disproportionality",
+     "mean_abs_shap": 0.3276,
+     "coef": -1.253
+    },
+    {
+     "feature": "missingindicator_a_growth_1q_rel",
+     "group": "volume",
+     "mean_abs_shap": 0.2948,
+     "coef": -0.316
+    }
+   ]
+  },
+  {
+   "name": "fold2",
+   "train": "2016Q1-2017Q4",
+   "test": "2021Q1-2021Q4",
+   "n_test": 29711,
+   "pos_test": 63,
+   "groups": {
+    "disproportionality": {
+     "mean_abs_shap": 0.1234,
+     "share_pct": 6.1,
+     "corr_with_log_odds": 0.376,
+     "direction": "raises the predicted probability"
+    },
+    "volume": {
+     "mean_abs_shap": 0.3984,
+     "share_pct": 19.8,
+     "corr_with_log_odds": 0.567,
+     "direction": "raises the predicted probability"
+    },
+    "report quality": {
+     "mean_abs_shap": 0.3314,
+     "share_pct": 16.5,
+     "corr_with_log_odds": 0.156,
+     "direction": "raises the predicted probability"
+    },
+    "context": {
+     "mean_abs_shap": 1.1546,
+     "share_pct": 57.5,
+     "corr_with_log_odds": 0.818,
+     "direction": "raises the predicted probability"
+    }
+   },
+   "top_features": [
+    {
+     "feature": "event_sum_a",
+     "group": "volume",
+     "mean_abs_shap": 0.9501,
+     "coef": -0.742
+    },
+    {
+     "feature": "drug_sum_a",
+     "group": "volume",
+     "mean_abs_shap": 0.9164,
+     "coef": -1.028
+    },
+    {
+     "feature": "drug_n_events",
+     "group": "context",
+     "mean_abs_shap": 0.8703,
+     "coef": -0.78
+    },
+    {
+     "feature": "c",
+     "group": "volume",
+     "mean_abs_shap": 0.7865,
+     "coef": 0.615
+    },
+    {
+     "feature": "b",
+     "group": "volume",
+     "mean_abs_shap": 0.6421,
+     "coef": 0.78
+    },
+    {
+     "feature": "event_n_drugs",
+     "group": "context",
+     "mean_abs_shap": 0.4849,
+     "coef": 0.421
+    },
+    {
+     "feature": "log_ror",
+     "group": "disproportionality",
+     "mean_abs_shap": 0.4403,
+     "coef": -0.579
+    },
+    {
+     "feature": "log_prr",
+     "group": "disproportionality",
+     "mean_abs_shap": 0.4346,
+     "coef": 0.571
+    }
+   ]
+  }
+ ],
+ "stability": {
+  "group_share_pct": {
+   "disproportionality": {
+    "fold1": 24.4,
+    "fold2": 6.1,
+    "abs_diff": 18.3
+   },
+   "volume": {
+    "fold1": 15.4,
+    "fold2": 19.8,
+    "abs_diff": 4.4
+   },
+   "report quality": {
+    "fold1": 10.0,
+    "fold2": 16.5,
+    "abs_diff": 6.5
+   },
+   "context": {
+    "fold1": 50.1,
+    "fold2": 57.5,
+    "abs_diff": 7.4
+   }
+  },
+  "max_group_share_shift_pct": 18.3,
+  "rank_correlation_group_shares": 0.4,
+  "rank_correlation_feature_level": 0.456,
+  "direction_agrees": {
+   "disproportionality": true,
+   "volume": false,
+   "report quality": true,
+   "context": true
+  },
+  "read_as": "group shares that move little across folds are what the model genuinely leans on; a feature-level correlation far below the group-level one is the collinearity the grouping exists to absorb"
+ }
+}

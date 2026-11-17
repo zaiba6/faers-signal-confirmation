@@ -4,7 +4,7 @@ Run: /usr/local/bin/python3 scripts/export_sample_rows.py
 Out: figures/sample_rows.csv, figures/sample_rows.md, figures/sample_rows.png,
      results/sample_rows_checks.json
 
-Reads data/processed/features_T1.parquet and joins confirmation_target_T1.parquet only to read
+Reads data/processed/features.parquet and joins confirmation_target.parquet only to read
 first_confirm_date, so that a confirmation dated before its own detection would be visible.
 Nothing is written back to data/.
 """
@@ -34,14 +34,14 @@ NON_CLINICAL = (r"PRODUCT USE|OFF LABEL|DRUG INEFFECTIVE|WRONG |INCORRECT |ACCID
 Y = "confirmed_event_3y"
 
 con = duckdb.connect()
-f = con.execute(f"select * from read_parquet('{P}/features_T1.parquet')").df()
+f = con.execute(f"select * from read_parquet('{P}/features.parquet')").df()
 tg = con.execute(f"""select drug_ai, pt_clean, detection_quarter, first_confirm_date, days_to_confirm
-                     from read_parquet('{P}/confirmation_target_T1.parquet')""").df()
+                     from read_parquet('{P}/confirmation_target.parquet')""").df()
 f = f.merge(tg, on=["drug_ai", "pt_clean", "detection_quarter"], how="left")
 
 # ---------------------------------------------------------------- dataset level
 checks = dict(
-    dataset="data/processed/features_T1.parquet",
+    dataset="data/processed/features.parquet",
     rows=len(f), y1=int(f[Y].sum()), y0=int((f[Y] == 0).sum()),
     pct_confirmed=round(100 * f[Y].mean(), 3),
     detection_range=[f.detection_quarter.min(), f.detection_quarter.max()],
@@ -56,7 +56,7 @@ checks = dict(
 # ---------------------------------------------------------------- sample
 # Use the pre-registered rule (scripts/nonclinical_pts.py, decisions 68 and 79) rather
 # than this file's own regex, so the slide shows the same cohort the pipeline built. The
-# rebuild has since run, so this filter is now a no-op on features_T1 and is kept as a
+# rebuild has since run, so this filter is now a no-op on the built features and is kept as a
 # guard: if a later build stops applying it, the sample will not quietly start showing
 # product-use terms. The NON_CLINICAL regex above is dead and stays only as a record of
 # what the first, keyword-only attempt looked like.
@@ -180,12 +180,12 @@ plt.close()
 # readability filter for this table only, and Y is the pre-decision-74 definition.
 (FIG / "sample_rows_caption.txt").write_text(
     f"Illustrative rows only, drawn with a >= {MIN_A} so \"% serious\" is a meaningful "
-    f"fraction. The cohort threshold is unchanged (T1: a >= 3).\n\n"
+    f"fraction. The cohort threshold is unchanged (a >= 3).\n\n"
     "Y = 1 means the event was ABSENT from the drug's label at the detection quarter and a "
     "safety labelling change named it within the next 36 months. The baseline check "
     "(decisions 74-78, 99-101) reads the DailyMed label version in force at detection; pairs "
     "whose label already carried the event are dropped from the cohort rather than scored, so "
-    "no row here is a restatement of something already known. Applying that rule cut T1 from "
+    "no row here is a restatement of something already known. Applying that rule cut the cohort from "
     "349,242 rows and 3,912 positives to 241,443 and 966 (1.12% -> 0.400%): 69.7% of the old "
     "positives were events the label already carried.\n\n"
     "Two known limits of the baseline check, both measured: its hand-checked accuracy is 28/30 "
@@ -198,7 +198,7 @@ rowchecks = []
 for i, r in samp.iterrows():
     issues = []
     if not (r.ror_lcl > 1):
-        issues.append(f"ror_lcl={r.ror_lcl:.2f} is not > 1, which the T1 rule requires")
+        issues.append(f"ror_lcl={r.ror_lcl:.2f} is not > 1, which the signal rule requires")
     if r.a < MIN_A:
         issues.append("a below the floor")
     if not (r.ror >= r.ror_lcl):

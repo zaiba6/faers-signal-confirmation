@@ -17,7 +17,7 @@ TARGET = "confirmed_event_3y"
 
 con = duckdb.connect()
 d = con.execute(f"""select detection_quarter, {TARGET} as y
-                    from read_parquet('{ROOT}/data/processed/confirmation_target_T1.parquet')""").df()
+                    from read_parquet('{ROOT}/data/processed/confirmation_target.parquet')""").df()
 d["qi"] = d.detection_quarter.str[:4].astype(int) * 4 + d.detection_quarter.str[-1].astype(int)
 QMIN, QMAX = d.qi.min(), d.qi.max()
 GAP_Q = H_MONTHS // 3

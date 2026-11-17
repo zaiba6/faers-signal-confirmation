@@ -20,7 +20,11 @@ OUT = ROOT / "results/phase_a"
 OUT.mkdir(parents=True, exist_ok=True)
 NET = "--no-network" not in sys.argv
 DATA_END_Q = "2026Q2"                      # last FAERS quarter in the counting universe
-RULES = ("T1", "T2", "T3")
+# Decision 107: one rule by default; --with-sensitivity also does the stricter ones.
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import PRIMARY, RULES, artifact
+RULE_KEYS = list(RULES) if "--with-sensitivity" in _sys.argv else [PRIMARY]
 R = {}
 
 
@@ -47,15 +51,15 @@ R["provenance"] = dict(
     python=platform.python_version(),
     packages={m: __import__(m).__version__ for m in ("duckdb", "pandas", "numpy", "sklearn", "lightgbm")},
     files={f.name: dict(bytes=f.stat().st_size, sha256=sha(f)) for f in sorted(
-        [P / f"detected_pairs_{t}.parquet" for t in RULES] +
-        [P / f"confirmation_target_{t}.parquet" for t in RULES] +
+        [Path(artifact(str(P / "detected_pairs"), t, ".parquet")) for t in RULE_KEYS] +
+        [Path(artifact(str(P / "confirmation_target"), t, ".parquet")) for t in RULE_KEYS] +
         [L / "s2_label_changes.parquet"])})
 
 # ---------------------------------------------------------------- A1
 a1 = {}
-for t in RULES:
+for t in RULE_KEYS:
     d = con.execute(f"""select status, substr(detection_quarter,1,4) yr, count(*) n
-        from read_parquet('{P}/detected_pairs_{t}.parquet') where status <> 'never'
+        from read_parquet('{artifact(str(P / "detected_pairs"), t, ".parquet")}') where status <> 'never'
         group by 1,2 order by 2,1""").df()
     a1[t] = dict(by_status=d.groupby("status").n.sum().to_dict(),
                  pre_window_by_year=d[d.status == "pre_window"].set_index("yr").n.to_dict(),
@@ -72,12 +76,12 @@ R["A1"] = a1
 # ---------------------------------------------------------------- A2
 end = q_end(DATA_END_Q)
 budget = {}
-for t in RULES:
+for t in RULE_KEYS:
     d = con.execute(f"""select drug_ai, pt_clean, detection_quarter, status
-        from read_parquet('{P}/detected_pairs_{t}.parquet') where status <> 'never'""").df()
+        from read_parquet('{artifact(str(P / "detected_pairs"), t, ".parquet")}') where status <> 'never'""").df()
     d["dq_end"] = d.detection_quarter.map(q_end)
     d["yr"] = d.detection_quarter.str[:4]
-    tg = con.execute(f"select drug_ai, pt_clean, detection_quarter, confirmed_event_1y, confirmed_event_2y, confirmed_event_3y from read_parquet('{P}/confirmation_target_{t}.parquet')").df()
+    tg = con.execute(f"select drug_ai, pt_clean, detection_quarter, confirmed_event_1y, confirmed_event_2y, confirmed_event_3y from read_parquet('{artifact(str(P / "confirmation_target"), t, ".parquet")}')").df()
     d = d.merge(tg, on=["drug_ai", "pt_clean", "detection_quarter"], how="left")
     rows = []
     for H, col in ((12, "confirmed_event_1y"), (24, "confirmed_event_2y"), (36, "confirmed_event_3y")):
@@ -90,21 +94,21 @@ for t in RULES:
                              prevalence_pct=round(100 * f[col].fillna(0).mean(), 3) if len(f) else None,
                              distinct_ingredients=int(g.drug_ai.nunique())))
     budget[t] = rows
-    pd.DataFrame(rows).to_csv(OUT / f"a2_budget_{t}.csv", index=False)
+    pd.DataFrame(rows).to_csv(OUT / artifact("a2_budget", t, ".csv"), index=False)
 R["A2"] = {t: dict(usable_window={H: dict(
     last_followable_quarter=max([r["year"] for r in budget[t] if r["H_months"] == H and r["followable"] > 0], default=None),
     total_followable=sum(r["followable"] for r in budget[t] if r["H_months"] == H),
     total_positives=sum(r["positives"] for r in budget[t] if r["H_months"] == H))
-    for H in (12, 24, 36)}) for t in RULES}
+    for H in (12, 24, 36)}) for t in RULE_KEYS}
 
 # ---------------------------------------------------------------- A3
 a3 = con.execute(f"""select count(*) as n_rows, count(distinct drug_ai) as distinct_drug_ai,
-    sum(is_combo::int) as combo_rows from read_parquet('{P}/detected_pairs_T1.parquet')""").df().to_dict("records")[0]
-a3["distinct_drug_ai_in_window"] = con.execute(f"select count(distinct drug_ai) from read_parquet('{P}/confirmation_target_T1.parquet')").fetchone()[0]
-a3["external_id_columns_present"] = [c for c in con.execute(f"select * from read_parquet('{P}/detected_pairs_T1.parquet') limit 0").df().columns
+    sum(is_combo::int) as combo_rows from read_parquet('{P}/detected_pairs.parquet')""").df().to_dict("records")[0]
+a3["distinct_drug_ai_in_window"] = con.execute(f"select count(distinct drug_ai) from read_parquet('{P}/confirmation_target.parquet')").fetchone()[0]
+a3["external_id_columns_present"] = [c for c in con.execute(f"select * from read_parquet('{P}/detected_pairs.parquet') limit 0").df().columns
                                      if any(k in c.lower() for k in ("rxcui", "setid", "unii", "ndc", "appl"))]
 a3["pairs_per_ingredient"] = con.execute(f"""select median(n), max(n), avg(n) from
-    (select drug_ai, count(*) n from read_parquet('{P}/confirmation_target_T1.parquet') group by 1)""").fetchone()
+    (select drug_ai, count(*) n from read_parquet('{P}/confirmation_target.parquet') group by 1)""").fetchone()
 R["A3"] = a3
 
 # ---------------------------------------------------------------- A4

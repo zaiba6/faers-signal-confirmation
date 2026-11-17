@@ -1,6 +1,7 @@
 """Features for the confirmation classifier, every one frozen at the pair's detection quarter.
 
-Run: /usr/local/bin/python3 scripts/build_features.py [T1|T2|T3]   (default T1)
+Run: /usr/local/bin/python3 scripts/build_features.py [--rule evans|strict]
+     Default is the signal rule (decision 107); the others are sensitivity reruns.
 Out: data/processed/features_<rule>.parquet  + references/features_data_dictionary.md
 
 THE FREEZE RULE: a feature may use a case only if its init_quarter <= the pair's detection
@@ -14,8 +15,12 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "data/processed"
-RULE = (sys.argv[1] if len(sys.argv) > 1 else "T1").upper()
-OUT = P / f"features_{RULE}.parquet"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import rule_from_argv, artifact, describe, LABEL
+RULE = rule_from_argv(sys.argv)          # 'signal' unless --rule says otherwise
+FEAT = artifact(str(P / "features"), RULE, ".parquet")
+CT = artifact(str(P / "confirmation_target"), RULE, ".parquet")
+OUT = Path(FEAT)
 
 SQL = f"""
 -- ALLOWLIST. Every column that reaches the feature table is named here and at the final
@@ -27,7 +32,7 @@ with tgt as (
     select drug_ai, pt_clean, detection_quarter, a, b, c, d, ror, ror_lcl, prr, chi2, q_value,
            burst_share, source_clustered,
            confirmed_event_3y, confirmed_drug_3y, confirmed_event_strict
-    from read_parquet('{P}/confirmation_target_{RULE}.parquet')
+    from read_parquet('{CT}')
 ),
 -- the pair's own count history, never past its detection quarter
 hist as (

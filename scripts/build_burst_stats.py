@@ -47,11 +47,19 @@ copy (
 ) to '{out}' (format parquet)
 """
 
+
+# Decision 107: one rule by default. `--with-sensitivity` also builds the stricter rules, whose
+# artifacts carry a _sensitivity_<key> suffix so a rerun can never overwrite the headline.
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import PRIMARY, RULES, artifact
+RULE_KEYS = list(RULES) if "--with-sensitivity" in _sys.argv else [PRIMARY]
+
 if __name__ == "__main__":
     con = duckdb.connect()
-    for tag in ("T1", "T2", "T3"):
-        out = P / f"burst_stats_{tag}.parquet"
-        con.execute(SQL.format(tgt=P / f"detected_pairs_{tag}.parquet",
+    for tag in RULE_KEYS:
+        out = Path(artifact(str(P / "burst_stats"), tag, ".parquet"))
+        con.execute(SQL.format(tgt=artifact(str(P / "detected_pairs"), tag, ".parquet"),
                                cases=P / "ps_drug_event_cases.parquet",
                                share=BURST_SHARE, minn=BURST_MIN_N, out=out))
         r = con.execute(f"""select count(*) n, sum(source_clustered) f,

@@ -22,6 +22,12 @@ DELAY = 1.0
 _last = [0.0]
 
 
+# Decision 107: one rule by default; --with-sensitivity also does the stricter ones.
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import PRIMARY, RULES, artifact
+RULE_KEYS = list(RULES) if "--with-sensitivity" in _sys.argv else [PRIMARY]
+
 def get(path, **params):
     w = DELAY - (time.monotonic() - _last[0])
     if w > 0:
@@ -119,7 +125,7 @@ def step_size():
     import duckdb
     con = duckdb.connect()
     pairs = con.execute(f"""select drug_ai, detection_quarter, count(*) n
-        from read_parquet('{ROOT}/data/processed/confirmation_target_T1.parquet')
+        from read_parquet('{ROOT}/data/processed/confirmation_target.parquet')
         group by 1,2""").df()
     m = pd.read_csv(ROOT / "results/phase_b1/b1_drug_to_setid_clean.csv")
     d2s = {r.drug_ai: [x for x in str(r.setids).split(";") if x] for r in m.itertuples()}
@@ -147,7 +153,7 @@ def step_size():
         if not before:
             # The primary has no version predating detection. Rather than lose the pair to
             # decision 77, fall back to any other set id of the same drug that does. This
-            # recovers 16,228 T1 pairs for 189 extra downloads, and it matters because the
+            # recovers 16,228 pairs for 189 extra downloads, and it matters because the
             # loss is time-trended: without the fallback 18.6% of 2016 detections have no
             # baseline against 6.4% of 2023, which would thin the train period more than
             # the test period. With it, 11.3% against 4.7%. Chosen on coverage and
@@ -158,7 +164,7 @@ def step_size():
             # taking the baseline from one registration while the confirmation comes from
             # another can make an event look newly added when the other label carried it
             # all along. Same principle as decisions 65 and 70, applied to the fallback.
-            # Cost 4,109 T1 pairs; the no-baseline trend goes 11.3-4.7 to 13.6-4.8,
+            # Cost 4,109 pairs; the no-baseline trend goes 11.3-4.7 to 13.6-4.8,
             # against 18.6-6.4 with no fallback at all.
             papps = sid2app.get(s, set())
             alt = [x for x in d2s[r.drug_ai]
@@ -270,7 +276,8 @@ def baseline_for(drug, cut, hist, d2s, prim, sid2app):
     return s, max(before, key=lambda x: x[0])[1]
 
 
-def step_rule(tag="T1"):
+def step_rule(tag=None):
+    tag = tag or PRIMARY
     """Was the event already in a counted section of the label in force at detection?"""
     import pandas as pd, duckdb
     sys.path.insert(0, str(Path(__file__).parent))
@@ -287,7 +294,7 @@ def step_rule(tag="T1"):
 
     con = duckdb.connect()
     pairs = con.execute(f"""select distinct drug_ai, pt_clean, detection_quarter
-        from read_parquet('{ROOT}/data/processed/detected_pairs_{tag}.parquet')
+        from read_parquet('{artifact(str(ROOT / "data/processed/detected_pairs"), tag, ".parquet")}')
         where status = 'in_window'""").df()
 
     rxc, seccache, out = {}, {}, []
@@ -329,7 +336,7 @@ def step_rule(tag="T1"):
                                     "baseline_setid", "baseline_version",
                                     "already_labelled", "baseline_section"])
     con.register("df", df)
-    o = ROOT / f"data/processed/baseline_label_{tag}.parquet"
+    o = Path(artifact(str(ROOT / "data/processed/baseline_label"), tag, ".parquet"))
     con.execute(f"COPY df TO '{o}' (FORMAT PARQUET)")
     n = len(df)
     print(f"pairs {n:,}")
@@ -340,6 +347,6 @@ def step_rule(tag="T1"):
 
 
 if __name__ == "__main__" and STEP == "rule":
-    for _tag in ("T1", "T2", "T3"):
+    for _tag in RULE_KEYS:
         print(f"=== {_tag} ===", flush=True)
         step_rule(_tag)

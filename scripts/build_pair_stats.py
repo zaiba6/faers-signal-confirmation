@@ -4,7 +4,7 @@
 Input : data/processed/ps_drug_event_cases.parquet (counting universe = init_quarter >= 2014Q3, flag in_counting_universe = 1)
 Output: data/processed/pair_quarter_counts.parquet   drug_ai, pt_clean, quarter, a, b, c, d, is_combo
         data/processed/pair_quarter_stats.parquet    counts + ROR/CI, PRR, chi2, p_value, q_value, cell_corrected
-        data/processed/detected_pairs_{T1,T2,T3}.parquet
+        data/processed/detected_pairs.parquet  (+ _sensitivity_* under --with-sensitivity)
         references/sanity_check_3.md                 checks + numbers + samples
 Nothing else is touched (no labels, no modeling, DuckDB raw copy untouched).
 Run: python scripts/build_pair_stats.py
@@ -47,11 +47,12 @@ def qindex_sql(col):
 
 
 QLAB_SQL = "(CAST(2014 + (qi + 2) // 4 AS VARCHAR) || 'Q' || CAST((qi + 2) % 4 + 1 AS VARCHAR))"
-THRESHOLDS = {
-    "T1": ("lenient: a >= 3, ror_lcl > 1", "a >= 3 AND ror_lcl > 1"),
-    "T2": ("Evans: a >= 3, PRR >= 2, chi2 >= 4", "a >= 3 AND prr >= 2 AND chi2 >= 4"),
-    "T3": ("strict: a >= 5, ror_lcl > 1, q_value < 0.05", "a >= 5 AND ror_lcl > 1 AND q_value < 0.05"),
-}
+# Decision 107: the rule definitions live in scripts/signal_rule.py so there is one copy.
+# By default only the signal rule is detected; --with-sensitivity also builds the stricter two.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import PRIMARY, RULES, artifact
+RULE_KEYS = list(RULES) if "--with-sensitivity" in sys.argv else [PRIMARY]
+THRESHOLDS = {k: RULES[k] for k in RULE_KEYS}
 
 
 def gb_free():
@@ -177,7 +178,7 @@ def build_detection(con, rep, stats):
     con.execute("CREATE TEMP TABLE all_pairs AS SELECT drug_ai, pt_clean, max(is_combo) AS is_combo FROM st GROUP BY 1, 2")
     rep["pairs_ever_a_ge_3"] = con.execute("SELECT count(*) FROM all_pairs").fetchone()[0]
     for name, (desc, rule) in THRESHOLDS.items():
-        out = PROC / f"detected_pairs_{name}.parquet"
+        out = Path(artifact(str(PROC / "detected_pairs"), name, ".parquet"))
         con.execute(f"""COPY (
             WITH first_hit AS (SELECT * EXCLUDE (rn) FROM (SELECT *, row_number() OVER (PARTITION BY drug_ai, pt_clean ORDER BY quarter) rn FROM st WHERE {rule}) WHERE rn = 1)
             SELECT p.drug_ai, p.pt_clean, p.is_combo::TINYINT AS is_combo, h.quarter AS detection_quarter,
@@ -193,16 +194,20 @@ def build_detection(con, rep, stats):
             "per_year": {r[0]: r[1] for r in con.execute(f"SELECT substr(detection_quarter, 1, 4), count(*) FROM {D} WHERE status = 'in_window' GROUP BY 1 ORDER BY 1").fetchall()},
             "pre_window_by_quarter": {r[0]: r[1] for r in con.execute(f"SELECT detection_quarter, count(*) FROM {D} WHERE status = 'pre_window' GROUP BY 1 ORDER BY 1").fetchall()},
         }
-    # overlap between thresholds among in_window pairs
-    con.execute(f"""CREATE TEMP TABLE ov AS SELECT a.drug_ai, a.pt_clean, a.status s1, b.status s2, c.status s3
-        FROM '{PROC}/detected_pairs_T1.parquet' a JOIN '{PROC}/detected_pairs_T2.parquet' b USING (drug_ai, pt_clean) JOIN '{PROC}/detected_pairs_T3.parquet' c USING (drug_ai, pt_clean)""")
-    rep["detection_overlap_in_window"] = {
-        "T1 only": con.execute("SELECT count(*) FROM ov WHERE s1='in_window' AND s2<>'in_window' AND s3<>'in_window'").fetchone()[0],
-        "T2 only": con.execute("SELECT count(*) FROM ov WHERE s2='in_window' AND s1<>'in_window' AND s3<>'in_window'").fetchone()[0],
-        "T3 only": con.execute("SELECT count(*) FROM ov WHERE s3='in_window' AND s1<>'in_window' AND s2<>'in_window'").fetchone()[0],
-        "T1&T2&T3": con.execute("SELECT count(*) FROM ov WHERE s1='in_window' AND s2='in_window' AND s3='in_window'").fetchone()[0],
-        "T3 subset of T1": con.execute("SELECT count(*) FROM ov WHERE s3<>'never' AND s1='never'").fetchone()[0],
-    }
+    # Overlap between rules, only when a --with-sensitivity run actually built all three.
+    # With one rule there is nothing to overlap, and the old unconditional join would fail on
+    # files that no longer exist.
+    if len(RULE_KEYS) == 3:
+        f = {k: artifact(str(PROC / "detected_pairs"), k, ".parquet") for k in RULE_KEYS}
+        con.execute(f"""CREATE TEMP TABLE ov AS SELECT a.drug_ai, a.pt_clean, a.status s1, b.status s2, c.status s3
+            FROM '{f["signal"]}' a JOIN '{f["evans"]}' b USING (drug_ai, pt_clean) JOIN '{f["strict"]}' c USING (drug_ai, pt_clean)""")
+        rep["detection_overlap_in_window"] = {
+            "signal only": con.execute("SELECT count(*) FROM ov WHERE s1='in_window' AND s2<>'in_window' AND s3<>'in_window'").fetchone()[0],
+            "evans only": con.execute("SELECT count(*) FROM ov WHERE s2='in_window' AND s1<>'in_window' AND s3<>'in_window'").fetchone()[0],
+            "strict only": con.execute("SELECT count(*) FROM ov WHERE s3='in_window' AND s1<>'in_window' AND s2<>'in_window'").fetchone()[0],
+            "all three": con.execute("SELECT count(*) FROM ov WHERE s1='in_window' AND s2='in_window' AND s3='in_window'").fetchone()[0],
+            "strict subset of signal": con.execute("SELECT count(*) FROM ov WHERE s3<>'never' AND s1='never'").fetchone()[0],
+        }
 
 
 # ----------------------------------------------------------------------------- checks
@@ -341,7 +346,7 @@ def main():
     for k in rep["detection"]:
         chk[f"top20_{k}"] = con.execute(f"""SELECT drug_ai, pt_clean, is_combo, detection_quarter, a, b, c, d, ror, ror_lcl, prr, chi2, q_value
                                             FROM '{PROC}/detected_pairs_{k}.parquet' WHERE status = 'in_window' ORDER BY ror_lcl DESC LIMIT 20""").df()
-    chk["samples"] = {f: sample(con, PROC / f"{f}.parquet") for f in ["pair_quarter_counts", "pair_quarter_stats", "detected_pairs_T1", "detected_pairs_T2", "detected_pairs_T3"]}
+    chk["samples"] = {f: sample(con, PROC / f"{f}.parquet") for f in ["pair_quarter_counts", "pair_quarter_stats"] + [artifact("detected_pairs", k) for k in RULE_KEYS]}
     for f in TMP.glob("*.parquet"):
         f.unlink()
     try:

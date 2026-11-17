@@ -1,7 +1,7 @@
 source,n_pairs,pct_of_eligible
-"SrLC label change (event-matched, = the target)",3424,0.94
-DSC within 3y (drug-level flag),5176,1.42
-Section 921 'labeling changed' (drug-level flag),94463,25.99
-SrLC event-match AND DSC,67,0.02
-SrLC event-match AND 921,1151,0.32
-SrLC event-match only (neither flag),2262,0.62
+"SrLC label change (event-matched, = the target)",966,0.4
+DSC within 3y (drug-level flag),4064,1.68
+Section 921 'labeling changed' (drug-level flag),69885,28.94
+SrLC event-match AND DSC,32,0.01
+SrLC event-match AND 921,390,0.16
+SrLC event-match only (neither flag),568,0.24

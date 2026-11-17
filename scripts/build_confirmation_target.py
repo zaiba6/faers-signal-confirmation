@@ -44,6 +44,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 from match_srlc_ingredients import comps, SALT_RE   # same normalisation as the drug-level match
 
 
+
+# Decision 107: one rule by default. `--with-sensitivity` also builds the stricter rules, whose
+# artifacts carry a _sensitivity_<key> suffix so a rerun can never overwrite the headline.
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import PRIMARY, RULES, artifact
+RULE_KEYS = list(RULES) if "--with-sensitivity" in _sys.argv else [PRIMARY]
+
 def raw_components(s):
     """Split a product string into its ingredient components WITHOUT salt stripping."""
     return [c.strip() for c in re.split(r"[;\\/,]| AND ", str(s).upper()) if c.strip()]
@@ -82,7 +90,7 @@ def quarter_end(q):
 def map_drugs(con):
     """SrLC label-change rows -> FAERS drug_ai. Returns a long table (one row per change x drug_ai)."""
     fdrugs = con.execute(" union ".join(
-        f"select distinct drug_ai from read_parquet('{P}/detected_pairs_{t}.parquet')" for t in ("T1", "T2", "T3")
+        f"select distinct drug_ai from read_parquet('{artifact(str(P / 'detected_pairs'), k, '.parquet')}')" for k in RULE_KEYS
     )).df().drug_ai.tolist()
     # Index FAERS drugs by their component SET. A label may only confirm a pair when it describes
     # the same product, so the match requires the same components and the same component count.
@@ -151,10 +159,10 @@ def main():
 
     report = {"definitions": dict(risk_sections=list(RISK), primary_years=PRIMARY, years=list(YEARS),
                                  eligible_status="in_window", clock="end of detection quarter")}
-    for t in ("T1", "T2", "T3"):
+    for t in RULE_KEYS:
         pairs = con.execute(f"""
             select drug_ai, pt_clean, detection_quarter, a, b, c, d, ror, ror_lcl, prr, chi2, q_value
-            from read_parquet('{P}/detected_pairs_{t}.parquet') where status = 'in_window'""").df()
+            from read_parquet('{artifact(str(P / 'detected_pairs'), t, '.parquet')}') where status = 'in_window'""").df()
         # Non-clinical PTs leave the cohort entirely (scripts/nonclinical_pts.py, decision 68).
         # They are product-use, efficacy and medication-error terms, not clinical effects of a drug,
         # and they confirm at 0.028% against 1.120% for the rest, so they would act as free

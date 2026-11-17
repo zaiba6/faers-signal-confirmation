@@ -1,0 +1,182 @@
+
+==========================================================================================
+[1] EMPAGLIFLOZIN  |  PT = GANGRENE  |  detected 2017Q3  |  label v7
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[2] CABOTEGRAVIR\RILPIVIRINE  |  PT = INJECTION SITE PAIN  |  detected 2021Q1  |  label v2
+  <adverse_reactions> [injection site] Depressive disorders [see Warnings and Precautions ( 5.4 )] The most common adverse reactions (Grades 1 to 4) observed in ≥2% of subjects receiving CABENUVA were injection site reactions, pyrexia, fatigue, headache, musculoskeletal pain, nausea, sleep disorder
+  <adverse_reactions> [injection-site] Non-injection-site-related adverse events leading to discontinuation and occurring in more than 1 subject were headache, diarrhea, hepatitis A, and acute hepatitis B (all with an incidence less than 1%).
+  <adverse_reactions> [injection site] Adverse Reactions a (Grades 1 to 4) Reported in at Least 2% of Subjects with HIV-1 Infection in FLAIR and ATLAS Trials (Week 48 Pooled Analyses) Adverse Reactions Cabotegravir plus Rilpivirine (n = 591) Current Antiretroviral Regimen (n = 591) All Grades At Le
+  <adverse_reactions> [injection site] Injection-Associated Adverse Reactions Local Injection Site Reactions (ISRs):
+  <adverse_reactions> [injection site] Abscess and cellulitis at the injection site were each reported in less than 1% of subjects.
+
+==========================================================================================
+[3] OSIMERTINIB  |  PT = CUTANEOUS VASCULITIS  |  detected 2019Q4  |  label v12
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[4] CANAKINUMAB  |  PT = EOSINOPHILIA  |  detected 2022Q2  |  label v24
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[5] BINIMETINIB  |  PT = HYPERKERATOSIS  |  detected 2022Q4  |  label v9
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[6] LANREOTIDE ACETATE  |  PT = CHOLECYSTECTOMY  |  detected 2016Q2  |  label v2
+  <warnings_and_precautions> [gallbladder] 5 WARNINGS AND PRECAUTIONS Gallbladder:
+  <warnings_and_precautions> [gallstone] Gallstones may occur;
+  <warnings_and_precautions> [cholelith,gallstone,gallbladder] Use with caution in at-risk patients ( 5.4 ) 5.1 Cholelithiasis and Gallbladder Sludge Lanreotide may reduce gallbladder motility and lead to gallstone formation;
+  <adverse_reactions> [cholelith,gallbladder] Cholelithiasis and Gallbladder Sludge [ see Warnings and Precautions (5.1) ] Hyperglycemia and Hypoglycemia [ see Warnings and Precautions (5.2) ] Thyroid Function Abnormalities [ see Warnings and Precautions (5.3) ] Cardiovascular Abnormalities [ see Warnings
+  <adverse_reactions> [cholelith] Most common adverse reactions are diarrhea, cholelithiasis, abdominal pain, nausea and injection site reactions ( 6 ) GEP-NET :
+  <adverse_reactions> [cholelith] Most common adverse reactions (>10%) are abdominal pain, musculoskeletal pain, vomiting, headache, injection site reaction, hyperglycemia, hypertension, cholelithiasis ( 6 ) To report SUSPECTED ADVERSE REACTIONS, contact Ipsen Biopharmaceuticals, Inc.
+  <adverse_reactions> [cholelith] The most commonly reported adverse reactions reported by > 5% of patients who received SOMATULINE DEPOT (N=416) in the overall pooled safety studies in acromegaly patients were gastrointestinal disorders (diarrhea, abdominal pain, nausea, constipation, flatule
+  <adverse_reactions> [cholelith,biliary] Gastrointestinal System Disorders 1 (4%) 30 (36%) 12 (35%) 21 (58%) 27 (73%) 60 (56%) Diarrhea 0 26 (31%) 9 (26%) 15 (42%) 24 (65%) 48 (45%) Abdominal pain 1 (4%) 6 (7%) 3 (9%) 6 (17%) 7 (19%) 16 (15%) Flatulence 0 5 (6%) 0 (0%) 3 (8%) 5 (14%) 8 (7%) Applicati
+  <adverse_reactions> [cholelith,biliary] Adverse Reactions at an Incidence > 5.0% in Overall Group Reported in Studies 1 and 2 System Organ Class Number and Percentage of Patients Studies 1 & 2 Overall Pooled Data (N = 170) (N = 416) N % N % Dictionary - MedDRA 7.1 Patients with any Adverse Reactions
+  <adverse_reactions> [cholelith,gallbladder] Gallbladder Adverse Reactions In clinical studies involving 416 acromegalic patients treated with SOMATULINE DEPOT, cholelithiasis and gallbladder sludge were reported in 20% of the patients.
+  <adverse_reactions> [gallstone,gallbladder] Among 167 acromegalic patients treated with SOMATULINE DEPOT who underwent routine evaluation with gallbladder ultrasound, 17.4% had gallstones at baseline.
+  <adverse_reactions> [cholelith] New cholelithiasis was reported in 12.0% of patients.
+  <adverse_reactions> [cholelith] Cholelithiasis may be related to dose or duration of exposure [ see Warnings and Precautions (5.1) ].
+  <adverse_reactions> [cholelith] Other Adverse Reactions For the most commonly occurring adverse reactions in the pooled analysis, diarrhea, abdominal pain, and cholelithiasis, there was no apparent trend for increasing incidence with age.
+  <adverse_reactions> [cholelith] however, the incidence of cholelithiasis was similar between groups.
+  <adverse_reactions> [cholelith] 15 0 7 0 Hyperglycemia Includes preferred terms of diabetes mellitus, glucose tolerance impaired, hyperglycemia, type 2 diabetes mellitus 14 0 5 0 Hypertension Includes preferred terms of hypertension, hypertensive crisis 14 1 5 0 Cholelithiasis 14 1 7 0 Dizzi
+  <adverse_reactions> [cholecyst,biliary] Those reported most frequently being gastrointestinal disorders (abdominal pain, diarrhea, and steatorrhea), hepatobiliary disorders (cholecystitis), and general disorders and administration site conditions (injection site reactions).
+
+==========================================================================================
+[7] EMTRICITABINE\TENOFOVIR ALAFENAMIDE FUMARATE  |  PT = RASH  |  detected 2016Q4  |  label v1
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[8] BREXPIPRAZOLE  |  PT = COMPULSIVE SHOPPING  |  detected 2017Q3  |  label v4
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[9] BUPIVACAINE\MELOXICAM  |  PT = WOUND NECROSIS  |  detected 2022Q2  |  label v5
+  <warnings_and_precautions> [necrosis] In addition, rare, sometimes fatal, cases of severe hepatic injury, including fulminant hepatitis, liver necrosis, and hepatic failure have been reported.
+  <warnings_and_precautions> [necrosis] Long-term administration of NSAIDs has resulted in renal papillary necrosis, renal insufficiency, acute renal failure, and other renal injury.
+  <adverse_reactions> [impaired healing] Adverse Reactions with ZYNRELEF in Study 1 (Bunionectomy) Occurring with ≥5% Incidence and Higher than with Saline Placebo Preferred Term Saline Placebo (N=101), % Bupivacaine HCl 50 mg (N=154), % ZYNRELEF 60 mg/1.8 mg (N=157), % Dizziness 18 23 22 Incision si
+  <adverse_reactions> [wound,impaired healing,dehiscence] Incidence of Local Inflammatory Adverse Events with ZYNRELEF in Study 1 (Bunionectomy) Occurring with ≥2% Incidence and Higher than with Saline Placebo Saline Placebo (N=101), % Bupivacaine HCl 50 mg (N=154), % ZYNRELEF 60 mg/1.8 mg (N=157), % Incision site ed
+
+==========================================================================================
+[10] OCRELIZUMAB  |  PT = PREGNANCY  |  detected 2017Q4  |  label v2
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[11] USTEKINUMAB  |  PT = INFESTATION  |  detected 2017Q2  |  label v22
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[12] RANIBIZUMAB  |  PT = CONJUNCTIVAL BLEB  |  detected 2022Q1  |  label v20
+  <adverse_reactions> [conjunctiv] Endophthalmitis and Retinal Detachments [ see Warnings and Precautions (5.1) ] Increases in Intraocular Pressure [ see Warnings and Precautions (5.2) ] Thromboembolic Events [ see Warnings and Precautions (5.3) ] Fatal Events in patients with DME and DR at bas
+  <adverse_reactions> [conjunctiv] Table 1 Ocular Reactions in the DME and DR, AMD, and RVO Studies DME and DR 2-year AMD 2-year AMD 1-year RVO 6-month Adverse Reaction LUCENTIS 0.3 mg Control LUCENTIS 0.5 mg Control LUCENTIS 0.5 mg Control LUCENTIS 0.5 mg Control n=250 n=250 n=379 n=379 n=440 
+
+==========================================================================================
+[13] DEFERASIROX  |  PT = FANCONI SYNDROME  |  detected 2016Q3  |  label v26
+  <warnings_and_precautions> [fanconi,renal tubul] Renal tubular damage, including Fanconi’s Syndrome, has been reported in patients treated with Exjade, most commonly in children and adolescents with beta-thalassemia and serum ferritin levels less than 1500 mcg/L.
+  <adverse_reactions> [glycosuria] Adverse reactions that led to discontinuations included abnormal liver function tests (2 patients) and drug-induced hepatitis (2 patients), skin rash, glycosuria/proteinuria, Henoch Schönlein purpura, hyperactivity/insomnia, drug fever, and cataract (1 patient
+  <adverse_reactions> [fanconi,renal tubul] Other Adverse Reactions In the population of more than 5,000 patients with transfusional iron overload who have been treated with Exjade during clinical trials, adverse reactions occurring in 0.1% to 1% of patients included gastritis, edema, sleep disorder, pi
+
+==========================================================================================
+[14] ESOMEPRAZOLE  |  PT = ERECTILE DYSFUNCTION  |  detected 2022Q1  |  label v66
+  <adverse_reactions> [impotence] anorexia, apathy, appetite increased, confusion, depression aggravated, dizziness, hypertonia, nervousness, hypoesthesia, impotence, insomnia, migraine, migraine aggravated, paresthesia, sleep disorder, somnolence, tremor, vertigo, visual field defect;
+
+==========================================================================================
+[15] LITHIUM  |  PT = MYOCLONUS  |  detected 2017Q2  |  label v3
+  <adverse_reactions> [twitch,fasciculation] tremor, muscle hyperirritability (fasciculations, twitching, clonic movements of whole limbs), hypertonicity, ataxia, choreoathetotic movements, hyperactive deep tendon reflex, extrapyramidal symptoms including acute dystonia, cogwheel rigidity, blackout spell
+
+==========================================================================================
+[16] CABOTEGRAVIR  |  PT = MOOD ALTERED  |  detected 2023Q2  |  label v3
+  <warnings_and_precautions> [depress] Depressive disorders have been reported with APRETUDE.
+  <warnings_and_precautions> [depress] Prompt evaluation is recommended for depressive symptoms.
+  <warnings_and_precautions> [mood,depress] 5.6 Depressive Disorders Depressive disorders (including depression, depressed mood, major depression, persistent depressive disorder, suicide ideation or attempt) have been reported with APRETUDE [see Adverse Reactions ( 6.1 )] .
+  <warnings_and_precautions> [depress] Promptly evaluate individuals with depressive symptoms to assess whether the symptoms are related to APRETUDE and to determine whether the risks of continued therapy outweigh the benefits.
+  <adverse_reactions> [depress] Depressive disorders [see Warnings and Precautions ( 5.6 )] The most common adverse reactions (all grades) observed in at least 1% of subjects receiving APRETUDE were injection site reactions, diarrhea, headache, pyrexia, fatigue, sleep disorders, nausea, dizz
+  <adverse_reactions> [depress] Depression.
+
+==========================================================================================
+[17] UPADACITINIB  |  PT = NECROSIS  |  detected 2021Q1  |  label v59
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[18] TRAMADOL  |  PT = MOVEMENT DISORDER  |  detected 2016Q1  |  label v3
+  <warnings_and_precautions> [tremor] anxiety, sweating, insomnia, rigors, pain, nausea, tremors, diarrhea, upper respiratory symptoms, piloerection, and rarely hallucinations.
+  <adverse_reactions> [tremor] paresthesia, tremor, withdrawal syndrome Psychiatric disorders:
+
+==========================================================================================
+[19] ANIDULAFUNGIN  |  PT = GAMMA-GLUTAMYLTRANSFERASE INCREASED  |  detected 2019Q3  |  label v17
+  <warnings_and_precautions> [liver function test] Risk of abnormal liver function tests, hepatitis, hepatic failure;
+  <warnings_and_precautions> [liver function test] to reduce occurrence, do not exceed a rate of infusion of 1.1 mg/minute ( 2.3 , 5.2 ) 5.1 Hepatic Effects Laboratory abnormalities in liver function tests have been seen in healthy volunteers and patients treated with ERAXIS.
+  <warnings_and_precautions> [liver function test] Patients who develop abnormal liver function tests during ERAXIS therapy should be monitored for evidence of worsening hepatic function and evaluated for risk/benefit of continuing ERAXIS therapy.
+  <adverse_reactions> [ast ] Treatment was administered for at least 14 and not more than 42 days.
+  <adverse_reactions> [ast ] Adverse Reactions Reported in ≥5% of Subjects Receiving ERAXIS or Fluconazole Therapy for Candidemia/other Candida Infections A patient who experienced multiple reactions with a System Organ Class (SOC) or preferred term was counted one time for that class, on
+  <adverse_reactions> [hepatic enzyme,ast ] ERAXIS 100 mg N=131 Fluconazole 400 mg N=125 N (%) N (%) Subjects with a least one adverse reaction 130 (99) 122 (98) Infections and infestations 82 (63) 80 (64) Bacteremia 23 (18) 23 (18) Urinary tract infection 19 (15) 22 (18) Sepsis 9 (7) 11 (9) Pneumonia 8
+  <adverse_reactions> [ast ] The most common adverse reactions leading to discontinuation were rash and increased AST for the fluconazole arm.
+  <adverse_reactions> [ast ] Table 3 Adverse Reactions Reported in ≥5% of Subjects Receiving ERAXIS or Fluconazole Therapy for Esophageal Candidiasis A patient who experienced multiple reactions with a System Organ Class (SOC) or preferred term was counted one time for that class, one tim
+  <adverse_reactions> [ast ] ERAXIS 50 mg N=300 Fluconazole 100 mg N=301 N (%) N (%) Subjects with a least one adverse reactions 239 (80) 227 (75) Infections and infestations 115 (38) 99 (33) Oral candidiasis 15 (5) 10 (3) Gastrointestinal disorders 106 (35) 113 (38) Diarrhea 27 (9) 26 (9
+  <adverse_reactions> [liver function test] abnormal liver function tests, cholestasis, hepatic necrosis Infections :
+  <adverse_reactions> [gamma-glutamyl] amylase increased, bilirubin increased, CPK increased, electrocardiogram QT prolonged, gamma-glutamyl transferase increased, lipase increased, potassium decreased, prothrombin time prolonged, urea increased Nervous System :
+
+==========================================================================================
+[20] ACYCLOVIR  |  PT = NEUTROPENIA  |  detected 2016Q4  |  label v5
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[21] FILGRASTIM  |  PT = AORTITIS  |  detected 2016Q3  |  label v147
+  <warnings_and_precautions> [vasculitis] 11 Cutaneous Vasculitis Cutaneous vasculitis has been reported in patients treated with NEUPOGEN.
+  <warnings_and_precautions> [vasculitis] In most cases‚ the severity of cutaneous vasculitis was moderate or severe.
+  <warnings_and_precautions> [vasculitis] Hold NEUPOGEN therapy in patients with cutaneous vasculitis.
+  <adverse_reactions> [vasculitis] Splenic Rupture [ s ee Warnings and Precautions ( 5.1 )] Acute Respiratory Distress Syndrome [ s ee Warnings and Precautions ( 5.2 )] Serious Allergic Reactions [ s ee Warnings and Precautions ( 5.3 )] Sickle Cell Disorders [ s ee Warnings and Precautions ( 5.
+  <adverse_reactions> [vasculitis] splenic rupture and splenomegaly (enlarged spleen) [see Warnings and Precautions ( 5.1 )] acute respiratory distress syndrome [see Warnings and Precautions ( 5.2 )] anaphylaxis [see Warnings and Precautions ( 5.3 )] sickle cell disorders [see Warnings and Prec
+
+==========================================================================================
+[22] ELAGOLIX SODIUM  |  PT = URTICARIA  |  detected 2019Q2  |  label v86
+  <adverse_reactions> [hypersensitivity] Hypersensitivity Reactions In Studies EM-1 and EM-2, non-serious hypersensitivity reactions including rash occurred in 5.8% of ORILISSA treated-subjects and 6.1% of placebo-treated subjects.
+  <adverse_reactions> [hypersensitivity] Hypersensitivity Reactions In Studies EM-1 and EM-2, non-serious hypersensitivity reactions including rash occurred in 5.8% of ORILISSA treated-subjects and 6.1% of placebo-treated subjects.
+
+==========================================================================================
+[23] CARBIDOPA\LEVODOPA  |  PT = PERFORATION  |  detected 2018Q1  |  label v11
+  <warnings_and_precautions> [ulcer] 5.7 Peptic Ulcer Disease Treatment with RYTARY may increase the possibility of upper gastrointestinal hemorrhage in patients with a history of peptic ulcer.
+  <adverse_reactions> [ulcer] Falling Asleep During Activities of Daily Living and Somnolence [see Warnings and Precautions (5.1) ] Withdrawal-Emergent Hyperpyrexia and Confusion [see Warnings and Precautions (5.2) ] Cardiovascular Ischemic Events [see Warnings and Precautions (5.3) ] Hall
+
+==========================================================================================
+[24] UPADACITINIB  |  PT = BRONCHITIS  |  detected 2019Q4  |  label v48
+  <warnings_and_precautions> [pneumonia] The most frequent serious infections reported with RINVOQ included pneumonia and cellulitis [see Adverse Reactions ( 6.1 )] .
+  <warnings_and_precautions> [pneumonia] The most frequent serious infections reported with RINVOQ included pneumonia and cellulitis [see Adverse Reactions ( 6.1 )] .
+  <adverse_reactions> [respiratory tract infection,upper respiratory] upper respiratory tract infections, nausea, cough, and pyrexia.
+  <adverse_reactions> [respiratory tract infection,upper respiratory] Adverse Reactions Reported in greater than or equal to 1% of Rheumatoid Arthritis Patients Treated with RINVOQ 15 mg in Placebo-controlled Studies Adverse Reaction Placebo RINVOQ 15 mg n=1042 (%) n=1035 (%) Upper respiratory tract infection (URTI)* 9.5 13.5 Na
+  <adverse_reactions> [respiratory tract infection,upper respiratory,pneumonia] acute sinusitis, laryngitis, nasopharyngitis, oropharyngeal pain, pharyngitis, pharyngotonsillitis, rhinitis, sinusitis, tonsillitis, viral upper respiratory tract infection Other adverse reactions reported in less than 1% of patients in the RINVOQ 15 mg group
+  <adverse_reactions> [pneumonia] The most frequently reported serious infections were pneumonia and cellulitis.
+  <adverse_reactions> [respiratory tract infection,upper respiratory] Adverse Reactions Reported in greater than or equal to 1% of Rheumatoid Arthritis Patients Treated with RINVOQ 15 mg in Placebo-controlled Studies Adverse Reaction Placebo RINVOQ 15 mg n=1042 (%) n=1035 (%) Upper respiratory tract infection (URTI)* 9.5 13.5 Na
+  <adverse_reactions> [respiratory tract infection,upper respiratory,pneumonia] acute sinusitis, laryngitis, nasopharyngitis, oropharyngeal pain, pharyngitis, pharyngotonsillitis, rhinitis, sinusitis, tonsillitis, viral upper respiratory tract infection Other adverse reactions reported in less than 1% of patients in the RINVOQ 15 mg group
+  <adverse_reactions> [pneumonia] The most frequently reported serious infections were pneumonia and cellulitis.
+
+==========================================================================================
+[25] TREPROSTINIL SODIUM  |  PT = THROAT IRRITATION  |  detected 2018Q2  |  label v18
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[26] IODIXANOL  |  PT = TREMOR  |  detected 2016Q4  |  label v6
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[27] CLINDAMYCIN HYDROCHLORIDE  |  PT = CUTANEOUS VASCULITIS  |  detected 2023Q1  |  label v35
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[28] ESTRADIOL VALERATE  |  PT = INSOMNIA  |  detected 2018Q1  |  label v11
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[29] PAZOPANIB  |  PT = TUMOUR LYSIS SYNDROME  |  detected 2019Q2  |  label v4
+  -- no candidate term anywhere in the counted sections --
+
+==========================================================================================
+[30] BUPRENORPHINE HYDROCHLORIDE  |  PT = TOOTH EXTRACTION  |  detected 2022Q1  |  label v13
+  <boxed_warning> [dental] ACCIDENTAL EXPOSURE;
+  <boxed_warning> [dental] ACCIDENTAL EXPOSURE;
+  <boxed_warning> [dental] ( 5.3 ) Accidental exposure to BELBUCA, especially in children, can result in fatal overdose of buprenorphine.
+  <boxed_warning> [dental] Accidental Exposure Accidental exposure to even one dose of BELBUCA, especially in children, can result in a fatal overdose of buprenorphine [see Warnings and Precautions (5.3) ] .
+  <warnings_and_precautions> [dental] Accidental exposure to BELBUCA, especially in children, can result in respiratory depression and death due to an overdose of buprenorphine.
+  <warnings_and_precautions> [dental] Also consider prescribing naloxone if the patient has household members (including children) or other close contacts at risk for accidental ingestion or overdose.
+  <adverse_reactions> [tooth] Abdominal discomfort, acute sinusitis, dyspepsia, toothache, asthenia, chills, cellulitis, tooth abscess, excoriation, laceration, aspartate aminotransferase increased, blood pressure increased, blood testosterone decreased, electrocardiogram QT prolonged, liv

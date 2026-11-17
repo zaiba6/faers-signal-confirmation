@@ -1,6 +1,6 @@
 """Phase C: fit under the pre-registered gapped splits, and build the lock-box WITHOUT opening it.
 
-Run: /usr/local/bin/python3 scripts/phase_c_splits.py [T1] [confirmed_event_3y]
+Run: /usr/local/bin/python3 scripts/phase_c_splits.py [confirmed_event_3y] [--rule evans|strict]
 Out: references/phase_c_<rule>_<target>.json
      figures/phase_c_pr_<rule>_<target>.png
 
@@ -41,8 +41,14 @@ import lightgbm as lgb
 
 ROOT = Path(__file__).resolve().parents[1]
 P, REF, FIG = ROOT / "data/processed", ROOT / "references", ROOT / "figures"
-RULE = (sys.argv[1] if len(sys.argv) > 1 else "T1").upper()
-TARGET = sys.argv[2] if len(sys.argv) > 2 else "confirmed_event_3y"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from signal_rule import rule_from_argv, artifact, describe, LABEL
+RULE = rule_from_argv(sys.argv)          # 'signal' unless --rule says otherwise
+FEAT = artifact(str(P / "features"), RULE, ".parquet")
+CT = artifact(str(P / "confirmation_target"), RULE, ".parquet")
+# The target is the first positional argument that is not a rule key or a flag, so
+# both `fit_models.py confirmed_drug_3y` and a bare run work.
+TARGET = next((a for a in sys.argv[1:] if a.startswith("confirmed_")), "confirmed_event_3y")
 OUTCOME = ("confirmed_", "first_confirm", "days_to_confirm", "dsc_drug", "s921_drug")
 DROP = {"drug_ai", "pt_clean", "detection_quarter", "first_quarter_at_3"}
 H_MONTHS, GAP_Q = 36, 12
@@ -64,10 +70,10 @@ def qstart(q):
     return pd.Timestamp(int(q[:4]), 1 + 3 * (int(q[-1]) - 1), 1)
 
 
-f = duckdb.connect().execute(f"select * from read_parquet('{P}/features_{RULE}.parquet')").df()
+f = duckdb.connect().execute(f"select * from read_parquet('{FEAT}')").df()
 tgt = duckdb.connect().execute(f"""
     select drug_ai, pt_clean, detection_quarter, first_confirm_date as first_confirm
-    from read_parquet('{P}/confirmation_target_{RULE}.parquet')""").df()
+    from read_parquet('{CT}')""").df()
 f = f.merge(tgt, on=["drug_ai", "pt_clean", "detection_quarter"], how="left")
 f["qi"] = f.detection_quarter.map(qi)
 
@@ -112,7 +118,7 @@ def qstart_series(s):
 
 lock = f[(f.qi >= qi(LOCKBOX[0])) & (f.qi <= qi(LOCKBOX[1]))]
 rng = np.random.default_rng(0)
-out = {"rule": RULE, "target": TARGET, "design": "decision 60: gap-36m folds + lock-box",
+out = {"rule": describe(RULE), "target": TARGET, "design": "decision 60: gap-36m folds + lock-box",
        "horizon_months": H_MONTHS, "gap_quarters": GAP_Q,
        "hyperparameters": {"logistic_C": C_FIXED, "lightgbm_n_estimators": N_EST_FIXED,
                            "tuned": False, "why": "no gapped inner CV fits in a 4-quarter train; "
@@ -184,7 +190,7 @@ for i, (name, (yte, scores, prev)) in enumerate(curves.items(), 1):
               fontsize=9)
     plt.xlabel("Recall"); plt.ylabel("Precision"); plt.yscale("log"); plt.legend(fontsize=7)
 plt.tight_layout()
-plt.savefig(FIG / f"phase_c_pr_{RULE}_{TARGET}.png", dpi=150); plt.close()
+plt.savefig(FIG / artifact("phase_c_pr", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
 
-(REF / f"phase_c_{RULE}_{TARGET}.json").write_text(json.dumps(out, indent=1))
+(REF / artifact("phase_c", RULE, f"_{TARGET}.json")).write_text(json.dumps(out, indent=1))
 print(json.dumps({k: v for k, v in out.items() if k != "features"}, indent=1))

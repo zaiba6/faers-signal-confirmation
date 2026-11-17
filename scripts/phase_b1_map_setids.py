@@ -128,7 +128,7 @@ def norm_key(s):
 def step_match():
     con = duckdb.connect()
     cohort = con.execute(f"""select drug_ai, count(*) as signals
-        from read_parquet('{ROOT}/data/processed/confirmation_target_T1.parquet')
+        from read_parquet('{ROOT}/data/processed/confirmation_target.parquet')
         group by 1 order by signals desc""").df()
 
     apps = {a["application_number"]: a["marketing_category_code"] for a in step_index()}
@@ -247,7 +247,7 @@ def step_match():
         top20_unmapped=m[m.is_clean == 0].nlargest(20, "signals")[["drug_ai", "signals"]].to_dict("records"))
     # coverage by detection year, weighted by signals
     cov = con.execute(f"""select substr(detection_quarter,1,4) as year, drug_ai, count(*) as signals
-        from read_parquet('{ROOT}/data/processed/confirmation_target_T1.parquet')
+        from read_parquet('{ROOT}/data/processed/confirmation_target.parquet')
         group by 1,2""").df().merge(m[["drug_ai", "n_setids", "is_clean"]], on="drug_ai", how="left")
     cov["mapped"] = cov.is_clean.fillna(0).astype(int)
     by_year = cov.groupby("year").apply(

@@ -8,7 +8,12 @@ Design is decision 60, fixed before any of these numbers were seen:
 
   fold 1   train 2016Q1-2016Q4   gap 12 quarters   test 2020Q1-2020Q4
   fold 2   train 2016Q1-2017Q4   gap 12 quarters   test 2021Q1-2021Q4
+  fold 3   train 2016Q1-2018Q4   gap 12 quarters   test 2022Q1-2022Q2   (decision 113)
   lock-box 2022Q3-2023Q2, evaluated ONCE at the very end of the project.
+
+Fold 3 is the only window decision 60's rules leave over: nothing before 2020Q1 can be tested at
+all once the gap is paid for, test windows may not overlap, and 2022Q3 onward is the lock-box.
+The fold list itself lives in `phase_c_folds.py` so that no script can drift from it.
 
 The gap exists so that every training label has resolved before its test window opens. At H = 36
 months that is 12 quarters, and the script asserts it per fold rather than trusting the arithmetic:
@@ -51,18 +56,8 @@ CT = artifact(str(P / "confirmation_target"), RULE, ".parquet")
 TARGET = next((a for a in sys.argv[1:] if a.startswith("confirmed_")), "confirmed_event_3y")
 OUTCOME = ("confirmed_", "first_confirm", "days_to_confirm", "dsc_drug", "s921_drug")
 DROP = {"drug_ai", "pt_clean", "detection_quarter", "first_quarter_at_3"}
-H_MONTHS, GAP_Q = 36, 12
-
-# decision 60, verbatim. Never recomputed from the data.
-FOLDS = [dict(name="fold1", train=("2016Q1", "2016Q4"), test=("2020Q1", "2020Q4")),
-         dict(name="fold2", train=("2016Q1", "2017Q4"), test=("2021Q1", "2021Q4"))]
-LOCKBOX = ("2022Q3", "2023Q2")
-C_FIXED, N_EST_FIXED = 1.0, 100          # library defaults; see the module docstring
-
-
-def qi(q):
-    """2016Q1 -> an integer quarter index, so ranges and gaps are plain arithmetic."""
-    return int(q[:4]) * 4 + int(q[-1])
+# Decisions 60 and 113, verbatim and shared with the other phase C scripts. Never recomputed.
+from phase_c_folds import FOLDS, LOCKBOX, H_MONTHS, GAP_Q, C_FIXED, N_EST_FIXED, qi
 
 
 def qstart(q):
@@ -132,7 +127,7 @@ curves = {}
 
 for fd in FOLDS:
     trlo, trhi = fd["train"]; telo, tehi = fd["test"]
-    assert qi(telo) - qi(trhi) > GAP_Q, f"{fd['name']}: gap is {qi(telo) - qi(trhi) - 1} quarters"
+    assert qi(telo) - qi(trhi) - 1 >= GAP_Q, f"{fd['name']}: gap is {qi(telo) - qi(trhi) - 1} quarters"
     assert qi(tehi) < qi(LOCKBOX[0]), f"{fd['name']}: test window reaches into the lock-box"
     tr = f[(f.qi >= qi(trlo)) & (f.qi <= qi(trhi))]
     te = f[(f.qi >= qi(telo)) & (f.qi <= qi(tehi))]
@@ -177,9 +172,9 @@ for fd in FOLDS:
     out["folds"].append(row)
     curves[fd["name"]] = (yte, scores, prev)
 
-plt.figure(figsize=(10, 4.5))
+plt.figure(figsize=(5 * len(curves), 4.5))
 for i, (name, (yte, scores, prev)) in enumerate(curves.items(), 1):
-    plt.subplot(1, 2, i)
+    plt.subplot(1, len(curves), i)
     for k in ("lightgbm", "logistic_l2", "ror_lcl_baseline"):
         pr, rc, _ = precision_recall_curve(yte, scores[k])
         ap = average_precision_score(yte, scores[k])

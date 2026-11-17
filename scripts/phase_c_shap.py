@@ -45,9 +45,8 @@ CT = artifact(str(P / "confirmation_target"), RULE, ".parquet")
 TARGET = next((a for a in sys.argv[1:] if a.startswith("confirmed_")), "confirmed_event_3y")
 OUTCOME = ("confirmed_", "first_confirm", "days_to_confirm", "dsc_drug", "s921_drug")
 DROP = {"drug_ai", "pt_clean", "detection_quarter", "first_quarter_at_3"}
-FOLDS = [dict(name="fold1", train=("2016Q1", "2016Q4"), test=("2020Q1", "2020Q4")),
-         dict(name="fold2", train=("2016Q1", "2017Q4"), test=("2021Q1", "2021Q4"))]
-C_FIXED = 1.0
+# Decisions 60 and 113, shared with the other phase C scripts so the three cannot drift apart.
+from phase_c_folds import FOLDS, C_FIXED, qi
 
 # Four groups, assigned on what the feature MEASURES, not on how it behaved.
 GROUPS = {
@@ -61,10 +60,6 @@ GROUPS = {
                            "median_age", "frac_female"],
 }
 OF = {f: g for g, fs in GROUPS.items() for f in fs}
-
-
-def qi(q):
-    return int(q[:4]) * 4 + int(q[-1])
 
 
 def parent(name):
@@ -132,35 +127,58 @@ for fd in FOLDS:
     per_group[fd["name"]] = {g: 100 * gabs[g] / tot for g in GROUPS}
 
 # ------------------------------------------------------------------ stability
-a, b = per_feat["fold1"], per_feat["fold2"]
-common = sorted(set(a) & set(b))
-rho_f = spearmanr([a[k] for k in common], [b[k] for k in common]).statistic
-ga, gb = per_group["fold1"], per_group["fold2"]
+# Generalised to however many folds `phase_c_folds.py` defines. With three folds a single pair of
+# numbers no longer describes stability, so every statistic below is the WORST or the MEAN over all
+# fold pairs: a group that looks steady between folds 1 and 2 and then moves on fold 3 must not be
+# able to hide behind an average.
+names = [fd["name"] for fd in FOLDS]
+pairs = [(i, j) for i in range(len(names)) for j in range(i + 1, len(names))]
+
+
+def rho(d1, d2):
+    common = sorted(set(d1) & set(d2))
+    return float(spearmanr([d1[k] for k in common], [d2[k] for k in common]).statistic)
+
+
+feat_rhos = [rho(per_feat[names[i]], per_feat[names[j]]) for i, j in pairs]
+grp_rhos = [float(spearmanr([per_group[names[i]][g] for g in GROUPS],
+                            [per_group[names[j]][g] for g in GROUPS]).statistic) for i, j in pairs]
+shares = {g: {n: round(per_group[n][g], 1) for n in names} for g in GROUPS}
+spread = {g: round(max(per_group[n][g] for n in names) - min(per_group[n][g] for n in names), 1)
+          for g in GROUPS}
+sign = {g: {n: next(r for r in out["folds"] if r["name"] == n)["groups"][g]["corr_with_log_odds"] > 0
+            for n in names} for g in GROUPS}
 out["stability"] = dict(
-    group_share_pct={g: dict(fold1=round(ga[g], 1), fold2=round(gb[g], 1),
-                             abs_diff=round(abs(ga[g] - gb[g]), 1)) for g in GROUPS},
-    max_group_share_shift_pct=round(max(abs(ga[g] - gb[g]) for g in GROUPS), 1),
-    rank_correlation_group_shares=round(float(
-        spearmanr([ga[g] for g in GROUPS], [gb[g] for g in GROUPS]).statistic), 3),
-    rank_correlation_feature_level=round(float(rho_f), 3),
-    direction_agrees={g: (out["folds"][0]["groups"][g]["corr_with_log_odds"] > 0)
-                      == (out["folds"][1]["groups"][g]["corr_with_log_odds"] > 0) for g in GROUPS},
-    read_as="group shares that move little across folds are what the model genuinely leans on; "
-            "a feature-level correlation far below the group-level one is the collinearity "
-            "the grouping exists to absorb")
+    folds=names,
+    group_share_pct={g: dict(by_fold=shares[g], spread=spread[g]) for g in GROUPS},
+    max_group_share_spread_pct=round(max(spread.values()), 1),
+    rank_correlation_group_shares=dict(
+        pairs={f"{names[i]}~{names[j]}": round(r, 3) for (i, j), r in zip(pairs, grp_rhos)},
+        mean=round(sum(grp_rhos) / len(grp_rhos), 3), worst=round(min(grp_rhos), 3)),
+    rank_correlation_feature_level=dict(
+        pairs={f"{names[i]}~{names[j]}": round(r, 3) for (i, j), r in zip(pairs, feat_rhos)},
+        mean=round(sum(feat_rhos) / len(feat_rhos), 3), worst=round(min(feat_rhos), 3)),
+    direction_agrees_on_every_fold={g: len(set(sign[g].values())) == 1 for g in GROUPS},
+    direction_by_fold=sign,
+    read_as="a group whose share barely moves across every fold is what the model genuinely leans "
+            "on; a feature-level correlation far below the group-level one is the collinearity the "
+            "grouping exists to absorb. With three folds, read `worst`, not `mean`.")
 
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.6))
 gs = list(GROUPS)
 x = np.arange(len(gs))
-ax[0].bar(x - .19, [ga[g] for g in gs], .38, label="fold1 (test 2020)")
-ax[0].bar(x + .19, [gb[g] for g in gs], .38, label="fold2 (test 2021)")
+w = .8 / len(names)
+for i, n in enumerate(names):
+    fd = next(f for f in FOLDS if f["name"] == n)
+    ax[0].bar(x + (i - (len(names) - 1) / 2) * w, [per_group[n][g] for g in gs], w,
+              label=f"{n} (test {fd['test'][0][:4]})")
 ax[0].set_xticks(x); ax[0].set_xticklabels(gs, fontsize=8)
 ax[0].set_ylabel("share of mean |SHAP| (%)")
 ax[0].set_title("Grouped contribution, logistic model", fontsize=10); ax[0].legend(fontsize=8)
-top = out["folds"][1]["top_features"][::-1]
+top = out["folds"][-1]["top_features"][::-1]
 ax[1].barh([t["feature"] for t in top], [t["mean_abs_shap"] for t in top], color="#4a6fa5")
 ax[1].set_xlabel("mean |SHAP| (log-odds)")
-ax[1].set_title("fold2: individual features (unstable; shown for reference)", fontsize=10)
+ax[1].set_title(f"{names[-1]}: individual features (unstable; shown for reference)", fontsize=10)
 ax[1].tick_params(labelsize=8)
 plt.tight_layout()
 plt.savefig(FIG / artifact("phase_c_shap", RULE, f"_{TARGET}.png"), dpi=150); plt.close()

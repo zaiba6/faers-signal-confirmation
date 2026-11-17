@@ -56,16 +56,10 @@ TARGET = next((a for a in sys.argv[1:] if a.startswith("confirmed_")), "confirme
 OUTCOME = ("confirmed_", "first_confirm", "days_to_confirm", "dsc_drug", "s921_drug")
 DROP = {"drug_ai", "pt_clean", "detection_quarter", "first_quarter_at_3"}
 
-# decision 60, verbatim, identical to phase_c_splits.py.
-FOLDS = [dict(name="fold1", train=("2016Q1", "2016Q4"), test=("2020Q1", "2020Q4")),
-         dict(name="fold2", train=("2016Q1", "2017Q4"), test=("2021Q1", "2021Q4"))]
-C_FIXED, N_EST_FIXED = 1.0, 100
+# Decisions 60 and 113, shared with phase_c_splits.py so the two cannot drift apart.
+from phase_c_folds import FOLDS, C_FIXED, N_EST_FIXED, qi
 B_DRAWS, SEED = 2000, 0
 MODELS = ("logistic_l2", "lightgbm", "ror_lcl_baseline")
-
-
-def qi(q):
-    return int(q[:4]) * 4 + int(q[-1])
 
 
 def logit():
@@ -90,6 +84,9 @@ COLS = [c for c in f.columns
         if c not in DROP | {"qi", "first_confirm"} and not any(p in c for p in OUTCOME)]
 COLS = [c for c in COLS if f[c].nunique(dropna=False) >= 2]
 
+pooled_draws = {"row": [], "drug": []}
+pooled_ror = {"row": [], "drug": []}
+pooled_hist = {}
 out = {"rule": describe(RULE), "target": TARGET, "draws": B_DRAWS, "seed": SEED,
        "method": "nonparametric bootstrap over test rows; one index set per draw, shared by every "
                  "model, so model differences are paired",
@@ -129,7 +126,16 @@ for fd in FOLDS:
         g = len(groups)
         boot = {k: dict(auprc=[], auroc=[]) for k in MODELS}
         d_auprc, d_auroc, discarded = [], [], 0
-        for _ in range(B_DRAWS):
+        # Draw d of every fold must be poolable with draw d of every other fold, so the per-draw
+        # lift difference is kept in a full-length array with NaN where a draw was discarded,
+        # rather than in a compacted list whose index no longer means "draw d".
+        d_lift_by_draw = np.full(B_DRAWS, np.nan)
+        # Fold 3 made this second comparison the one that matters: ror_lcl's point lift (2.90)
+        # exceeds logistic's (2.29) there, so "the model beats the statistic a PV team already has"
+        # can no longer be read off the point estimates and needs its own paired interval.
+        d_ror_by_draw = np.full(B_DRAWS, np.nan)
+        d_ror = []
+        for d_i in range(B_DRAWS):
             pick = rng.integers(0, g, g)
             idx = np.concatenate([groups[i] for i in pick])
             yb = yte[idx]
@@ -144,6 +150,9 @@ for fd in FOLDS:
                 boot[k]["auroc"].append(roc_auc_score(yb, sb))
             d_auprc.append(ap["logistic_l2"] - ap["lightgbm"])
             d_auroc.append(boot["logistic_l2"]["auroc"][-1] - boot["lightgbm"]["auroc"][-1])
+            d_lift_by_draw[d_i] = d_auprc[-1] / prev
+            d_ror.append(ap["logistic_l2"] - ap["ror_lcl_baseline"])
+            d_ror_by_draw[d_i] = d_ror[-1] / prev
 
         d_auprc, d_auroc = np.array(d_auprc), np.array(d_auroc)
         res = dict(unit=unit, n_units=g, draws_kept=len(d_auprc), draws_discarded=discarded,
@@ -170,12 +179,21 @@ for fd in FOLDS:
                        hi=round(float(np.percentile(d_auroc, 97.5)), 4)),
             p_logistic_better_auprc=round(float((d_auprc > 0).mean()), 3),
             p_logistic_better_auroc=round(float((d_auroc > 0).mean()), 3))
+        dr = np.array(d_ror)
+        res["paired_logistic_minus_ror_lcl"] = dict(
+            auprc=dict(point=round(point["logistic_l2"]["auprc"] - point["ror_lcl_baseline"]["auprc"], 4),
+                       lo=round(float(np.percentile(dr, 2.5)), 4),
+                       hi=round(float(np.percentile(dr, 97.5)), 4)),
+            lift=dict(point=round(point["logistic_l2"]["lift"] - point["ror_lcl_baseline"]["lift"], 2),
+                      lo=round(float(np.percentile(dr / prev, 2.5)), 2),
+                      hi=round(float(np.percentile(dr / prev, 97.5)), 2)),
+            p_logistic_better=round(float((dr > 0).mean()), 3))
         ra = np.array(boot["ror_lcl_baseline"]["auroc"])
         res["ror_lcl_auroc_vs_chance"] = dict(
             point=point["ror_lcl_baseline"]["auroc"],
             lo=round(float(np.percentile(ra, 2.5)), 4), hi=round(float(np.percentile(ra, 97.5)), 4),
             excludes_0_5=bool(np.percentile(ra, 2.5) > 0.5 or np.percentile(ra, 97.5) < 0.5))
-        return res, np.array(boot["logistic_l2"]["auprc"]), d_auprc
+        return res, np.array(boot["logistic_l2"]["auprc"]), d_auprc, d_lift_by_draw, d_ror_by_draw
 
     pos = np.arange(len(te))
     by_drug = [v.values for _, v in pd.Series(pos).groupby(te.drug_ai.values)]
@@ -186,12 +204,50 @@ for fd in FOLDS:
                prevalence_test_pct=round(100 * float(prev), 3), bootstrap={})
     keep = {}
     for unit, groups in (("row", [np.array([i]) for i in pos]), ("drug", by_drug)):
-        res, lifts, dl = run(unit, groups)
+        res, lifts, dl, dl_by_draw, dror_by_draw = run(unit, groups)
         row["bootstrap"][unit] = res
         keep[unit] = (lifts / prev, dl / prev)
+        pooled_draws[unit].append(dl_by_draw)
+        pooled_ror[unit].append(dror_by_draw)
 
     out["folds"].append(row)
     panels.append((fd["name"], keep))
+
+# ---------------------------------------------------------------------------------------------
+# POOLED ACROSS-FOLD PAIRED TEST (decision 113).
+#
+# Draw d resampled every fold's test set independently, so the mean of draw d's three per-fold lift
+# differences is one draw from the sampling distribution of "how much better logistic ranks, on
+# average across the design's folds". LIFT, not AUPRC: the folds' base rates differ (0.270%,
+# 0.212%, 0.302%) and AUPRC is not comparable across base rates. UNWEIGHTED mean: weighting by fold
+# size would let fold 1, which is both the largest and the most favourable, decide the answer alone.
+# A draw is usable only if every fold kept it; the count is reported.
+out["pooled_across_folds"] = {
+    "statistic": "unweighted mean over folds of (logistic lift - LightGBM lift), one bootstrap draw "
+                 "per row, folds resampled independently within the draw",
+    "folds_pooled": [fd["name"] for fd in FOLDS], "units": {}}
+for unit, mats in pooled_draws.items():
+    M = np.vstack(mats)                       # folds x draws
+    ok = ~np.isnan(M).any(0)
+    pooled = M[:, ok].mean(0)
+    out["pooled_across_folds"]["units"][unit] = dict(
+        draws_usable=int(ok.sum()), draws=B_DRAWS,
+        mean_lift_difference=round(float(pooled.mean()), 3),
+        lo=round(float(np.percentile(pooled, 2.5)), 3),
+        hi=round(float(np.percentile(pooled, 97.5)), 3),
+        excludes_zero=bool(np.percentile(pooled, 2.5) > 0 or np.percentile(pooled, 97.5) < 0),
+        p_logistic_better=round(float((pooled > 0).mean()), 3),
+        per_fold_p_logistic_better=[round(float(np.nanmean(m > 0)), 3) for m in mats])
+    R = np.vstack(pooled_ror[unit])
+    okr = ~np.isnan(R).any(0)
+    pr = R[:, okr].mean(0)
+    out["pooled_across_folds"]["units"][unit]["vs_ror_lcl"] = dict(
+        mean_lift_difference=round(float(pr.mean()), 3),
+        lo=round(float(np.percentile(pr, 2.5)), 3), hi=round(float(np.percentile(pr, 97.5)), 3),
+        excludes_zero=bool(np.percentile(pr, 2.5) > 0 or np.percentile(pr, 97.5) < 0),
+        p_logistic_better=round(float((pr > 0).mean()), 3),
+        per_fold_p_logistic_better=[round(float(np.nanmean(m > 0)), 3) for m in pooled_ror[unit]])
+    pooled_hist[unit] = pooled
 
 fig, ax = plt.subplots(2, len(panels), figsize=(5.4 * len(panels), 6.6))
 for j, (name, keep) in enumerate(panels):
@@ -209,6 +265,17 @@ for j, (name, keep) in enumerate(panels):
     a.set_xlabel("difference on the same resampled units"); a.legend(fontsize=7)
 plt.tight_layout()
 plt.savefig(FIG / artifact("phase_c_bootstrap", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
+
+plt.figure(figsize=(6.4, 4.2))
+for unit, c in (("row", "#4a6fa5"), ("drug", "#c2532a")):
+    v = pooled_hist[unit]
+    plt.hist(v, bins=60, alpha=.55, color=c,
+             label=f"{unit}: {v.mean():+.2f} [{np.percentile(v, 2.5):+.2f}, {np.percentile(v, 97.5):+.2f}]")
+plt.axvline(0, ls="--", c="crimson")
+plt.title(f"Pooled over {len(FOLDS)} folds: mean lift difference (logistic - LightGBM)", fontsize=9)
+plt.xlabel("unweighted mean of the per-fold paired differences"); plt.legend(fontsize=7)
+plt.tight_layout()
+plt.savefig(FIG / artifact("phase_c_bootstrap_pooled", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
 
 (REF / artifact("phase_c_bootstrap", RULE, f"_{TARGET}.json")).write_text(json.dumps(out, indent=1))
 print(json.dumps(out, indent=1))

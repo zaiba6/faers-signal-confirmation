@@ -99,6 +99,19 @@
       "p_logistic_better_auprc": 0.78,
       "p_logistic_better_auroc": 0.692
      },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": 0.0094,
+       "lo": 0.0023,
+       "hi": 0.0356
+      },
+      "lift": {
+       "point": 3.47,
+       "lo": 0.86,
+       "hi": 13.18
+      },
+      "p_logistic_better": 1.0
+     },
      "ror_lcl_auroc_vs_chance": {
       "point": 0.4259,
       "lo": 0.3653,
@@ -182,6 +195,19 @@
       },
       "p_logistic_better_auprc": 0.767,
       "p_logistic_better_auroc": 0.698
+     },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": 0.0094,
+       "lo": 0.0023,
+       "hi": 0.0362
+      },
+      "lift": {
+       "point": 3.47,
+       "lo": 0.84,
+       "hi": 13.4
+      },
+      "p_logistic_better": 1.0
      },
      "ror_lcl_auroc_vs_chance": {
       "point": 0.4259,
@@ -279,6 +305,19 @@
       "p_logistic_better_auprc": 0.991,
       "p_logistic_better_auroc": 0.93
      },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": 0.0052,
+       "lo": 0.0007,
+       "hi": 0.0141
+      },
+      "lift": {
+       "point": 2.47,
+       "lo": 0.32,
+       "hi": 6.65
+      },
+      "p_logistic_better": 0.987
+     },
      "ror_lcl_auroc_vs_chance": {
       "point": 0.4828,
       "lo": 0.408,
@@ -363,6 +402,19 @@
       "p_logistic_better_auprc": 0.992,
       "p_logistic_better_auroc": 0.947
      },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": 0.0052,
+       "lo": 0.0005,
+       "hi": 0.0152
+      },
+      "lift": {
+       "point": 2.47,
+       "lo": 0.25,
+       "hi": 7.16
+      },
+      "p_logistic_better": 0.987
+     },
      "ror_lcl_auroc_vs_chance": {
       "point": 0.4828,
       "lo": 0.4107,
@@ -371,6 +423,274 @@
      }
     }
    }
+  },
+  {
+   "name": "fold3",
+   "train": "2016Q1-2018Q4",
+   "test": "2022Q1-2022Q2",
+   "n_test": 13923,
+   "pos_test": 42,
+   "n_drugs": 1239,
+   "n_drugs_with_a_positive": 31,
+   "prevalence_test_pct": 0.302,
+   "bootstrap": {
+    "row": {
+     "unit": "row",
+     "n_units": 13923,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0069,
+        "lo": 0.0041,
+        "hi": 0.0142
+       },
+       "lift": {
+        "point": 2.29,
+        "lo": 1.36,
+        "hi": 4.7
+       },
+       "auroc": {
+        "point": 0.6794,
+        "lo": 0.6001,
+        "hi": 0.753
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0047,
+        "lo": 0.003,
+        "hi": 0.0082
+       },
+       "lift": {
+        "point": 1.56,
+        "lo": 1.01,
+        "hi": 2.73
+       },
+       "auroc": {
+        "point": 0.606,
+        "lo": 0.5157,
+        "hi": 0.6958
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0087,
+        "lo": 0.0032,
+        "hi": 0.0345
+       },
+       "lift": {
+        "point": 2.9,
+        "lo": 1.06,
+        "hi": 11.42
+       },
+       "auroc": {
+        "point": 0.5104,
+        "lo": 0.4133,
+        "hi": 0.6157
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.0022,
+       "lo": -0.0009,
+       "hi": 0.008
+      },
+      "lift": {
+       "point": 0.73,
+       "lo": -0.3,
+       "hi": 2.66
+      },
+      "auroc": {
+       "point": 0.0734,
+       "lo": -0.0081,
+       "hi": 0.1592
+      },
+      "p_logistic_better_auprc": 0.927,
+      "p_logistic_better_auroc": 0.956
+     },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": -0.0018,
+       "lo": -0.028,
+       "hi": 0.0075
+      },
+      "lift": {
+       "point": -0.61,
+       "lo": -9.27,
+       "hi": 2.49
+      },
+      "p_logistic_better": 0.366
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.5104,
+      "lo": 0.4133,
+      "hi": 0.6157,
+      "excludes_0_5": false
+     }
+    },
+    "drug": {
+     "unit": "drug",
+     "n_units": 1239,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0069,
+        "lo": 0.0039,
+        "hi": 0.0143
+       },
+       "lift": {
+        "point": 2.29,
+        "lo": 1.29,
+        "hi": 4.74
+       },
+       "auroc": {
+        "point": 0.6794,
+        "lo": 0.5957,
+        "hi": 0.7583
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0047,
+        "lo": 0.0027,
+        "hi": 0.0087
+       },
+       "lift": {
+        "point": 1.56,
+        "lo": 0.91,
+        "hi": 2.87
+       },
+       "auroc": {
+        "point": 0.606,
+        "lo": 0.5029,
+        "hi": 0.7
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0087,
+        "lo": 0.0025,
+        "hi": 0.0283
+       },
+       "lift": {
+        "point": 2.9,
+        "lo": 0.84,
+        "hi": 9.37
+       },
+       "auroc": {
+        "point": 0.5104,
+        "lo": 0.3888,
+        "hi": 0.6305
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.0022,
+       "lo": -0.0012,
+       "hi": 0.008
+      },
+      "lift": {
+       "point": 0.73,
+       "lo": -0.4,
+       "hi": 2.66
+      },
+      "auroc": {
+       "point": 0.0734,
+       "lo": -0.0181,
+       "hi": 0.1658
+      },
+      "p_logistic_better_auprc": 0.907,
+      "p_logistic_better_auroc": 0.948
+     },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": -0.0018,
+       "lo": -0.0215,
+       "hi": 0.0079
+      },
+      "lift": {
+       "point": -0.61,
+       "lo": -7.12,
+       "hi": 2.61
+      },
+      "p_logistic_better": 0.393
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.5104,
+      "lo": 0.3888,
+      "hi": 0.6305,
+      "excludes_0_5": false
+     }
+    }
+   }
   }
- ]
+ ],
+ "pooled_across_folds": {
+  "statistic": "unweighted mean over folds of (logistic lift - LightGBM lift), one bootstrap draw per row, folds resampled independently within the draw",
+  "folds_pooled": [
+   "fold1",
+   "fold2",
+   "fold3"
+  ],
+  "units": {
+   "row": {
+    "draws_usable": 2000,
+    "draws": 2000,
+    "mean_lift_difference": 1.991,
+    "lo": 0.247,
+    "hi": 5.003,
+    "excludes_zero": true,
+    "p_logistic_better": 0.992,
+    "per_fold_p_logistic_better": [
+     0.78,
+     0.991,
+     0.927
+    ],
+    "vs_ror_lcl": {
+     "mean_lift_difference": 1.98,
+     "lo": -1.186,
+     "hi": 5.325,
+     "excludes_zero": false,
+     "p_logistic_better": 0.916,
+     "per_fold_p_logistic_better": [
+      1.0,
+      0.987,
+      0.366
+     ]
+    }
+   },
+   "drug": {
+    "draws_usable": 2000,
+    "draws": 2000,
+    "mean_lift_difference": 1.993,
+    "lo": 0.185,
+    "hi": 5.23,
+    "excludes_zero": true,
+    "p_logistic_better": 0.99,
+    "per_fold_p_logistic_better": [
+     0.767,
+     0.992,
+     0.907
+    ],
+    "vs_ror_lcl": {
+     "mean_lift_difference": 2.082,
+     "lo": -0.598,
+     "hi": 5.532,
+     "excludes_zero": false,
+     "p_logistic_better": 0.94,
+     "per_fold_p_logistic_better": [
+      1.0,
+      0.987,
+      0.393
+     ]
+    }
+   }
+  }
+ }
 }

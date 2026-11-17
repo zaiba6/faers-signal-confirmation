@@ -1,0 +1,104 @@
+{
+ "rows": 309,
+ "judged_yes": 168,
+ "judged_no": 141,
+ "matched_and_yes": 155,
+ "matched_and_no": 10,
+ "unmatched_and_yes": 13,
+ "unmatched_and_no": 131,
+ "precision_on_judged_rows_pct": 93.9,
+ "recall_on_judged_rows_pct": 92.3,
+ "by_set": {
+  "recall": {
+   "n": 86,
+   "yes": 6,
+   "matched_yes": 1,
+   "matched_no": 0
+  },
+  "v1": {
+   "n": 88,
+   "yes": 39,
+   "matched_yes": 35,
+   "matched_no": 1
+  },
+  "v2": {
+   "n": 46,
+   "yes": 42,
+   "matched_yes": 40,
+   "matched_no": 1
+  },
+  "v3": {
+   "n": 48,
+   "yes": 44,
+   "matched_yes": 44,
+   "matched_no": 4
+  },
+  "v4": {
+   "n": 41,
+   "yes": 37,
+   "matched_yes": 35,
+   "matched_no": 4
+  }
+ },
+ "gate_vs_baseline": {
+  "newly_matched_judged_no": 0,
+  "newly_matched_judged_yes": 1,
+  "no_longer_matched_judged_yes": 0,
+  "no_longer_matched_judged_no": 0,
+  "passes_no_harm": true
+ },
+ "baseline": {
+  "rows": 309,
+  "judged_yes": 168,
+  "judged_no": 141,
+  "matched_and_yes": 154,
+  "matched_and_no": 10,
+  "unmatched_and_yes": 14,
+  "unmatched_and_no": 131,
+  "precision_on_judged_rows_pct": 93.9,
+  "recall_on_judged_rows_pct": 91.7,
+  "by_set": {
+   "recall": {
+    "n": 86,
+    "yes": 6,
+    "matched_yes": 0,
+    "matched_no": 0
+   },
+   "v1": {
+    "n": 88,
+    "yes": 39,
+    "matched_yes": 35,
+    "matched_no": 1
+   },
+   "v2": {
+    "n": 46,
+    "yes": 42,
+    "matched_yes": 40,
+    "matched_no": 1
+   },
+   "v3": {
+    "n": 48,
+    "yes": 44,
+    "matched_yes": 44,
+    "matched_no": 4
+   },
+   "v4": {
+    "n": 41,
+    "yes": 37,
+    "matched_yes": 35,
+    "matched_no": 4
+   }
+  }
+ },
+ "newly_matched_rows": [
+  {
+   "judged_set": "recall",
+   "judgement": "yes",
+   "drug_ai": "SUNITINIB MALATE",
+   "pt_clean": "OSTEONECROSIS OF JAW",
+   "section_code": "WP",
+   "reason": "plain"
+  }
+ ],
+ "no_longer_matched_rows": []
+}

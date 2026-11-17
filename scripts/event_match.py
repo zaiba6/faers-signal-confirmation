@@ -132,6 +132,46 @@ def _spell(escaped):
     return "".join(out)
 
 
+# ------------------------------------------------- string-form relaxations (decision 119, 1 and 2)
+# `pt_regex` is built word by word rather than from one escaped string so that these three
+# relaxations can be applied where they belong. All three were found by hand-adjudication:
+# decision 108 measured the last two on the already-labelled side (4 of 966 positives) and never
+# applied them; decision 118 found the first still costing recall.
+#
+#   SEP   an article the PT omits may sit between its words - PT OSTEONECROSIS OF JAW against
+#         "Osteonecrosis of THE Jaw" - and a hyphen may stand in for a space.
+#   POSS  an optional possessive: PT FANCONI SYNDROME against "Fanconi's Syndrome", straight or
+#         curly apostrophe.
+#   _loosen  a long compound word may be written split: PT GAMMA-GLUTAMYLTRANSFERASE INCREASED
+#         against "gamma-glutamyl transferase increased". Only for words of more than LONG
+#         letters, because on short words it matches far too much.
+SEP = r"(?:\s+(?:the|an?))?[\s\-]+"
+POSS = r"(?:['\u2019]s)?"
+LONG = 10
+
+
+def _loosen(escaped):
+    """Allow an optional separator between the letters of a long word.
+
+    Operates on the ESCAPED, spelling-expanded pattern, so it has to leave the groups `_spell`
+    introduces alone: inside `(?:oe|e)` the letters are pattern syntax, not label text. Depth
+    tracking is what keeps the insertion at the top level only.
+    """
+    if len(re.sub(r"[^A-Za-z]", "", escaped)) <= LONG:
+        return escaped
+    out, depth = [], 0
+    for i, c in enumerate(escaped):
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth = max(0, depth - 1)
+        out.append(c)
+        if (depth == 0 and c.isalpha() and i + 1 < len(escaped)
+                and escaped[i + 1].isalpha() and escaped[i - 1:i] != "\\"):
+            out.append(r"[ \-]?")
+    return "".join(out)
+
+
 def pt_regex(pt):
     """Word-boundary matcher for a PT: singular or plural, British or US spelling.
 
@@ -165,11 +205,15 @@ def pt_regex(pt):
             t, tail = base, r"(?:\s+reactions?)?"
             low = t.lower()
     if len(t) > 4 and low.endswith("ss"):
-        body = _spell(re.escape(t)) + r"(?:es)?"
+        core, suffix = t, r"(?:es)?"
     elif len(t) > 4 and low.endswith("s"):
-        body = _spell(re.escape(t[:-1])) + r"s?"
+        core, suffix = t[:-1], r"s?"
     else:
-        body = _spell(re.escape(t)) + r"s?"
+        core, suffix = t, r"s?"
+    words = core.split()
+    if not words:                                   # a PT that is nothing but a stripped plural
+        return re.compile(r"\b" + _spell(re.escape(t)) + tail + r"\b", re.I)
+    body = SEP.join(_loosen(_spell(re.escape(w))) + POSS for w in words) + suffix
     return re.compile(r"\b" + body + tail + r"\b", re.I)
 
 
@@ -201,6 +245,21 @@ def event_match(text, pt, rx=None, section_code="", lookback=140):
             cut = b.end()
         if cut:
             before = before[cut:]
+        # Decision 119(3), ATTEMPTED AND REJECTED - left here as a comment because the next person
+        # to look at this will have the same idea. Counting cues AFTER the hit as well, by distance
+        # on the same nearest-wins rule, fixes the structural defect it was aimed at ("X, Y and Z
+        # have been reported" judges Z on the words before the list) and it does recover
+        # SUNITINIB / OSTEONECROSIS OF JAW. But on the 309 hand-judged rows it also LOSES two
+        # confirmations that the one-sided rule gets right - ERTUGLIFLOZIN / KETOACIDOSIS and
+        # POSACONAZOLE / HEPATIC FAILURE - because a population cue that FOLLOWS the hit usually
+        # qualifies the population rather than the eventhood: "ketoacidosis has occurred in
+        # patients with ..." is still a statement that the event occurred. Precision on the judged
+        # rows rose 93.9 -> 94.4 and recall fell 91.7 -> 91.1. The acceptance rule in decision 119
+        # was written before the result and says a class that loses a judged `yes` is reverted, so
+        # it is. The obvious repair - count RISK cues on both sides but POPULATION cues only
+        # before - is NOT made here: it would be chosen on the strength of these same two rows,
+        # which is how a matcher gets fitted to its own test set. It is pre-registered in decision
+        # 120 for a fresh sample instead.
         risk, pop = _nearest(RISK_C, before), _nearest(POP_C, before)
         sa = _nearest([SUCH_AS], before)
         if sa >= 0 and SUBJECT_ONLY.search(before[:sa]):

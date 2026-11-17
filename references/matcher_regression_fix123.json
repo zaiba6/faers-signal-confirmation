@@ -1,0 +1,129 @@
+{
+ "rows": 309,
+ "judged_yes": 168,
+ "judged_no": 141,
+ "matched_and_yes": 153,
+ "matched_and_no": 9,
+ "unmatched_and_yes": 15,
+ "unmatched_and_no": 132,
+ "precision_on_judged_rows_pct": 94.4,
+ "recall_on_judged_rows_pct": 91.1,
+ "by_set": {
+  "recall": {
+   "n": 86,
+   "yes": 6,
+   "matched_yes": 1,
+   "matched_no": 0
+  },
+  "v1": {
+   "n": 88,
+   "yes": 39,
+   "matched_yes": 35,
+   "matched_no": 0
+  },
+  "v2": {
+   "n": 46,
+   "yes": 42,
+   "matched_yes": 40,
+   "matched_no": 1
+  },
+  "v3": {
+   "n": 48,
+   "yes": 44,
+   "matched_yes": 42,
+   "matched_no": 4
+  },
+  "v4": {
+   "n": 41,
+   "yes": 37,
+   "matched_yes": 35,
+   "matched_no": 4
+  }
+ },
+ "gate_vs_baseline": {
+  "newly_matched_judged_no": 0,
+  "newly_matched_judged_yes": 1,
+  "no_longer_matched_judged_yes": 2,
+  "no_longer_matched_judged_no": 1,
+  "passes_no_harm": false
+ },
+ "baseline": {
+  "rows": 309,
+  "judged_yes": 168,
+  "judged_no": 141,
+  "matched_and_yes": 154,
+  "matched_and_no": 10,
+  "unmatched_and_yes": 14,
+  "unmatched_and_no": 131,
+  "precision_on_judged_rows_pct": 93.9,
+  "recall_on_judged_rows_pct": 91.7,
+  "by_set": {
+   "recall": {
+    "n": 86,
+    "yes": 6,
+    "matched_yes": 0,
+    "matched_no": 0
+   },
+   "v1": {
+    "n": 88,
+    "yes": 39,
+    "matched_yes": 35,
+    "matched_no": 1
+   },
+   "v2": {
+    "n": 46,
+    "yes": 42,
+    "matched_yes": 40,
+    "matched_no": 1
+   },
+   "v3": {
+    "n": 48,
+    "yes": 44,
+    "matched_yes": 44,
+    "matched_no": 4
+   },
+   "v4": {
+    "n": 41,
+    "yes": 37,
+    "matched_yes": 35,
+    "matched_no": 4
+   }
+  }
+ },
+ "newly_matched_rows": [
+  {
+   "judged_set": "recall",
+   "judgement": "yes",
+   "drug_ai": "SUNITINIB MALATE",
+   "pt_clean": "OSTEONECROSIS OF JAW",
+   "section_code": "WP",
+   "reason": "risk_context"
+  }
+ ],
+ "no_longer_matched_rows": [
+  {
+   "judged_set": "v1",
+   "judgement": "no",
+   "drug_ai": "PEMBROLIZUMAB",
+   "pt_clean": "GASTRIC CANCER",
+   "section_code": "AR",
+   "reason": "population_or_contra_only"
+  },
+  {
+   "judged_set": "v3",
+   "judgement": "yes",
+   "drug_ai": "ERTUGLIFLOZIN",
+   "pt_clean": "KETOACIDOSIS",
+   "section_code": "AR",
+   "reason": "population_or_contra_only"
+  },
+  {
+   "judged_set": "v3",
+   "judgement": "yes",
+   "drug_ai": "POSACONAZOLE",
+   "pt_clean": "HEPATIC FAILURE",
+   "section_code": "WP",
+   "reason": "population_or_contra_only"
+  }
+ ]
+}

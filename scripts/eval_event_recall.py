@@ -123,6 +123,20 @@ def do_sample():
     print("sampled:", out.stratum.value_counts().to_dict(), "->", WORK.relative_to(ROOT))
 
 
+def _latest_precision():
+    """Measured matcher precision, from the most recent `event_matcher_eval*.json`.
+
+    Decision 119 found this being read from a filename that has never existed, with a silent
+    fallback to 0.92, so every true-positive count in decisions 42 and 118 was about 2% high
+    against the measured 90.0%. It now fails loudly rather than guessing.
+    """
+    files = sorted(REF.glob("event_matcher_eval*.json"))
+    if not files:
+        raise SystemExit("no event_matcher_eval*.json: run scripts/eval_event_matcher.py first")
+    best = max(files, key=lambda f: f.stat().st_mtime)
+    return float(json.loads(best.read_text())["precision_pct"]) / 100
+
+
 def wilson(k, n, z=1.96):
     if not n:
         return (0.0, 0.0)
@@ -136,8 +150,10 @@ def do_score():
     d = pd.read_csv(JUDGED, keep_default_na=False)
     d = d[d.judgement.isin(["yes", "no"])]
     sizes = json.loads(SIZES.read_text())
-    prec = float(json.loads((REF / "event_matcher_eval_v2.json").read_text())["precision_pct"]) / 100 \
-        if (REF / "event_matcher_eval_v2.json").exists() else 0.92
+    # Decision 119: this used to read `event_matcher_eval_v2.json`, which has never existed, and
+    # fell back to a hard-coded 0.92 every time. The measured figure is whatever the latest eval
+    # wrote; no silent fallback.
+    prec = _latest_precision()
     TP = prec * sizes["matched"]
     fn, lo_fn, hi_fn, per = 0.0, 0.0, 0.0, {}
     for st in ("near", "far", "none"):

@@ -41,6 +41,20 @@ LOCKBOX_FROM = "2022Q3"
 KEY = ["drug_ai", "pt_clean", "detection_quarter", "cd", "section_code"]
 
 
+def _latest_precision():
+    """Measured matcher precision, from the most recent `event_matcher_eval*.json`.
+
+    Decision 119 found this being read from a filename that has never existed, with a silent
+    fallback to 0.92, so every true-positive count in decisions 42 and 118 was about 2% high
+    against the measured 90.0%. It now fails loudly rather than guessing.
+    """
+    files = sorted(REF.glob("event_matcher_eval*.json"))
+    if not files:
+        raise SystemExit("no event_matcher_eval*.json: run scripts/eval_event_matcher.py first")
+    best = max(files, key=lambda f: f.stat().st_mtime)
+    return float(json.loads(best.read_text())["precision_pct"]) / 100
+
+
 def wilson(k, n):
     return R.wilson(k, n)
 
@@ -54,8 +68,7 @@ def score(j, judged, label):
     """
     sizes = {k: int((j.stratum == k).sum()) for k in ("matched", "near", "far", "none")}
     sizes["total"] = len(j)
-    ev = REF / "event_matcher_eval_v2.json"
-    prec = float(json.loads(ev.read_text())["precision_pct"]) / 100 if ev.exists() else 0.92
+    prec = _latest_precision()
     TP = prec * sizes["matched"]
     fn = lo_fn = hi_fn = 0.0
     per, recovered = {}, 0

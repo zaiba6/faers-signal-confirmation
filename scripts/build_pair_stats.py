@@ -294,7 +294,7 @@ def write_md(con, rep, chk):
     w(f"| pair_quarter_counts.parquet | {rep['counts_rows']:,} | {rep['counts_bytes'] / 1e6:,.0f} MB |")
     w(f"| pair_quarter_stats.parquet | {rep['stats_rows']:,} | {rep['stats_bytes'] / 1e6:,.0f} MB |")
     for k, v in rep["detection"].items():
-        w(f"| detected_pairs_{k}.parquet | {v['rows']:,} | {v['bytes'] / 1e6:,.0f} MB |")
+        w(f"| {artifact('detected_pairs', k, '.parquet')} | {v['rows']:,} | {v['bytes'] / 1e6:,.0f} MB |")
     w(f"\nPairs that ever reach cumulative a >= 3: {rep['pairs_ever_a_ge_3']:,}. Rows per quarter in the counts file: first {list(rep['counts_rows_per_quarter'].items())[0]}, last {list(rep['counts_rows_per_quarter'].items())[-1]}.\n")
     w("## Zero-cell rule (Step 6)\n")
     w(f"Haldane-Anscombe: for any row with a zero in b, c or d, 0.5 is added to **all four** cells before computing ROR, its CI, PRR and chi2 (those rows only; flag `cell_corrected` = 1). a >= 3 so a is never zero. Rows corrected: {rep['stats_cell_corrected_rows']:,} of {rep['stats_rows']:,}. p-value: one-sided Wald z on log ROR (H1: ROR > 1). q_value: Benjamini-Hochberg within each quarter across every pair in that quarter's table (ties get the largest rank of the tie group; monotone adjustment; capped at 1). chi2 = Pearson, no continuity correction.\n")
@@ -345,7 +345,7 @@ def main():
     chk = checks(con, rep)
     for k in rep["detection"]:
         chk[f"top20_{k}"] = con.execute(f"""SELECT drug_ai, pt_clean, is_combo, detection_quarter, a, b, c, d, ror, ror_lcl, prr, chi2, q_value
-                                            FROM '{PROC}/detected_pairs_{k}.parquet' WHERE status = 'in_window' ORDER BY ror_lcl DESC LIMIT 20""").df()
+                                            FROM '{artifact(str(PROC / 'detected_pairs'), k, '.parquet')}' WHERE status = 'in_window' ORDER BY ror_lcl DESC LIMIT 20""").df()
     chk["samples"] = {f: sample(con, PROC / f"{f}.parquet") for f in ["pair_quarter_counts", "pair_quarter_stats"] + [artifact("detected_pairs", k) for k in RULE_KEYS]}
     for f in TMP.glob("*.parquet"):
         f.unlink()

@@ -1,0 +1,19 @@
+{
+ "old": {
+  "rows": 241443,
+  "positives": 966,
+  "prevalence_pct": 0.4001
+ },
+ "new": {
+  "rows": 241427,
+  "positives": 964,
+  "prevalence_pct": 0.3993
+ },
+ "entered_cohort": 99,
+ "entered_as_positive": 0,
+ "left_cohort": 115,
+ "left_having_been_positive": 4,
+ "gained_y": 9,
+ "lost_y": 7,
+ "unchanged_positive": 955
+}

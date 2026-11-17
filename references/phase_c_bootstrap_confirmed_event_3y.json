@@ -16,50 +16,50 @@
    "name": "fold1",
    "train": "2016Q1-2016Q4",
    "test": "2020Q1-2020Q4",
-   "n_test": 34440,
-   "pos_test": 93,
-   "n_drugs": 1315,
-   "n_drugs_with_a_positive": 72,
-   "prevalence_test_pct": 0.27,
+   "n_test": 34429,
+   "pos_test": 92,
+   "n_drugs": 1314,
+   "n_drugs_with_a_positive": 71,
+   "prevalence_test_pct": 0.267,
    "bootstrap": {
     "row": {
      "unit": "row",
-     "n_units": 34440,
+     "n_units": 34429,
      "draws_kept": 2000,
      "draws_discarded": 0,
      "models": {
       "logistic_l2": {
        "auprc": {
-        "point": 0.0117,
-        "lo": 0.0047,
-        "hi": 0.0384
+        "point": 0.0118,
+        "lo": 0.0046,
+        "hi": 0.0386
        },
        "lift": {
-        "point": 4.33,
-        "lo": 1.74,
-        "hi": 14.23
+        "point": 4.4,
+        "lo": 1.72,
+        "hi": 14.43
        },
        "auroc": {
-        "point": 0.7002,
-        "lo": 0.6484,
-        "hi": 0.7515
+        "point": 0.7056,
+        "lo": 0.6528,
+        "hi": 0.7551
        }
       },
       "lightgbm": {
        "auprc": {
-        "point": 0.0063,
-        "lo": 0.0045,
-        "hi": 0.0106
+        "point": 0.0044,
+        "lo": 0.0032,
+        "hi": 0.0065
        },
        "lift": {
-        "point": 2.33,
-        "lo": 1.68,
-        "hi": 3.92
+        "point": 1.63,
+        "lo": 1.19,
+        "hi": 2.44
        },
        "auroc": {
-        "point": 0.6852,
-        "lo": 0.6252,
-        "hi": 0.7413
+        "point": 0.6282,
+        "lo": 0.5731,
+        "hi": 0.6842
        }
       },
       "ror_lcl_baseline": {
@@ -69,94 +69,94 @@
         "hi": 0.0032
        },
        "lift": {
-        "point": 0.86,
-        "lo": 0.67,
-        "hi": 1.18
+        "point": 0.87,
+        "lo": 0.68,
+        "hi": 1.19
        },
        "auroc": {
-        "point": 0.4259,
-        "lo": 0.3653,
-        "hi": 0.491
+        "point": 0.4304,
+        "lo": 0.3722,
+        "hi": 0.4942
        }
       }
      },
      "paired_logistic_minus_lightgbm": {
       "auprc": {
-       "point": 0.0054,
-       "lo": -0.0028,
-       "hi": 0.0315
+       "point": 0.0074,
+       "lo": 0.0003,
+       "hi": 0.0333
       },
       "lift": {
-       "point": 2.0,
-       "lo": -1.04,
-       "hi": 11.65
+       "point": 2.77,
+       "lo": 0.1,
+       "hi": 12.46
       },
       "auroc": {
-       "point": 0.015,
-       "lo": -0.0428,
-       "hi": 0.0738
+       "point": 0.0774,
+       "lo": 0.016,
+       "hi": 0.1352
       },
-      "p_logistic_better_auprc": 0.78,
-      "p_logistic_better_auroc": 0.692
+      "p_logistic_better_auprc": 0.985,
+      "p_logistic_better_auroc": 0.995
      },
      "paired_logistic_minus_ror_lcl": {
       "auprc": {
-       "point": 0.0094,
+       "point": 0.0095,
        "lo": 0.0023,
-       "hi": 0.0356
+       "hi": 0.0361
       },
       "lift": {
-       "point": 3.47,
-       "lo": 0.86,
-       "hi": 13.18
+       "point": 3.53,
+       "lo": 0.85,
+       "hi": 13.52
       },
       "p_logistic_better": 1.0
      },
      "ror_lcl_auroc_vs_chance": {
-      "point": 0.4259,
-      "lo": 0.3653,
-      "hi": 0.491,
+      "point": 0.4304,
+      "lo": 0.3722,
+      "hi": 0.4942,
       "excludes_0_5": true
      }
     },
     "drug": {
      "unit": "drug",
-     "n_units": 1315,
+     "n_units": 1314,
      "draws_kept": 2000,
      "draws_discarded": 0,
      "models": {
       "logistic_l2": {
        "auprc": {
-        "point": 0.0117,
-        "lo": 0.0046,
-        "hi": 0.0385
+        "point": 0.0118,
+        "lo": 0.0045,
+        "hi": 0.0375
        },
        "lift": {
-        "point": 4.33,
-        "lo": 1.7,
-        "hi": 14.27
+        "point": 4.4,
+        "lo": 1.69,
+        "hi": 14.04
        },
        "auroc": {
-        "point": 0.7002,
-        "lo": 0.6508,
-        "hi": 0.7491
+        "point": 0.7056,
+        "lo": 0.6547,
+        "hi": 0.7546
        }
       },
       "lightgbm": {
        "auprc": {
-        "point": 0.0063,
-        "lo": 0.0041,
-        "hi": 0.0111
+        "point": 0.0044,
+        "lo": 0.003,
+        "hi": 0.0066
        },
        "lift": {
-        "point": 2.33,
-        "lo": 1.51,
-        "hi": 4.13
+        "point": 1.63,
+        "lo": 1.12,
+        "hi": 2.46
        },
        "auroc": {
-        "point": 0.6852,
-        "lo": 0.621,
-        "hi": 0.7444
+        "point": 0.6282,
+        "lo": 0.5686,
+        "hi": 0.6909
        }
       },
       "ror_lcl_baseline": {
@@ -166,53 +166,53 @@
         "hi": 0.0033
        },
        "lift": {
-        "point": 0.86,
-        "lo": 0.64,
-        "hi": 1.23
+        "point": 0.87,
+        "lo": 0.63,
+        "hi": 1.24
        },
        "auroc": {
-        "point": 0.4259,
-        "lo": 0.3629,
-        "hi": 0.4872
+        "point": 0.4304,
+        "lo": 0.369,
+        "hi": 0.4906
        }
       }
      },
      "paired_logistic_minus_lightgbm": {
       "auprc": {
-       "point": 0.0054,
-       "lo": -0.0032,
-       "hi": 0.0319
+       "point": 0.0074,
+       "lo": 0.0003,
+       "hi": 0.0325
       },
       "lift": {
-       "point": 2.0,
-       "lo": -1.18,
-       "hi": 11.82
+       "point": 2.77,
+       "lo": 0.1,
+       "hi": 12.18
       },
       "auroc": {
-       "point": 0.015,
-       "lo": -0.0462,
-       "hi": 0.078
+       "point": 0.0774,
+       "lo": 0.0171,
+       "hi": 0.1359
       },
-      "p_logistic_better_auprc": 0.767,
-      "p_logistic_better_auroc": 0.698
+      "p_logistic_better_auprc": 0.984,
+      "p_logistic_better_auroc": 0.993
      },
      "paired_logistic_minus_ror_lcl": {
       "auprc": {
-       "point": 0.0094,
+       "point": 0.0095,
        "lo": 0.0023,
-       "hi": 0.0362
+       "hi": 0.0351
       },
       "lift": {
-       "point": 3.47,
-       "lo": 0.84,
-       "hi": 13.4
+       "point": 3.53,
+       "lo": 0.87,
+       "hi": 13.15
       },
       "p_logistic_better": 1.0
      },
      "ror_lcl_auroc_vs_chance": {
-      "point": 0.4259,
-      "lo": 0.3629,
-      "hi": 0.4872,
+      "point": 0.4304,
+      "lo": 0.369,
+      "hi": 0.4906,
       "excludes_0_5": true
      }
     }
@@ -222,50 +222,147 @@
    "name": "fold2",
    "train": "2016Q1-2017Q4",
    "test": "2021Q1-2021Q4",
-   "n_test": 29711,
+   "n_test": 29712,
    "pos_test": 63,
-   "n_drugs": 1376,
+   "n_drugs": 1375,
    "n_drugs_with_a_positive": 58,
    "prevalence_test_pct": 0.212,
    "bootstrap": {
     "row": {
      "unit": "row",
-     "n_units": 29711,
+     "n_units": 29712,
      "draws_kept": 2000,
      "draws_discarded": 0,
      "models": {
       "logistic_l2": {
        "auprc": {
-        "point": 0.0076,
-        "lo": 0.0039,
-        "hi": 0.0167
+        "point": 0.0073,
+        "lo": 0.0037,
+        "hi": 0.0165
        },
        "lift": {
-        "point": 3.6,
-        "lo": 1.85,
-        "hi": 7.87
+        "point": 3.45,
+        "lo": 1.75,
+        "hi": 7.78
        },
        "auroc": {
-        "point": 0.6589,
-        "lo": 0.5875,
-        "hi": 0.7286
+        "point": 0.6607,
+        "lo": 0.5922,
+        "hi": 0.7278
        }
       },
       "lightgbm": {
        "auprc": {
-        "point": 0.0036,
-        "lo": 0.0024,
-        "hi": 0.0065
+        "point": 0.0045,
+        "lo": 0.0029,
+        "hi": 0.0083
        },
        "lift": {
-        "point": 1.69,
-        "lo": 1.11,
-        "hi": 3.07
+        "point": 2.11,
+        "lo": 1.38,
+        "hi": 3.93
        },
        "auroc": {
-        "point": 0.6106,
-        "lo": 0.5387,
-        "hi": 0.6771
+        "point": 0.6471,
+        "lo": 0.572,
+        "hi": 0.7197
+       }
+      },
+      "ror_lcl_baseline": {
+       "auprc": {
+        "point": 0.0024,
+        "lo": 0.0016,
+        "hi": 0.005
+       },
+       "lift": {
+        "point": 1.13,
+        "lo": 0.77,
+        "hi": 2.34
+       },
+       "auroc": {
+        "point": 0.4829,
+        "lo": 0.4059,
+        "hi": 0.5605
+       }
+      }
+     },
+     "paired_logistic_minus_lightgbm": {
+      "auprc": {
+       "point": 0.0028,
+       "lo": -0.0013,
+       "hi": 0.0104
+      },
+      "lift": {
+       "point": 1.34,
+       "lo": -0.64,
+       "hi": 4.93
+      },
+      "auroc": {
+       "point": 0.0136,
+       "lo": -0.0508,
+       "hi": 0.0823
+      },
+      "p_logistic_better_auprc": 0.921,
+      "p_logistic_better_auroc": 0.67
+     },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": 0.0049,
+       "lo": 0.0006,
+       "hi": 0.0138
+      },
+      "lift": {
+       "point": 2.32,
+       "lo": 0.27,
+       "hi": 6.5
+      },
+      "p_logistic_better": 0.987
+     },
+     "ror_lcl_auroc_vs_chance": {
+      "point": 0.4829,
+      "lo": 0.4059,
+      "hi": 0.5605,
+      "excludes_0_5": false
+     }
+    },
+    "drug": {
+     "unit": "drug",
+     "n_units": 1375,
+     "draws_kept": 2000,
+     "draws_discarded": 0,
+     "models": {
+      "logistic_l2": {
+       "auprc": {
+        "point": 0.0073,
+        "lo": 0.0038,
+        "hi": 0.0159
+       },
+       "lift": {
+        "point": 3.45,
+        "lo": 1.77,
+        "hi": 7.49
+       },
+       "auroc": {
+        "point": 0.6607,
+        "lo": 0.5893,
+        "hi": 0.7297
+       }
+      },
+      "lightgbm": {
+       "auprc": {
+        "point": 0.0045,
+        "lo": 0.003,
+        "hi": 0.0081
+       },
+       "lift": {
+        "point": 2.11,
+        "lo": 1.4,
+        "hi": 3.83
+       },
+       "auroc": {
+        "point": 0.6471,
+        "lo": 0.5684,
+        "hi": 0.7258
        }
       },
       "ror_lcl_baseline": {
@@ -276,149 +373,52 @@
        },
        "lift": {
         "point": 1.13,
-        "lo": 0.77,
-        "hi": 2.39
+        "lo": 0.76,
+        "hi": 2.41
        },
        "auroc": {
-        "point": 0.4828,
-        "lo": 0.408,
-        "hi": 0.5628
+        "point": 0.4829,
+        "lo": 0.4068,
+        "hi": 0.5608
        }
       }
      },
      "paired_logistic_minus_lightgbm": {
       "auprc": {
-       "point": 0.004,
+       "point": 0.0028,
+       "lo": -0.0014,
+       "hi": 0.0102
+      },
+      "lift": {
+       "point": 1.34,
+       "lo": -0.66,
+       "hi": 4.81
+      },
+      "auroc": {
+       "point": 0.0136,
+       "lo": -0.0506,
+       "hi": 0.081
+      },
+      "p_logistic_better_auprc": 0.913,
+      "p_logistic_better_auroc": 0.66
+     },
+     "paired_logistic_minus_ror_lcl": {
+      "auprc": {
+       "point": 0.0049,
        "lo": 0.0006,
-       "hi": 0.012
+       "hi": 0.0136
       },
       "lift": {
-       "point": 1.91,
-       "lo": 0.28,
-       "hi": 5.65
+       "point": 2.32,
+       "lo": 0.3,
+       "hi": 6.44
       },
-      "auroc": {
-       "point": 0.0483,
-       "lo": -0.0135,
-       "hi": 0.1113
-      },
-      "p_logistic_better_auprc": 0.991,
-      "p_logistic_better_auroc": 0.93
-     },
-     "paired_logistic_minus_ror_lcl": {
-      "auprc": {
-       "point": 0.0052,
-       "lo": 0.0007,
-       "hi": 0.0141
-      },
-      "lift": {
-       "point": 2.47,
-       "lo": 0.32,
-       "hi": 6.65
-      },
-      "p_logistic_better": 0.987
+      "p_logistic_better": 0.985
      },
      "ror_lcl_auroc_vs_chance": {
-      "point": 0.4828,
-      "lo": 0.408,
-      "hi": 0.5628,
-      "excludes_0_5": false
-     }
-    },
-    "drug": {
-     "unit": "drug",
-     "n_units": 1376,
-     "draws_kept": 2000,
-     "draws_discarded": 0,
-     "models": {
-      "logistic_l2": {
-       "auprc": {
-        "point": 0.0076,
-        "lo": 0.0039,
-        "hi": 0.0175
-       },
-       "lift": {
-        "point": 3.6,
-        "lo": 1.82,
-        "hi": 8.25
-       },
-       "auroc": {
-        "point": 0.6589,
-        "lo": 0.5888,
-        "hi": 0.7312
-       }
-      },
-      "lightgbm": {
-       "auprc": {
-        "point": 0.0036,
-        "lo": 0.0025,
-        "hi": 0.0063
-       },
-       "lift": {
-        "point": 1.69,
-        "lo": 1.16,
-        "hi": 2.95
-       },
-       "auroc": {
-        "point": 0.6106,
-        "lo": 0.5409,
-        "hi": 0.6815
-       }
-      },
-      "ror_lcl_baseline": {
-       "auprc": {
-        "point": 0.0024,
-        "lo": 0.0017,
-        "hi": 0.0049
-       },
-       "lift": {
-        "point": 1.13,
-        "lo": 0.78,
-        "hi": 2.31
-       },
-       "auroc": {
-        "point": 0.4828,
-        "lo": 0.4107,
-        "hi": 0.5629
-       }
-      }
-     },
-     "paired_logistic_minus_lightgbm": {
-      "auprc": {
-       "point": 0.004,
-       "lo": 0.0005,
-       "hi": 0.0129
-      },
-      "lift": {
-       "point": 1.91,
-       "lo": 0.22,
-       "hi": 6.08
-      },
-      "auroc": {
-       "point": 0.0483,
-       "lo": -0.0087,
-       "hi": 0.1109
-      },
-      "p_logistic_better_auprc": 0.992,
-      "p_logistic_better_auroc": 0.947
-     },
-     "paired_logistic_minus_ror_lcl": {
-      "auprc": {
-       "point": 0.0052,
-       "lo": 0.0005,
-       "hi": 0.0152
-      },
-      "lift": {
-       "point": 2.47,
-       "lo": 0.25,
-       "hi": 7.16
-      },
-      "p_logistic_better": 0.987
-     },
-     "ror_lcl_auroc_vs_chance": {
-      "point": 0.4828,
-      "lo": 0.4107,
-      "hi": 0.5629,
+      "point": 0.4829,
+      "lo": 0.4068,
+      "hi": 0.5608,
       "excludes_0_5": false
      }
     }
@@ -428,106 +428,106 @@
    "name": "fold3",
    "train": "2016Q1-2018Q4",
    "test": "2022Q1-2022Q2",
-   "n_test": 13923,
-   "pos_test": 42,
+   "n_test": 13925,
+   "pos_test": 43,
    "n_drugs": 1239,
    "n_drugs_with_a_positive": 31,
-   "prevalence_test_pct": 0.302,
+   "prevalence_test_pct": 0.309,
    "bootstrap": {
     "row": {
      "unit": "row",
-     "n_units": 13923,
+     "n_units": 13925,
      "draws_kept": 2000,
      "draws_discarded": 0,
      "models": {
       "logistic_l2": {
        "auprc": {
-        "point": 0.0069,
-        "lo": 0.0041,
-        "hi": 0.0142
+        "point": 0.0066,
+        "lo": 0.004,
+        "hi": 0.0124
        },
        "lift": {
-        "point": 2.29,
-        "lo": 1.36,
-        "hi": 4.7
+        "point": 2.13,
+        "lo": 1.29,
+        "hi": 4.03
        },
        "auroc": {
-        "point": 0.6794,
-        "lo": 0.6001,
-        "hi": 0.753
+        "point": 0.6708,
+        "lo": 0.5938,
+        "hi": 0.7442
        }
       },
       "lightgbm": {
        "auprc": {
-        "point": 0.0047,
-        "lo": 0.003,
-        "hi": 0.0082
+        "point": 0.0027,
+        "lo": 0.002,
+        "hi": 0.0039
        },
        "lift": {
-        "point": 1.56,
-        "lo": 1.01,
-        "hi": 2.73
+        "point": 0.87,
+        "lo": 0.63,
+        "hi": 1.27
        },
        "auroc": {
-        "point": 0.606,
-        "lo": 0.5157,
-        "hi": 0.6958
+        "point": 0.4561,
+        "lo": 0.3779,
+        "hi": 0.5342
        }
       },
       "ror_lcl_baseline": {
        "auprc": {
-        "point": 0.0087,
-        "lo": 0.0032,
-        "hi": 0.0345
+        "point": 0.0352,
+        "lo": 0.004,
+        "hi": 0.1014
        },
        "lift": {
-        "point": 2.9,
-        "lo": 1.06,
-        "hi": 11.42
+        "point": 11.42,
+        "lo": 1.31,
+        "hi": 32.84
        },
        "auroc": {
-        "point": 0.5104,
-        "lo": 0.4133,
-        "hi": 0.6157
+        "point": 0.5217,
+        "lo": 0.4237,
+        "hi": 0.6154
        }
       }
      },
      "paired_logistic_minus_lightgbm": {
       "auprc": {
-       "point": 0.0022,
-       "lo": -0.0009,
-       "hi": 0.008
+       "point": 0.0039,
+       "lo": 0.0016,
+       "hi": 0.0093
       },
       "lift": {
-       "point": 0.73,
-       "lo": -0.3,
-       "hi": 2.66
+       "point": 1.26,
+       "lo": 0.51,
+       "hi": 3.0
       },
       "auroc": {
-       "point": 0.0734,
-       "lo": -0.0081,
-       "hi": 0.1592
+       "point": 0.2147,
+       "lo": 0.1264,
+       "hi": 0.2948
       },
-      "p_logistic_better_auprc": 0.927,
-      "p_logistic_better_auroc": 0.956
+      "p_logistic_better_auprc": 1.0,
+      "p_logistic_better_auroc": 1.0
      },
      "paired_logistic_minus_ror_lcl": {
       "auprc": {
-       "point": -0.0018,
-       "lo": -0.028,
-       "hi": 0.0075
+       "point": -0.0286,
+       "lo": -0.0954,
+       "hi": 0.0047
       },
       "lift": {
-       "point": -0.61,
-       "lo": -9.27,
-       "hi": 2.49
+       "point": -9.29,
+       "lo": -30.91,
+       "hi": 1.52
       },
-      "p_logistic_better": 0.366
+      "p_logistic_better": 0.126
      },
      "ror_lcl_auroc_vs_chance": {
-      "point": 0.5104,
-      "lo": 0.4133,
-      "hi": 0.6157,
+      "point": 0.5217,
+      "lo": 0.4237,
+      "hi": 0.6154,
       "excludes_0_5": false
      }
     },
@@ -539,92 +539,92 @@
      "models": {
       "logistic_l2": {
        "auprc": {
-        "point": 0.0069,
-        "lo": 0.0039,
-        "hi": 0.0143
+        "point": 0.0066,
+        "lo": 0.0038,
+        "hi": 0.0132
        },
        "lift": {
-        "point": 2.29,
-        "lo": 1.29,
-        "hi": 4.74
+        "point": 2.13,
+        "lo": 1.23,
+        "hi": 4.28
        },
        "auroc": {
-        "point": 0.6794,
-        "lo": 0.5957,
-        "hi": 0.7583
+        "point": 0.6708,
+        "lo": 0.5731,
+        "hi": 0.7564
        }
       },
       "lightgbm": {
        "auprc": {
-        "point": 0.0047,
-        "lo": 0.0027,
-        "hi": 0.0087
+        "point": 0.0027,
+        "lo": 0.0019,
+        "hi": 0.004
        },
        "lift": {
-        "point": 1.56,
-        "lo": 0.91,
-        "hi": 2.87
+        "point": 0.87,
+        "lo": 0.61,
+        "hi": 1.3
        },
        "auroc": {
-        "point": 0.606,
-        "lo": 0.5029,
-        "hi": 0.7
+        "point": 0.4561,
+        "lo": 0.3608,
+        "hi": 0.5568
        }
       },
       "ror_lcl_baseline": {
        "auprc": {
-        "point": 0.0087,
+        "point": 0.0352,
         "lo": 0.0025,
-        "hi": 0.0283
+        "hi": 0.1189
        },
        "lift": {
-        "point": 2.9,
-        "lo": 0.84,
-        "hi": 9.37
+        "point": 11.42,
+        "lo": 0.82,
+        "hi": 38.49
        },
        "auroc": {
-        "point": 0.5104,
-        "lo": 0.3888,
-        "hi": 0.6305
+        "point": 0.5217,
+        "lo": 0.3954,
+        "hi": 0.6437
        }
       }
      },
      "paired_logistic_minus_lightgbm": {
       "auprc": {
-       "point": 0.0022,
-       "lo": -0.0012,
-       "hi": 0.008
+       "point": 0.0039,
+       "lo": 0.0015,
+       "hi": 0.0101
       },
       "lift": {
-       "point": 0.73,
-       "lo": -0.4,
-       "hi": 2.66
+       "point": 1.26,
+       "lo": 0.48,
+       "hi": 3.27
       },
       "auroc": {
-       "point": 0.0734,
-       "lo": -0.0181,
-       "hi": 0.1658
+       "point": 0.2147,
+       "lo": 0.111,
+       "hi": 0.301
       },
-      "p_logistic_better_auprc": 0.907,
-      "p_logistic_better_auroc": 0.948
+      "p_logistic_better_auprc": 1.0,
+      "p_logistic_better_auroc": 0.999
      },
      "paired_logistic_minus_ror_lcl": {
       "auprc": {
-       "point": -0.0018,
-       "lo": -0.0215,
-       "hi": 0.0079
+       "point": -0.0286,
+       "lo": -0.1136,
+       "hi": 0.0062
       },
       "lift": {
-       "point": -0.61,
-       "lo": -7.12,
-       "hi": 2.61
+       "point": -9.29,
+       "lo": -36.8,
+       "hi": 2.02
       },
-      "p_logistic_better": 0.393
+      "p_logistic_better": 0.244
      },
      "ror_lcl_auroc_vs_chance": {
-      "point": 0.5104,
-      "lo": 0.3888,
-      "hi": 0.6305,
+      "point": 0.5217,
+      "lo": 0.3954,
+      "hi": 0.6437,
       "excludes_0_5": false
      }
     }
@@ -642,52 +642,52 @@
    "row": {
     "draws_usable": 2000,
     "draws": 2000,
-    "mean_lift_difference": 1.991,
-    "lo": 0.247,
-    "hi": 5.003,
+    "mean_lift_difference": 2.247,
+    "lo": 0.545,
+    "hi": 5.434,
     "excludes_zero": true,
-    "p_logistic_better": 0.992,
+    "p_logistic_better": 1.0,
     "per_fold_p_logistic_better": [
-     0.78,
-     0.991,
-     0.927
+     0.985,
+     0.921,
+     1.0
     ],
     "vs_ror_lcl": {
-     "mean_lift_difference": 1.98,
-     "lo": -1.186,
-     "hi": 5.325,
+     "mean_lift_difference": -0.887,
+     "lo": -8.097,
+     "hi": 4.362,
      "excludes_zero": false,
-     "p_logistic_better": 0.916,
+     "p_logistic_better": 0.433,
      "per_fold_p_logistic_better": [
       1.0,
       0.987,
-      0.366
+      0.126
      ]
     }
    },
    "drug": {
     "draws_usable": 2000,
     "draws": 2000,
-    "mean_lift_difference": 1.993,
-    "lo": 0.185,
-    "hi": 5.23,
+    "mean_lift_difference": 2.237,
+    "lo": 0.549,
+    "hi": 5.22,
     "excludes_zero": true,
-    "p_logistic_better": 0.99,
+    "p_logistic_better": 0.999,
     "per_fold_p_logistic_better": [
-     0.767,
-     0.992,
-     0.907
+     0.984,
+     0.913,
+     1.0
     ],
     "vs_ror_lcl": {
-     "mean_lift_difference": 2.082,
-     "lo": -0.598,
-     "hi": 5.532,
+     "mean_lift_difference": -0.933,
+     "lo": -10.209,
+     "hi": 4.857,
      "excludes_zero": false,
-     "p_logistic_better": 0.94,
+     "p_logistic_better": 0.463,
      "per_fold_p_logistic_better": [
       1.0,
-      0.987,
-      0.393
+      0.985,
+      0.244
      ]
     }
    }

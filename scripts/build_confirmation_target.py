@@ -182,7 +182,7 @@ def main():
         # the ROR and therefore ror_lcl. Cohort membership IS ror_lcl > 1 (decision 23), so
         # a flagged pair is here only because a bound computed under a violated assumption
         # crossed the threshold. KEEP_CLUSTERED=1 runs the pre-committed sensitivity arm.
-        bs = Path(f"{P}/burst_stats_{t}.parquet")
+        bs = Path(artifact(str(P / "burst_stats"), t, ".parquet"))
         if not bs.exists():
             raise SystemExit(f"missing {bs}: run scripts/build_burst_stats.py first")
         flags = con.execute(f"""select drug_ai, pt_clean, detection_quarter, source_clustered,
@@ -204,7 +204,7 @@ def main():
         # FDA could act on, and a pair with no label version predating detection cannot be
         # judged either way. Both leave the cohort rather than being scored Y=0, which
         # would turn "we could not tell" into "FDA did not act".
-        bl = Path(f"{P}/baseline_label_{t}.parquet")
+        bl = Path(artifact(str(P / "baseline_label"), t, ".parquet"))
         if bl.exists():
             b = con.execute(f"""select drug_ai, pt_clean, detection_quarter, baseline_setid,
                                 baseline_version, already_labelled, baseline_section
@@ -273,7 +273,9 @@ def main():
 
         out = pairs.drop(columns=["detect_dt"])
         con.register("out", out)                       # duckdb writes the parquet (no pyarrow in this env)
-        con.execute(f"COPY out TO '{P}/confirmation_target_{t}.parquet' (FORMAT PARQUET)")
+        con.execute("COPY out TO '"
+                    + artifact(str(P / "confirmation_target"), t, ".parquet")
+                    + "' (FORMAT PARQUET)")
         out.to_csv(P / f"confirmation_target_{t}.csv", index=False)
 
         report[t] = dict(

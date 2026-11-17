@@ -1,0 +1,8 @@
+config,n_coefficients,n_nonzero_in_any,sign_flips_across_fits,corr_fold1~fold2,corr_fold1~nogap_trunc,corr_fold2~nogap_trunc,note
+block_pca_k1,29,29,4,0.967,0.789,0.841,
+block_pca_k2,30,30,7,0.551,0.5,0.927,
+block_pca_k3,31,31,6,0.338,0.435,0.877,
+block_pca_var90,32,32,14,0.448,0.743,0.363,"component counts differ by split ({'fold1': 33, 'fold2': 32, 'nogap_trunc': 33}); coefficients compared over the common first 32"
+all_pca_k3,3,3,0,0.987,0.999,0.977,
+all_pca_k5,5,5,2,0.62,0.647,0.959,
+all_pca_k10,10,10,4,0.703,0.697,0.887,

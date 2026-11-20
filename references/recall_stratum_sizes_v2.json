@@ -1,0 +1,10 @@
+{
+ "matched": 9229,
+ "near": 78619,
+ "far": 54017,
+ "none": 1485624,
+ "total": 1627489,
+ "excluded_already_judged": 461,
+ "seed": 20261120,
+ "matcher": "decision 119/120 pt_regex"
+}

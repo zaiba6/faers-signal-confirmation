@@ -1,10 +1,10 @@
 ,value
-ties_on_ror,7897
-pairs_with_a_le_5,188339
+ties_on_ror,7901
+pairs_with_a_le_5,188326
 pct_a_le_5,78.0
 median_a,3.0
 median_a_confirmed,4.0
-median_ror_confirmed,5.1
+median_ror_confirmed,5.13
 median_ror_unconfirmed,5.92
 duplicate_pair_rows,0
 stub_label_rows,1465

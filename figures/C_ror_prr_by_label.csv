@@ -1,5 +1,5 @@
 rule,metric,label,n,median,q1,q3,iqr,min,max
-the signal rule,ROR,unconfirmed,240477,5.924,3.266,16.286,13.019,1.056,1985919.1
-the signal rule,ROR,confirmed,966,5.103,2.772,13.991,11.219,1.096,49412.1
-the signal rule,PRR,unconfirmed,240477,5.903,3.26,16.195,12.935,1.054,1746239.3
-the signal rule,PRR,confirmed,966,5.042,2.76,13.749,10.989,1.095,39529.9
+the signal rule,ROR,unconfirmed,240463,5.922,3.266,16.279,13.013,1.056,1985919.1
+the signal rule,ROR,confirmed,964,5.134,2.768,14.07,11.302,1.096,49412.1
+the signal rule,PRR,unconfirmed,240463,5.902,3.259,16.183,12.924,1.054,1746239.3
+the signal rule,PRR,confirmed,964,5.058,2.756,13.954,11.198,1.095,39696.8

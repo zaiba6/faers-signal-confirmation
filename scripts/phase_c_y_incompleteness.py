@@ -1,5 +1,11 @@
 """Decision 117(B): what Y's missing positives would do to the phase C results.
 
+PROVISIONAL (decision 126). This runs on the decision 119/120 matcher and the rebuilt Y, but
+the recall figure driving the implied miss count is still the PRE-119 one (35.0%, decision
+118A): decision 125's fresh sample is drawn and not yet adjudicated. A different recall moves
+the implied miss count and so the simulated lift. Every output this script writes carries the
+provisional label, and the run is repeated unlabelled once the worksheet is judged.
+
 Run: /usr/local/bin/python3 scripts/phase_c_y_incompleteness.py [confirmed_event_3y]
 Out: references/phase_c_y_incompleteness_<rule>_<target>.json
      figures/phase_c_y_incompleteness_<rule>_<target>.png
@@ -92,7 +98,11 @@ COLS = [c for c in f.columns
 COLS = [c for c in COLS if f[c].nunique(dropna=False) >= 2]
 strata = strata_by_pair()
 
-out = {"rule": describe(RULE), "target": TARGET, "decision": 117,
+PROVISIONAL = ("provisional: recall from pre-119 sample, replace after 3B "
+               "(decision 125's fresh worksheet, references/recall_judged_v2.csv)")
+
+out = {"provisional": PROVISIONAL, "rule": describe(RULE), "target": TARGET,
+       "decision": 117, "rerun_under": 126,
        "recall_used_pct": round(100 * RECALL, 1), "recall_source": "recall_eval_rescored.json, "
        + sc["scope"], "stratum_miss_rates_pct": {k: round(100 * v, 1) for k, v in MISS_RATE.items()},
        "replicates": REPS, "seed": SEED,
@@ -183,6 +193,8 @@ for a, (name, uni, conc) in zip(np.atleast_1d(ax), panels):
     a.set_title(f"{name}: logistic lift if {r['misses_drawn']} missed positives were restored",
                 fontsize=9)
     a.set_xlabel("AUPRC / prevalence"); a.legend(fontsize=7)
+fig.suptitle("PROVISIONAL - recall from the pre-decision-119 sample; replace after the\n"
+             "decision 125 worksheet is adjudicated", fontsize=8, color="crimson", y=1.02)
 plt.tight_layout()
 plt.savefig(FIG / artifact("phase_c_y_incompleteness", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
 

@@ -1,7 +1,9 @@
 {
+ "provisional": "provisional: recall from pre-119 sample, replace after 3B (decision 125's fresh worksheet, references/recall_judged_v2.csv)",
  "rule": "the signal rule: a >= 3, ror_lcl > 1",
  "target": "confirmed_event_3y",
  "decision": 117,
+ "rerun_under": 126,
  "recall_used_pct": 35.0,
  "recall_source": "recall_eval_rescored.json, detection quarters before 2022Q3 (lock-box excluded)",
  "stratum_miss_rates_pct": {
@@ -16,57 +18,57 @@
   {
    "name": "fold1",
    "test": "2020Q1-2020Q4",
-   "n_test": 34440,
-   "pos_test": 93,
-   "prevalence_test_pct": 0.27,
-   "eligible_rows": 22040,
+   "n_test": 34429,
+   "pos_test": 92,
+   "prevalence_test_pct": 0.267,
+   "eligible_rows": 22034,
    "eligible_by_stratum": {
-    "none": 17926,
-    "near": 2585,
+    "none": 17924,
+    "near": 2581,
     "far": 1529
    },
-   "implied_misses": 173,
-   "misses_drawn": 173,
+   "implied_misses": 171,
+   "misses_drawn": 171,
    "implied_exceeded_eligible": false,
-   "simulated_prevalence_pct": 0.772,
+   "simulated_prevalence_pct": 0.764,
    "measured_lift": {
-    "logistic_l2": 4.33,
-    "lightgbm": 2.33,
-    "ror_lcl_baseline": 0.86
+    "logistic_l2": 4.4,
+    "lightgbm": 1.63,
+    "ror_lcl_baseline": 0.87
    },
    "arms": {
     "uniform": {
      "logistic_l2": {
-      "median_lift": 1.49,
+      "median_lift": 1.5,
       "lo": 1.38,
-      "hi": 1.68
+      "hi": 1.7
      },
      "lightgbm": {
-      "median_lift": 1.25,
-      "lo": 1.15,
-      "hi": 1.42
+      "median_lift": 1.12,
+      "lo": 1.03,
+      "hi": 1.29
      },
      "ror_lcl_baseline": {
-      "median_lift": 0.92,
-      "lo": 0.85,
-      "hi": 1.02
+      "median_lift": 0.93,
+      "lo": 0.86,
+      "hi": 1.07
      }
     },
     "lexically_concentrated": {
      "logistic_l2": {
-      "median_lift": 1.45,
-      "lo": 1.36,
-      "hi": 1.55
+      "median_lift": 1.46,
+      "lo": 1.39,
+      "hi": 1.58
      },
      "lightgbm": {
-      "median_lift": 1.27,
-      "lo": 1.16,
-      "hi": 1.43
+      "median_lift": 1.13,
+      "lo": 1.04,
+      "hi": 1.33
      },
      "ror_lcl_baseline": {
       "median_lift": 0.95,
       "lo": 0.88,
-      "hi": 1.06
+      "hi": 1.05
      }
     }
    }
@@ -74,13 +76,13 @@
   {
    "name": "fold2",
    "test": "2021Q1-2021Q4",
-   "n_test": 29711,
+   "n_test": 29712,
    "pos_test": 63,
    "prevalence_test_pct": 0.212,
-   "eligible_rows": 18196,
+   "eligible_rows": 18195,
    "eligible_by_stratum": {
-    "none": 15024,
-    "near": 2052,
+    "none": 15025,
+    "near": 2050,
     "far": 1120
    },
    "implied_misses": 117,
@@ -88,43 +90,43 @@
    "implied_exceeded_eligible": false,
    "simulated_prevalence_pct": 0.606,
    "measured_lift": {
-    "logistic_l2": 3.6,
-    "lightgbm": 1.69,
+    "logistic_l2": 3.45,
+    "lightgbm": 2.11,
     "ror_lcl_baseline": 1.13
    },
    "arms": {
     "uniform": {
      "logistic_l2": {
-      "median_lift": 1.44,
-      "lo": 1.26,
+      "median_lift": 1.4,
+      "lo": 1.25,
       "hi": 1.81
      },
      "lightgbm": {
-      "median_lift": 1.15,
-      "lo": 1.03,
-      "hi": 1.38
+      "median_lift": 1.23,
+      "lo": 1.11,
+      "hi": 1.43
      },
      "ror_lcl_baseline": {
-      "median_lift": 1.02,
-      "lo": 0.91,
-      "hi": 1.43
+      "median_lift": 1.01,
+      "lo": 0.9,
+      "hi": 1.44
      }
     },
     "lexically_concentrated": {
      "logistic_l2": {
-      "median_lift": 1.37,
-      "lo": 1.24,
-      "hi": 2.35
+      "median_lift": 1.34,
+      "lo": 1.23,
+      "hi": 2.39
      },
      "lightgbm": {
-      "median_lift": 1.13,
-      "lo": 1.03,
-      "hi": 1.26
+      "median_lift": 1.2,
+      "lo": 1.1,
+      "hi": 1.36
      },
      "ror_lcl_baseline": {
-      "median_lift": 1.06,
-      "lo": 0.94,
-      "hi": 1.34
+      "median_lift": 1.05,
+      "lo": 0.96,
+      "hi": 1.29
      }
     }
    }
@@ -132,57 +134,57 @@
   {
    "name": "fold3",
    "test": "2022Q1-2022Q2",
-   "n_test": 13923,
-   "pos_test": 42,
-   "prevalence_test_pct": 0.302,
-   "eligible_rows": 8768,
+   "n_test": 13925,
+   "pos_test": 43,
+   "prevalence_test_pct": 0.309,
+   "eligible_rows": 8767,
    "eligible_by_stratum": {
-    "none": 7304,
-    "near": 926,
-    "far": 538
+    "none": 7306,
+    "near": 924,
+    "far": 537
    },
-   "implied_misses": 78,
-   "misses_drawn": 78,
+   "implied_misses": 80,
+   "misses_drawn": 80,
    "implied_exceeded_eligible": false,
-   "simulated_prevalence_pct": 0.862,
+   "simulated_prevalence_pct": 0.883,
    "measured_lift": {
-    "logistic_l2": 2.29,
-    "lightgbm": 1.56,
-    "ror_lcl_baseline": 2.9
+    "logistic_l2": 2.13,
+    "lightgbm": 0.87,
+    "ror_lcl_baseline": 11.42
    },
    "arms": {
     "uniform": {
      "logistic_l2": {
-      "median_lift": 1.23,
-      "lo": 1.07,
-      "hi": 1.49
+      "median_lift": 1.19,
+      "lo": 1.04,
+      "hi": 1.5
      },
      "lightgbm": {
-      "median_lift": 1.16,
-      "lo": 1.0,
-      "hi": 1.51
+      "median_lift": 1.0,
+      "lo": 0.88,
+      "hi": 1.37
      },
      "ror_lcl_baseline": {
-      "median_lift": 1.29,
-      "lo": 1.12,
-      "hi": 1.69
+      "median_lift": 2.35,
+      "lo": 2.18,
+      "hi": 3.05
      }
     },
     "lexically_concentrated": {
      "logistic_l2": {
-      "median_lift": 1.21,
-      "lo": 1.06,
-      "hi": 2.26
+      "median_lift": 1.18,
+      "lo": 1.05,
+      "hi": 2.14
      },
      "lightgbm": {
-      "median_lift": 1.14,
-      "lo": 1.01,
-      "hi": 1.73
+      "median_lift": 1.03,
+      "lo": 0.89,
+      "hi": 1.25
      },
      "ror_lcl_baseline": {
-      "median_lift": 1.35,
-      "lo": 1.18,
-      "hi": 2.53
+      "median_lift": 2.42,
+      "lo": 2.24,
+      "hi": 3.18
      }
     }
    }
@@ -192,7 +194,7 @@
   "rule": "the headline stands if the simulated lift's 2.5th percentile stays above the fold's measured random-lift p95 under BOTH arms (decision 117B)",
   "by_fold": {
    "fold1": {
-    "noise_floor_p95": 1.35,
+    "noise_floor_p95": 1.37,
     "logistic_holds_under": {
      "uniform": true,
      "lexically_concentrated": true
@@ -200,7 +202,7 @@
     "holds_under_both": true
    },
    "fold2": {
-    "noise_floor_p95": 1.57,
+    "noise_floor_p95": 1.55,
     "logistic_holds_under": {
      "uniform": false,
      "lexically_concentrated": false
@@ -208,7 +210,7 @@
     "holds_under_both": false
    },
    "fold3": {
-    "noise_floor_p95": 1.7,
+    "noise_floor_p95": 1.59,
     "logistic_holds_under": {
      "uniform": false,
      "lexically_concentrated": false

@@ -26,7 +26,8 @@ DEFINITIONS (all recorded in the report; see DECISIONS.md)
   text, so they can support confirmed_drug and never confirmed_event. Counted separately.
 - Drug matching requires the SAME product: equal component sets and equal component counts, after a
   salt normalisation that never deletes a whole component. component_any was removed after it was
-  measured to confirm 763 of 4,285 positives (17.8%) from a different product's label.
+  measured to confirm 763 of 4,285 positives (17.8%) from a different product's label. (That 4,285 is the
+  pre-baseline-rule positive count; the current cohort carries 964 positives - decision 120C.)
 - Event matching is a case-insensitive substring test of the MedDRA PT in the label text, also
   matched on word boundaries with an optional plural S, then vetoed where the PT names a patient
   population rather than an outcome (scripts/event_match.py). Measured precision 86% before the

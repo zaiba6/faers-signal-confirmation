@@ -1,3 +1,3 @@
 rule,split,n_signals,n_confirmed,positive_rate_pct,drug_level_rate_pct,quarters
-the signal rule,train,170109,808,0.475,75.1,2016Q1-2020Q4
-the signal rule,test,71334,158,0.221,62.6,2021Q1-2023Q2
+the signal rule,train,170100,806,0.474,75.1,2016Q1-2020Q4
+the signal rule,test,71327,158,0.222,62.6,2021Q1-2023Q2

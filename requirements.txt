@@ -1,0 +1,16 @@
+# Written from what scripts/*.py actually import (2026-11-20).
+# Versions are the ones this project's results were produced on.
+#
+# NOTE: pyarrow is deliberately NOT here. Every parquet write in this project goes through
+# DuckDB's COPY ... (format parquet); DataFrame.to_parquet will fail without it, by design.
+
+duckdb==1.5.6
+numpy==2.3.5
+pandas==2.3.3
+scipy==1.16.3
+scikit-learn==1.7.2
+lightgbm==4.7.0
+matplotlib==3.10.7
+statsmodels==0.14.6
+requests==2.32.5
+beautifulsoup4==4.14.3

@@ -1,5 +1,11 @@
 # FAERS signal confirmation — presentation statistics
 
+> **SUPERSEDED SNAPSHOT (2026-10-27). Do not quote.** Every number below predates the baseline
+> rule (decision 94), the one-rule refactor (decision 107) and the matcher rebuild (decisions
+> 119-120), and still uses the retired T1 / T2 / T3 labels. The cohort is now 241,427 rows and
+> 964 positives (0.40%), not 363,502 and 3,424 (0.94%). Current figures: `RESULTS_SUMMARY.md`,
+> `figures/story/`, `figures/*.csv` and the Limitations block of `DECISIONS.md`.
+
 Compiled from commit `6a06520` + the uncommitted fix pass 2, on 2026-10-27, by
 `scripts/compile_presentation_stats.py`. **No models fitted.** Primary rule is **T1** unless stated.
 Every number here is computed from the repo; anything not computed is marked **not available**.

@@ -1,5 +1,9 @@
 # Phase B1 gate report: mapping drug_ai to DailyMed set ids
 
+> **PHASE B1 RECORD (2026-11-14). Kept as written; do not quote its counts as current.** It uses
+> the retired T1 label and a 349,242-row cohort; the cohort is now 241,427 rows (decision 120C).
+> The set-id mapping conclusions it reaches are unchanged.
+
 All numbers from `scripts/phase_b1_map_setids.py` and `scripts/test_dailymed_filters.py`, saved
 under `results/phase_b1/`. No label versions were downloaded.
 

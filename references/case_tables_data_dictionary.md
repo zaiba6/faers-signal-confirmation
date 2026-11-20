@@ -56,6 +56,6 @@ Counting universe `init_quarter >= 2014Q3`; quarter t = cases with `init_quarter
 |---|---|---|
 | `pair_quarter_counts.parquet` | 29,560,557 | `drug_ai`, `pt_clean`, `quarter`, `a`, `b`, `c`, `d`, `is_combo` (a = cases with drug and event, b = drug without event, c = event without drug, d = neither; a+b+c+d = N cases as of the quarter) |
 | `pair_quarter_stats.parquet` | 29,560,557 | the columns above plus `ror`, `ror_lcl`, `ror_ucl`, `prr`, `chi2`, `p_value` (one-sided), `q_value` (BH within quarter), `cell_corrected` (1 = 0.5 added to all four cells because b, c or d was 0) |
-| `detected_pairs_T1/T2/T3.parquet` | 1,079,815 each (every pair that ever reaches a >= 3) | `drug_ai`, `pt_clean`, `is_combo`, `detection_quarter`, `status` (`pre_window`, `in_window`, `too_recent`, `never`), and a, b, c, d, ror, ror_lcl, prr, chi2, q_value at detection (empty for `never`) |
+| `detected_pairs.parquet` (plus `_sensitivity_evans` / `_sensitivity_strict`) | 1,079,815 each (every pair that ever reaches a >= 3) | `drug_ai`, `pt_clean`, `is_combo`, `detection_quarter`, `status` (`pre_window`, `in_window`, `too_recent`, `never`), and a, b, c, d, ror, ror_lcl, prr, chi2, q_value at detection (empty for `never`) |
 
-Thresholds: T1 a >= 3 and ror_lcl > 1; T2 a >= 3, PRR >= 2, chi2 >= 4; T3 a >= 5, ror_lcl > 1, q_value < 0.05.
+Rules (decision 107): **the signal rule** (primary) a >= 3 and ror_lcl > 1; sensitivity only - `evans` a >= 3, PRR >= 2, chi2 >= 4; `strict` a >= 5, ror_lcl > 1, q_value < 0.05. The T1 / T2 / T3 labels are retired.

@@ -1,2 +1,2 @@
 rule,eligible_pairs,confirmed,unconfirmed,pct_confirmed,unique_drugs,unique_events,first_signal,last_signal,excluded_too_recent,excluded_pre_window,never_detected,drug_level_confirmed
-the signal rule,241443,966,240477,0.4,1757,13496,2016Q1,2023Q2,115026,114034,487253,172423
+the signal rule,241427,964,240463,0.4,1755,13494,2016Q1,2023Q2,115026,114034,487253,172408

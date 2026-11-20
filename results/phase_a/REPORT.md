@@ -1,5 +1,10 @@
 # Phase A: reconnaissance report
 
+> **PHASE A RECORD (2026-11-09). Kept as written; do not quote its counts as current.** It uses
+> the retired T1 / T2 / T3 labels and predates the baseline rule and the decisions 119-120
+> matcher rebuild: its 4,285 positives at H = 36 are now 964. The split design it fixes
+> (decision 60) is still in force.
+
 All numbers come from `scripts/phase_a_recon.py` and are saved in `results/phase_a/phase_a.json`
 and `results/phase_a/a2_budget_T{1,2,3}.csv`. Nothing in the modeling pipeline was changed.
 

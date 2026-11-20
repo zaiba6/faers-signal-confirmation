@@ -19,7 +19,7 @@ Everything else here is decision 127, implemented and not decided: the training 
 specifications, the metrics, the bootstrap and the reading of the result are all fixed there.
 Nothing in this file selects anything.
 """
-import sys, json
+import sys, json, hashlib
 from pathlib import Path
 import numpy as np, pandas as pd, duckdb
 from sklearn.linear_model import LogisticRegression
@@ -42,6 +42,16 @@ OUT = REF / "phase_g_lockbox.json"
 
 # ---- decision 127, fixed in advance -----------------------------------------------------------
 TRAIN = ("2016Q1", "2019Q2")      # latest quarter clearing the 12-quarter gap to 2022Q3
+# Decision 127(A)/(B): the Y this run scores is pinned, and the counts are asserted. A mismatch
+# means the target underneath moved, so the pre-registration no longer describes what would run.
+PIN_COMMIT = "1d2cccd"
+PIN_SHA256 = {
+    "confirmation_target.parquet":
+        "871164ac68a2db16603f383df2e04df8e1a39d91d40a75b6aa600667d66adf2f",
+    "features.parquet":
+        "3c08d6791bb1d2d15e59cf3b181845a43127dc0b6e1d3253fdf1217f185384c3",
+}
+EXPECT = dict(n_test=27690, pos_test=52, n_train=118080, pos_train=650)
 B_DRAWS, SEED, NULL_DRAWS, K_PCA = 2000, 0, 200, 3
 SPECS = ("logistic_l2", "pca3", "lightgbm", "ror_lcl_baseline", "firth")
 PRIMARY_SPEC, SECONDARY_SPEC = "logistic_l2", "pca3"
@@ -78,6 +88,29 @@ PHASE G PRE-REGISTERED PLAN (decision 127). Nothing below is decided at run time
   sensitivity failed on two folds of three), decision 125 (recall ~1/3, fresh sample pending),
   decision 116C (no model here is calibrated).
 """
+
+
+def check_provenance():
+    """Decision 127(A): refuse to run against a Y other than the pinned one."""
+    got = {}
+    for fn, want in PIN_SHA256.items():
+        h = hashlib.sha256((P / fn).read_bytes()).hexdigest()
+        got[fn] = h
+        if h != want:
+            raise SystemExit(
+                f"ABORT: {fn} is not the pinned build.\n  expected {want}\n  found    {h}\n"
+                f"Decision 127(A) pins the Y this run scores. Rebuilding Y means re-writing the\n"
+                f"pre-registration before opening the lock-box, not editing this hash.")
+    return got
+
+
+def check_counts(n_train, pos_train, n_test, pos_test):
+    """Decision 127(B): the counts were stated in advance; a mismatch aborts."""
+    got = dict(n_train=n_train, pos_train=pos_train, n_test=n_test, pos_test=pos_test)
+    bad = {k: (EXPECT[k], got[k]) for k in EXPECT if EXPECT[k] != got[k]}
+    if bad:
+        raise SystemExit("ABORT: counts differ from the pre-registered ones "
+                         f"(expected, found): {bad}")
 
 
 def qstart(q):
@@ -201,11 +234,13 @@ def main():
               f"been opened. Pass --rerun to replace it, and say in the report that you did.")
         sys.exit(3)
 
+    sha = check_provenance()
     f, cols = load()
     tr = f[(f.qi >= qi(TRAIN[0])) & (f.qi <= qi(TRAIN[1]))]
     te = f[(f.qi >= qi(LOCKBOX[0])) & (f.qi <= qi(LOCKBOX[1]))]
     assert qi(LOCKBOX[0]) - qi(TRAIN[1]) - 1 >= GAP_Q, "training window does not clear the gap"
     ytr, yte = tr[TARGET].values.astype(int), te[TARGET].values.astype(int)
+    check_counts(len(tr), int(ytr.sum()), len(te), int(yte.sum()))
     last_resolved, opens = check_gap(tr, LOCKBOX[0], ytr)
     prev = float(yte.mean())
 
@@ -237,10 +272,35 @@ def main():
         "3_note": "decision 120E leaves this unestablished across the development folds "
                   "(-0.93 [-10.21, +4.86]); one window does not settle it either way",
         "4_primary_model_unchanged": True,
+        # Decision 127(C): the two differences the original row reported but did not interpret.
+        "5_secondary_vs_primary": (
+            "pca3 ahead, recorded as a hypothesis and NOT adopted"
+            if (boot["paired"]["secondary_minus_primary"]["excludes_zero"]
+                and boot["paired"]["secondary_minus_primary"]["point"] > 0) else
+            "decision 124 non-inferiority NOT replicated"
+            if boot["paired"]["secondary_minus_primary"]["excludes_zero"] else
+            "indistinguishable, which replicates decision 124"),
+        "6_primary_vs_firth": (
+            "differs on this one window; the primary model is unchanged either way (115A)"
+            if boot["paired"]["primary_minus_firth"]["excludes_zero"] else
+            "indistinguishable, as on all three development folds"),
+        "6_firth_auroc_higher_again": bool(
+            point["firth"]["auroc"] > point[PRIMARY_SPEC]["auroc"]),
+        "6_firth_auroc_note": "a sign count across four windows, never a test (decisions 116A, 120F)",
+        # Decision 127(D).
+        "7_non_replication": {
+            k: ("agrees with the development folds" if v else
+                "NOT REPLICATED on the held-out window; print both numbers, average neither")
+            for k, v in (("beats_lightgbm",
+                          boot["paired"]["primary_minus_lightgbm"]["excludes_zero"]
+                          and boot["paired"]["primary_minus_lightgbm"]["point"] > 0),)},
+        "7_note": "52 positives: the lock-box is one window held to a stricter standard, "
+                  "not a verdict on the other three",
     }
 
     out = dict(
         decision=127, rule=describe(RULE), target=TARGET,
+        pinned_commit=PIN_COMMIT, pinned_sha256=sha,
         lockbox="-".join(LOCKBOX), opened=True, rerun=rerun,
         train=f"{TRAIN[0]}-{TRAIN[1]}", gap_quarters=qi(LOCKBOX[0]) - qi(TRAIN[1]) - 1,
         n_train=len(tr), pos_train=int(ytr.sum()),

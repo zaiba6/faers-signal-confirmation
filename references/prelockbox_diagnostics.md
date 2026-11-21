@@ -281,3 +281,58 @@ development-fold write-up, whatever the lock-box later says.
 ---
 
 *Pinned artifacts re-verified after all of the above: see the closing hash check.*
+
+---
+
+# Addendum, 2026-11-21: section J computed, and the comparator amendment
+
+## J. Recall check weighting — computed, but NOT an adjudication
+`scripts/diagnostics/recall_weighting.py`, `references/prelockbox_recall_weighting.json`.
+
+The worksheet arrived filled: 88 `no`, 2 `yes`. **All 90 rows are marked `claude draft`, so zero
+are reviewed.** Decision 125 requires the judgements to be the owner's, so nothing below is a
+recall estimate yet. The reviewed-only arm is UNDEFINED, not 100% — with no judged rows the miss
+rate has no value, and reporting the arithmetic would be a fabricated number.
+
+| Scope | Rule | n | Recall | 95% CI | implied FN |
+|---|---|---|---|---|---|
+| pre-lock-box | strict | 80 | 66.7% | 3.4 – 87.9 | ~4,137 |
+| pre-lock-box | strict + umbrella | 80 | **9.1%** | 2.3 – 27.7 | ~83,212 |
+| all quarters | strict | 90 | 67.9% | 3.7 – 88.4 | ~3,930 |
+| all quarters | strict + umbrella | 90 | 9.3% | 2.4 – 27.3 | ~81,240 |
+| either | reviewed only | 0 | UNDEFINED | — | — |
+
+The 10 lock-box-quarter rows are excluded from the default scope per hard rule 1; all 10 were
+drafted `no`, so including them barely moves the all-quarters arm.
+
+**The spread is the finding: a sevenfold swing in measured recall turns entirely on how umbrella
+phrases are treated.** Ten of the 38 judged `near` rows are umbrella cases — "label says
+ventricular arrhythmia, PT is ventricular extrasystoles"; "serious infections generally, anal
+infection not named". Under decision 128 the matcher is *supposed* to reject these, so `strict`
+is the arm consistent with the project's own stated rule, and it puts recall far above the 35%
+that decisions 118 and 126 use. `strict + umbrella` is not an alternative measurement; it is a
+bound on what decision 128 costs.
+
+If `strict` survives review, two things follow and neither can be acted on until it does: the
+decision 126 sensitivity is driven by a recall figure roughly half the truth, so its implied miss
+counts are roughly double; and decision 118's "recall is the binding constraint" would need
+restating. **Do not propagate any of this before the rows are reviewed** — it rests on 2 `yes`
+rows in 80, one of which the draft itself calls "closest call, check".
+
+Also note what this sample can and cannot see: the rows are unmatched *candidate* rows, (pair,
+change) combinations the matcher rejected. It bounds confirmation-side matcher error. The
+baseline-side error path — an umbrella or variant phrase on the pre-detection label that should
+have excluded the pair — is invisible to it (decision 128).
+
+## Comparator amendment
+Section I's recommendation was taken as a pre-registration amendment, **decision 129**, not an
+edit: decision 127's text is untouched, the selection criterion (highest unweighted mean dev-fold
+lift; no reference to the primary) was written before it was applied, every variant tried is on
+the record, and the disclosure that the primary comparison was already visible when the criterion
+was written is in the decision itself.
+
+The lock-box will score **six** specifications, with both LightGBM configurations present. Rule
+(2) reads the amended one; the original is descriptive only, so the amendment cannot be
+cherry-picked after opening. The amended config is pinned by sha256 and
+`scripts/diagnostics/test_phase_g_guards.py` asserts that a changed config, a changed data hash
+and a wrong count each abort the run.

@@ -52,8 +52,13 @@ PIN_SHA256 = {
         "3c08d6791bb1d2d15e59cf3b181845a43127dc0b6e1d3253fdf1217f185384c3",
 }
 EXPECT = dict(n_test=27690, pos_test=52, n_train=118080, pos_train=650)
+# Decision 129: the AMENDED LightGBM comparator lives in its own file and is pinned exactly as Y
+# and the features are. Editing it without amending the decision aborts the run.
+LGBM_CFG = REF / "phase_g_lgbm_amended_config.json"
+PIN_LGBM_SHA = "6db222738d0f08bcfccde0f2ce576bc3e716c069c3ffef75ddb8bd8397e7d719"
 B_DRAWS, SEED, NULL_DRAWS, K_PCA = 2000, 0, 200, 3
-SPECS = ("logistic_l2", "pca3", "lightgbm", "ror_lcl_baseline", "firth")
+SPECS = ("logistic_l2", "pca3", "lightgbm_amended", "lightgbm_original",
+         "ror_lcl_baseline", "firth")
 PRIMARY_SPEC, SECONDARY_SPEC = "logistic_l2", "pca3"
 
 PLAN = f"""
@@ -66,22 +71,31 @@ PHASE G PRE-REGISTERED PLAN (decision 127). Nothing below is decided at run time
 
   primary         L2 logistic, C = {C_FIXED}, class_weight balanced        <- stays primary regardless
   secondary       PCA-{K_PCA} logistic (decisions 123-124)
-  comparators     LightGBM ({N_EST_FIXED} trees), raw ror_lcl, Firth penalised logistic
+  comparators     LightGBM AMENDED (decision 129, pinned config) + LightGBM ORIGINAL
+                  (decision 127, descriptive only), raw ror_lcl, Firth penalised logistic
 
   metrics         AUPRC, lift vs lock-box prevalence, AUROC, precision@100,
                   measured random-scoring lift null ({NULL_DRAWS} draws, median and p95)
   intervals       drug-clustered nonparametric bootstrap, {B_DRAWS} draws, seed {SEED},
                   one index set per draw shared by every model
-  paired          primary - LightGBM, primary - ror_lcl, primary - Firth, secondary - primary
+  paired          primary - LightGBM AMENDED (the one rule 2 is read from),
+                  primary - LightGBM ORIGINAL (descriptive only),
+                  primary - ror_lcl, primary - Firth, secondary - primary
 
   reading, pre-committed:
    1 "the model ranks" holds only if the primary lift CI excludes 1.0 AND the point lift
      exceeds the measured p95 noise floor
-   2 "it beats LightGBM" holds only if the paired difference excludes zero; this is a fresh
-     test of decision 120E's pooled +2.24 [+0.55, +5.22], not a confirmation of it
+   2 "it beats LightGBM" holds only if the paired difference against the AMENDED
+     comparator excludes zero (decision 129). The ORIGINAL comparator is reported but
+     no claim is read from it. This is a fresh test of decision 120E's pooled
+     +2.24 [+0.55, +5.22] - which was measured against the UNTUNED comparator - not a
+     confirmation of it
    3 "it beats the disproportionality baseline" is ALREADY unestablished across folds
      (decision 120E, -0.93 [-10.21, +4.86]); one window cannot settle it either way
    4 PCA-3 stays secondary whatever it scores
+
+  dev-fold numbers for the AMENDED comparator are optimistic: folds 1-3 chose it.
+  Only its lock-box number is out of sample.
 
   a failure is reported as a failure: no post-hoc subgroup, metric, horizon or rule is run
   to rescue it. The qualifications travel with the result: decision 118B (the Y-completeness
@@ -93,6 +107,14 @@ PHASE G PRE-REGISTERED PLAN (decision 127). Nothing below is decided at run time
 def check_provenance():
     """Decision 127(A): refuse to run against a Y other than the pinned one."""
     got = {}
+    h = hashlib.sha256(LGBM_CFG.read_bytes()).hexdigest()
+    if h != PIN_LGBM_SHA:
+        raise SystemExit(
+            f"ABORT: {LGBM_CFG.name} is not the frozen comparator config.\n"
+            f"  expected {PIN_LGBM_SHA}\n  found    {h}\n"
+            f"Decision 129 freezes this file. Changing the comparator means amending that "
+            f"decision first, not editing the hash.")
+    got[LGBM_CFG.name] = h
     for fn, want in PIN_SHA256.items():
         h = hashlib.sha256((P / fn).read_bytes()).hexdigest()
         got[fn] = h
@@ -174,10 +196,16 @@ def fit_all(tr, te, cols, ytr):
                                    class_weight="balanced").fit(
         Ztr @ pca.components_.T, ytr).predict_proba(Zte @ pca.components_.T)[:, 1]
     pos_w = (len(ytr) - ytr.sum()) / max(ytr.sum(), 1)
-    s["lightgbm"] = lgb.LGBMClassifier(
+    # The ORIGINAL pre-registered comparator (decision 127), kept so the amendment cannot be
+    # cherry-picked after opening. Reported descriptively; no reading rule binds to it.
+    s["lightgbm_original"] = lgb.LGBMClassifier(
         n_estimators=N_EST_FIXED, learning_rate=0.05, num_leaves=31, min_child_samples=50,
         subsample=0.8, subsample_freq=1, colsample_bytree=0.8, scale_pos_weight=pos_w,
         verbose=-1, random_state=0).fit(tr[cols], ytr).predict_proba(te[cols])[:, 1]
+    # The AMENDED comparator (decision 129), frozen in a pinned file. Reading rule (2) binds here.
+    s["lightgbm_amended"] = lgb.LGBMClassifier(
+        **json.loads(LGBM_CFG.read_text())["params"]).fit(
+        tr[cols], ytr).predict_proba(te[cols])[:, 1]
     s["ror_lcl_baseline"] = te.ror_lcl.fillna(te.ror_lcl.min()).values
     s["firth"] = FirthLogisticRegression().fit(Ztr, ytr).predict_proba(Zte)[:, 1]
     return s
@@ -187,7 +215,8 @@ def bootstrap(y, S, prev, groups):
     rng = np.random.default_rng(SEED)
     g = len(groups)
     boot = {k: dict(auprc=[], auroc=[]) for k in SPECS}
-    pairs = {"primary_minus_lightgbm": ("logistic_l2", "lightgbm"),
+    pairs = {"primary_minus_lightgbm_amended": ("logistic_l2", "lightgbm_amended"),
+             "primary_minus_lightgbm_original": ("logistic_l2", "lightgbm_original"),
              "primary_minus_ror_lcl": ("logistic_l2", "ror_lcl_baseline"),
              "primary_minus_firth": ("logistic_l2", "firth"),
              "secondary_minus_primary": ("pca3", "logistic_l2")}
@@ -283,8 +312,13 @@ def main():
     pm = boot["models"][PRIMARY_SPEC]
     reading = {
         "1_model_ranks": bool(pm["lift_excludes_1"] and point[PRIMARY_SPEC]["clears_noise_floor"]),
-        "2_beats_lightgbm": bool(boot["paired"]["primary_minus_lightgbm"]["excludes_zero"]
-                                 and boot["paired"]["primary_minus_lightgbm"]["point"] > 0),
+        # Decision 129: rule (2) is read against the AMENDED comparator only.
+        "2_beats_lightgbm_amended": bool(
+            boot["paired"]["primary_minus_lightgbm_amended"]["excludes_zero"]
+            and boot["paired"]["primary_minus_lightgbm_amended"]["point"] > 0),
+        "2_original_comparator_descriptive_only": (
+            "reported, never read as a claim (decision 129); "
+            f"point {boot['paired']['primary_minus_lightgbm_original']['point']}"),
         "3_beats_ror_lcl_this_window": bool(boot["paired"]["primary_minus_ror_lcl"]["excludes_zero"]
                                             and boot["paired"]["primary_minus_ror_lcl"]["point"] > 0),
         "3_note": "decision 120E leaves this unestablished across the development folds "
@@ -309,9 +343,9 @@ def main():
         "7_non_replication": {
             k: ("agrees with the development folds" if v else
                 "NOT REPLICATED on the held-out window; print both numbers, average neither")
-            for k, v in (("beats_lightgbm",
-                          boot["paired"]["primary_minus_lightgbm"]["excludes_zero"]
-                          and boot["paired"]["primary_minus_lightgbm"]["point"] > 0),)},
+            for k, v in (("beats_lightgbm_amended",
+                          boot["paired"]["primary_minus_lightgbm_amended"]["excludes_zero"]
+                          and boot["paired"]["primary_minus_lightgbm_amended"]["point"] > 0),)},
         "7_note": "52 positives: the lock-box is one window held to a stricter standard, "
                   "not a verdict on the other three",
     }
@@ -319,6 +353,7 @@ def main():
     out = dict(
         decision=127, rule=describe(RULE), target=TARGET,
         pinned_commit=PIN_COMMIT, pinned_sha256=sha,
+        comparator_amendment="decision 129; dev-fold numbers for the amended config are optimistic because those folds chose it. Only this lock-box number is clean.",
         lockbox="-".join(LOCKBOX), opened=True, rerun=rerun,
         train=f"{TRAIN[0]}-{TRAIN[1]}", gap_quarters=qi(LOCKBOX[0]) - qi(TRAIN[1]) - 1,
         n_train=len(tr), pos_train=int(ytr.sum()),

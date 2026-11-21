@@ -1,0 +1,161 @@
+rule,id,stratum,drafted,umbrella,drug,pt,quarter,recall_base,recall_if_flipped,delta,note
+strict,66,none,no,False,ABILIFY,HEPATITIS,2018Q1,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,68,none,no,False,TYVASO,FUNGAL SEPSIS,2016Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,69,none,no,False,IMBRUVICA,BONE OPERATION,2021Q1,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,70,none,no,False,SPRITAM,RIB FRACTURE,2018Q1,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,71,none,no,True,CELLCEPT,CERVIX CARCINOMA,2019Q3,66.7,10.8,-56.0,"claude draft: umbrella: section heading is lymphoma and other malignancies; added text is about skin cancer, cervix not named"
+strict,72,none,no,False,TRICOR,FOREIGN BODY,2017Q1,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,73,none,no,False,BIAXIN XL,HAEMATOCHEZIA,2016Q1,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,74,none,no,False,LYRICA,URINE ALBUMIN/CREATININE RATIO INCREASED,2017Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,75,none,no,False,REVLIMID,SPERM CONCENTRATION DECREASED,2016Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,77,none,no,False,DARZALEX,FEBRILE NEUTROPENIA,2016Q2,66.7,10.8,-56.0,"claude draft: label text is a pointer only (""refer to label""); cannot verify from this text"
+strict,78,none,no,False,METRONIDAZOLE,FOOD INTOLERANCE,2020Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,79,none,no,False,DOCETAXEL,MAJOR DEPRESSION,2018Q3,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,80,none,no,False,METHOTREXATE PRESERVATIVE FREE,TENDER JOINT COUNT,2022Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,81,none,no,False,CLEOCIN T,SWELLING FACE,2018Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,82,none,no,False,SEPTOCAINE,MOUTH SWELLING,2017Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,83,none,no,False,ZOMACTON,PLEURAL DISORDER,2017Q3,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,84,none,no,False,ZYDELIG,ERYTHEMA MULTIFORME,2016Q3,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,85,none,no,False,INQOVI,DRUG INTOLERANCE,2021Q4,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,86,none,no,False,SUCCINYLCHOLINE CHLORIDE,INCORRECT ROUTE OF PRODUCT ADMINISTRATION,2022Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,87,none,no,False,MAVYRET,BILE DUCT OBSTRUCTION,2019Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,88,none,no,False,VOLTAREN,TERMINAL INSOMNIA,2019Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,89,none,no,False,ABILIFY,AUTISM SPECTRUM DISORDER,2017Q4,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,90,none,no,False,TYSABRI,BONE INFARCTION,2020Q2,66.7,10.8,-56.0,claude draft: event not mentioned in label change
+strict,26,near,yes,False,GLUMETZA,VITAMIN B12 DECREASED,2016Q1,66.7,80.1,13.3,claude draft: label adds Vitamin B12 deficiency and B12 decrease data; same event
+strict,40,near,yes,False,TOPAMAX SPRINKLE,GROWTH RETARDATION,2016Q2,66.7,80.1,13.3,"claude draft: label describes reduced length, weight and head circumference in infants vs norms (hedged); closest call, check"
+strict,41,far,no,False,OFEV,URINARY BLADDER HAEMORRHAGE,2018Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,42,far,no,False,OXYCODONE HYDROCHLORIDE,DRUG DISPENSING ERROR,2017Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,43,far,no,False,MEKINIST,LUNG ADENOCARCINOMA STAGE IV,2021Q4,66.7,54.3,-12.4,"claude draft: label lists new primary malignancies; lung adenocarcinoma is most likely the treated cancer, not a new primary [stub]"
+strict,44,far,no,False,CELLCEPT,EXTRANODAL MARGINAL ZONE B-CELL LYMPHOMA (MALT TYPE),2020Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,45,far,no,False,LEMTRADA,AUTONOMIC NERVOUS SYSTEM IMBALANCE,2016Q4,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,47,far,no,False,EZALLOR SPRINKLE,INTENSIVE CARE UNIT ACQUIRED WEAKNESS,2020Q3,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,48,far,no,False,ANJESO,IMPAIRED WORK ABILITY,2018Q3,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,49,far,no,False,INVEGA,DRUG DISPENSING ERROR,2017Q4,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,51,far,no,False,QUDEXY XR,ANTICONVULSANT DRUG LEVEL ABOVE THERAPEUTIC,2018Q3,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,52,far,no,False,ZYPREXA,MULTIPLE DRUG THERAPY,2019Q3,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,53,far,no,False,DIVIGEL,INTENTIONAL PRODUCT USE ISSUE,2017Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,54,far,no,False,PROGRAF,RENAL CELL CARCINOMA RECURRENT,2021Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,55,far,no,False,SULFATRIM,PRODUCT DISPENSING ERROR,2019Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,57,far,no,False,DAYPRO ALTA,DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS,2016Q2,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,58,far,no,False,CELLCEPT,WHITE BLOOD CELL DISORDER,2017Q4,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,60,far,no,False,EVOTAZ,MATERNAL EXPOSURE DURING PREGNANCY,2018Q4,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,62,far,no,False,NUCYNTA,PRODUCT PRESCRIBING ERROR,2020Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,64,far,no,False,INVEGA TRINZA,PROLACTIN-PRODUCING PITUITARY TUMOUR,2018Q3,66.7,54.3,-12.4,claude draft: label adds hyperprolactinemia data; no pituitary tumour
+strict,65,far,no,False,FENTORA,PRODUCT MONITORING ERROR,2020Q1,66.7,54.3,-12.4,claude draft: word overlap only; event not mentioned
+strict,1,near,no,False,CIPRO,BODY TEMPERATURE INCREASED,2016Q2,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,2,near,no,False,CODEINE SULFATE,DRUG ADMINISTERED TO PATIENT OF INAPPROPRIATE AGE,2016Q1,66.7,57.2,-9.5,"claude draft: related: warns of deaths in children after codeine (ultra-rapid metabolism); PT is a use-error code, not the same event"
+strict,3,near,no,False,BOTOX,INJECTION SITE HYPERSENSITIVITY,2017Q1,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,4,near,no,True,NOVOLOG,DERMATITIS ALLERGIC,2016Q2,66.7,57.2,-9.5,claude draft: umbrella: label says hypersensitivity/allergic reactions and local injection-site erythema/pruritus; broader than dermatitis allergic
+strict,5,near,no,False,LEMTRADA,PULMONARY EMBOLISM,2016Q4,66.7,57.2,-9.5,"claude draft: related organ only: label adds pulmonary alveolar hemorrhage, not embolism"
+strict,6,near,no,False,VANCOCIN HYDROCHLORIDE IN PLASTIC CONTAINER,SKIN NECROSIS,2018Q1,66.7,57.2,-9.5,"claude draft: label names TEN (epidermal necrolysis), a different event from skin necrosis"
+strict,7,near,no,False,AMOXIL,TONSILLAR ERYTHEMA,2021Q4,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,8,near,no,False,DESCOVY,RENAL IMPAIRMENT,2018Q3,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,9,near,no,False,PROGRAF,BLOOD CREATINE INCREASED,2017Q1,66.7,57.2,-9.5,"claude draft: label mentions serum creatinine/nephrotoxicity; PT is creatine, not creatinine"
+strict,11,near,no,False,VFEND,CARDIOVASCULAR INSUFFICIENCY,2018Q1,66.7,57.2,-9.5,"claude draft: token coincidence: adrenal insufficiency, not cardiovascular"
+strict,12,near,no,True,CALQUENCE,VENTRICULAR EXTRASYSTOLES,2021Q3,66.7,57.2,-9.5,claude draft: umbrella: label says ventricular arrhythmia; PT is ventricular extrasystoles
+strict,13,near,no,False,OXYCONTIN,CEREBROVASCULAR ACCIDENT,2020Q3,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,14,near,no,False,ZYDELIG,CHRONIC LYMPHOCYTIC LEUKAEMIA TRANSFORMATION,2016Q1,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,15,near,no,False,ZITHROMAX,FEAR OF DEATH,2021Q1,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,16,near,no,False,CLEOCIN T,GASTROINTESTINAL DISORDER,2019Q3,66.7,57.2,-9.5,"claude draft: label concerns breast-fed infant GI flora, not a GI disorder in the patient"
+strict,17,near,no,False,KEPPRA XR,DRUG CLEARANCE DECREASED,2021Q1,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,18,near,no,False,SOLARAZE,MUSCLE SWELLING,2019Q4,66.7,57.2,-9.5,claude draft: related only: DRESS manifestations include myositis/facial swelling; muscle swelling not named
+strict,19,near,no,False,HYZAAR,CERVIX CARCINOMA,2019Q2,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,20,near,no,True,CELLCEPT,ANAL INFECTION,2019Q1,66.7,57.2,-9.5,claude draft: umbrella: label says serious infections generally; anal infection not named
+strict,21,near,no,False,ACTHAR GEL,INCORRECT ROUTE OF DRUG ADMINISTRATION,2019Q4,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,22,near,no,False,OXYCODONE HYDROCHLORIDE,PRODUCT TAMPERING,2017Q3,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,23,near,no,True,STELARA,CORNEAL INFECTION,2022Q1,66.7,57.2,-9.5,claude draft: umbrella: label says infections generally; corneal infection not named
+strict,24,near,no,False,VEKLURY,WRONG PATIENT RECEIVED PRODUCT,2021Q3,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,25,near,no,False,SYNJARDY XR,RENAL PAIN,2020Q4,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,27,near,no,False,ARANESP,UNEVALUABLE EVENT,2017Q2,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,28,near,no,True,XELJANZ,CANDIDA INFECTION,2016Q2,66.7,57.2,-9.5,claude draft: umbrella: serious infections section (viral reactivation); candida not named
+strict,29,near,no,True,OPTIRAY 320,PRURITUS GENERALISED,2016Q3,66.7,57.2,-9.5,claude draft: umbrella: label lists pruritus (unqualified); PT is pruritus generalised
+strict,30,near,no,False,OXYCODONE HYDROCHLORIDE,BREAKTHROUGH PAIN,2018Q3,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,31,near,no,False,SKYRIZI,EXPOSURE TO COMMUNICABLE DISEASE,2021Q2,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,32,near,no,False,NUCYNTA,INAPPROPRIATE SCHEDULE OF DRUG ADMINISTRATION,2021Q2,66.7,57.2,-9.5,claude draft: label adds mg/mL dosing-error warning; not schedule error
+strict,33,near,no,True,CORTIFOAM,PSEUDOMONAS INFECTION,2021Q4,66.7,57.2,-9.5,claude draft: umbrella: label says secondary ocular infections due to bacteria; pseudomonas not named
+strict,34,near,no,False,MORPHINE SULFATE,VISION ABNORMAL NEONATAL,2021Q1,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,35,near,no,False,LEMTRADA,RESPIRATORY DISTRESS,2017Q4,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,37,near,no,False,EPIDIOLEX,INCREASED APPETITE,2019Q2,66.7,57.2,-9.5,claude draft: label says DECREASED appetite; PT is increased appetite
+strict,38,near,no,False,ZIPSOR,PROCEDURAL COMPLICATION,2019Q4,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned
+strict,39,near,no,False,IMBRUVICA,SKIN INFECTION,2016Q1,66.7,57.2,-9.5,claude draft: word overlap only; event not mentioned [stub]
+strict_plus_umbrella,71,none,no,True,CELLCEPT,CERVIX CARCINOMA,2019Q3,9.1,30.8,21.8,"claude draft: umbrella: section heading is lymphoma and other malignancies; added text is about skin cancer, cervix not named"
+strict_plus_umbrella,66,none,no,False,ABILIFY,HEPATITIS,2018Q1,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,68,none,no,False,TYVASO,FUNGAL SEPSIS,2016Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,69,none,no,False,IMBRUVICA,BONE OPERATION,2021Q1,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,70,none,no,False,SPRITAM,RIB FRACTURE,2018Q1,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,72,none,no,False,TRICOR,FOREIGN BODY,2017Q1,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,73,none,no,False,BIAXIN XL,HAEMATOCHEZIA,2016Q1,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,74,none,no,False,LYRICA,URINE ALBUMIN/CREATININE RATIO INCREASED,2017Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,75,none,no,False,REVLIMID,SPERM CONCENTRATION DECREASED,2016Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,77,none,no,False,DARZALEX,FEBRILE NEUTROPENIA,2016Q2,9.1,5.3,-3.8,"claude draft: label text is a pointer only (""refer to label""); cannot verify from this text"
+strict_plus_umbrella,78,none,no,False,METRONIDAZOLE,FOOD INTOLERANCE,2020Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,79,none,no,False,DOCETAXEL,MAJOR DEPRESSION,2018Q3,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,80,none,no,False,METHOTREXATE PRESERVATIVE FREE,TENDER JOINT COUNT,2022Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,81,none,no,False,CLEOCIN T,SWELLING FACE,2018Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,82,none,no,False,SEPTOCAINE,MOUTH SWELLING,2017Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,83,none,no,False,ZOMACTON,PLEURAL DISORDER,2017Q3,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,84,none,no,False,ZYDELIG,ERYTHEMA MULTIFORME,2016Q3,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,85,none,no,False,INQOVI,DRUG INTOLERANCE,2021Q4,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,86,none,no,False,SUCCINYLCHOLINE CHLORIDE,INCORRECT ROUTE OF PRODUCT ADMINISTRATION,2022Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,87,none,no,False,MAVYRET,BILE DUCT OBSTRUCTION,2019Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,88,none,no,False,VOLTAREN,TERMINAL INSOMNIA,2019Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,89,none,no,False,ABILIFY,AUTISM SPECTRUM DISORDER,2017Q4,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,90,none,no,False,TYSABRI,BONE INFARCTION,2020Q2,9.1,5.3,-3.8,claude draft: event not mentioned in label change
+strict_plus_umbrella,41,far,no,False,OFEV,URINARY BLADDER HAEMORRHAGE,2018Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,42,far,no,False,OXYCODONE HYDROCHLORIDE,DRUG DISPENSING ERROR,2017Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,43,far,no,False,MEKINIST,LUNG ADENOCARCINOMA STAGE IV,2021Q4,9.1,8.8,-0.3,"claude draft: label lists new primary malignancies; lung adenocarcinoma is most likely the treated cancer, not a new primary [stub]"
+strict_plus_umbrella,44,far,no,False,CELLCEPT,EXTRANODAL MARGINAL ZONE B-CELL LYMPHOMA (MALT TYPE),2020Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,45,far,no,False,LEMTRADA,AUTONOMIC NERVOUS SYSTEM IMBALANCE,2016Q4,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,47,far,no,False,EZALLOR SPRINKLE,INTENSIVE CARE UNIT ACQUIRED WEAKNESS,2020Q3,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,48,far,no,False,ANJESO,IMPAIRED WORK ABILITY,2018Q3,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,49,far,no,False,INVEGA,DRUG DISPENSING ERROR,2017Q4,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,51,far,no,False,QUDEXY XR,ANTICONVULSANT DRUG LEVEL ABOVE THERAPEUTIC,2018Q3,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,52,far,no,False,ZYPREXA,MULTIPLE DRUG THERAPY,2019Q3,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,53,far,no,False,DIVIGEL,INTENTIONAL PRODUCT USE ISSUE,2017Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,54,far,no,False,PROGRAF,RENAL CELL CARCINOMA RECURRENT,2021Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,55,far,no,False,SULFATRIM,PRODUCT DISPENSING ERROR,2019Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,57,far,no,False,DAYPRO ALTA,DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS,2016Q2,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,58,far,no,False,CELLCEPT,WHITE BLOOD CELL DISORDER,2017Q4,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,60,far,no,False,EVOTAZ,MATERNAL EXPOSURE DURING PREGNANCY,2018Q4,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,62,far,no,False,NUCYNTA,PRODUCT PRESCRIBING ERROR,2020Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,64,far,no,False,INVEGA TRINZA,PROLACTIN-PRODUCING PITUITARY TUMOUR,2018Q3,9.1,8.8,-0.3,claude draft: label adds hyperprolactinemia data; no pituitary tumour
+strict_plus_umbrella,65,far,no,False,FENTORA,PRODUCT MONITORING ERROR,2020Q1,9.1,8.8,-0.3,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,1,near,no,False,CIPRO,BODY TEMPERATURE INCREASED,2016Q2,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,2,near,no,False,CODEINE SULFATE,DRUG ADMINISTERED TO PATIENT OF INAPPROPRIATE AGE,2016Q1,9.1,8.9,-0.2,"claude draft: related: warns of deaths in children after codeine (ultra-rapid metabolism); PT is a use-error code, not the same event"
+strict_plus_umbrella,3,near,no,False,BOTOX,INJECTION SITE HYPERSENSITIVITY,2017Q1,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,4,near,no,True,NOVOLOG,DERMATITIS ALLERGIC,2016Q2,9.1,9.3,0.2,claude draft: umbrella: label says hypersensitivity/allergic reactions and local injection-site erythema/pruritus; broader than dermatitis allergic
+strict_plus_umbrella,5,near,no,False,LEMTRADA,PULMONARY EMBOLISM,2016Q4,9.1,8.9,-0.2,"claude draft: related organ only: label adds pulmonary alveolar hemorrhage, not embolism"
+strict_plus_umbrella,6,near,no,False,VANCOCIN HYDROCHLORIDE IN PLASTIC CONTAINER,SKIN NECROSIS,2018Q1,9.1,8.9,-0.2,"claude draft: label names TEN (epidermal necrolysis), a different event from skin necrosis"
+strict_plus_umbrella,7,near,no,False,AMOXIL,TONSILLAR ERYTHEMA,2021Q4,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,8,near,no,False,DESCOVY,RENAL IMPAIRMENT,2018Q3,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,9,near,no,False,PROGRAF,BLOOD CREATINE INCREASED,2017Q1,9.1,8.9,-0.2,"claude draft: label mentions serum creatinine/nephrotoxicity; PT is creatine, not creatinine"
+strict_plus_umbrella,11,near,no,False,VFEND,CARDIOVASCULAR INSUFFICIENCY,2018Q1,9.1,8.9,-0.2,"claude draft: token coincidence: adrenal insufficiency, not cardiovascular"
+strict_plus_umbrella,12,near,no,True,CALQUENCE,VENTRICULAR EXTRASYSTOLES,2021Q3,9.1,9.3,0.2,claude draft: umbrella: label says ventricular arrhythmia; PT is ventricular extrasystoles
+strict_plus_umbrella,13,near,no,False,OXYCONTIN,CEREBROVASCULAR ACCIDENT,2020Q3,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,14,near,no,False,ZYDELIG,CHRONIC LYMPHOCYTIC LEUKAEMIA TRANSFORMATION,2016Q1,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,15,near,no,False,ZITHROMAX,FEAR OF DEATH,2021Q1,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,16,near,no,False,CLEOCIN T,GASTROINTESTINAL DISORDER,2019Q3,9.1,8.9,-0.2,"claude draft: label concerns breast-fed infant GI flora, not a GI disorder in the patient"
+strict_plus_umbrella,17,near,no,False,KEPPRA XR,DRUG CLEARANCE DECREASED,2021Q1,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,18,near,no,False,SOLARAZE,MUSCLE SWELLING,2019Q4,9.1,8.9,-0.2,claude draft: related only: DRESS manifestations include myositis/facial swelling; muscle swelling not named
+strict_plus_umbrella,19,near,no,False,HYZAAR,CERVIX CARCINOMA,2019Q2,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,20,near,no,True,CELLCEPT,ANAL INFECTION,2019Q1,9.1,9.3,0.2,claude draft: umbrella: label says serious infections generally; anal infection not named
+strict_plus_umbrella,21,near,no,False,ACTHAR GEL,INCORRECT ROUTE OF DRUG ADMINISTRATION,2019Q4,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,22,near,no,False,OXYCODONE HYDROCHLORIDE,PRODUCT TAMPERING,2017Q3,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,23,near,no,True,STELARA,CORNEAL INFECTION,2022Q1,9.1,9.3,0.2,claude draft: umbrella: label says infections generally; corneal infection not named
+strict_plus_umbrella,24,near,no,False,VEKLURY,WRONG PATIENT RECEIVED PRODUCT,2021Q3,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,25,near,no,False,SYNJARDY XR,RENAL PAIN,2020Q4,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,26,near,yes,False,GLUMETZA,VITAMIN B12 DECREASED,2016Q1,9.1,9.3,0.2,claude draft: label adds Vitamin B12 deficiency and B12 decrease data; same event
+strict_plus_umbrella,27,near,no,False,ARANESP,UNEVALUABLE EVENT,2017Q2,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,28,near,no,True,XELJANZ,CANDIDA INFECTION,2016Q2,9.1,9.3,0.2,claude draft: umbrella: serious infections section (viral reactivation); candida not named
+strict_plus_umbrella,29,near,no,True,OPTIRAY 320,PRURITUS GENERALISED,2016Q3,9.1,9.3,0.2,claude draft: umbrella: label lists pruritus (unqualified); PT is pruritus generalised
+strict_plus_umbrella,30,near,no,False,OXYCODONE HYDROCHLORIDE,BREAKTHROUGH PAIN,2018Q3,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,31,near,no,False,SKYRIZI,EXPOSURE TO COMMUNICABLE DISEASE,2021Q2,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,32,near,no,False,NUCYNTA,INAPPROPRIATE SCHEDULE OF DRUG ADMINISTRATION,2021Q2,9.1,8.9,-0.2,claude draft: label adds mg/mL dosing-error warning; not schedule error
+strict_plus_umbrella,33,near,no,True,CORTIFOAM,PSEUDOMONAS INFECTION,2021Q4,9.1,9.3,0.2,claude draft: umbrella: label says secondary ocular infections due to bacteria; pseudomonas not named
+strict_plus_umbrella,34,near,no,False,MORPHINE SULFATE,VISION ABNORMAL NEONATAL,2021Q1,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,35,near,no,False,LEMTRADA,RESPIRATORY DISTRESS,2017Q4,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,37,near,no,False,EPIDIOLEX,INCREASED APPETITE,2019Q2,9.1,8.9,-0.2,claude draft: label says DECREASED appetite; PT is increased appetite
+strict_plus_umbrella,38,near,no,False,ZIPSOR,PROCEDURAL COMPLICATION,2019Q4,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned
+strict_plus_umbrella,39,near,no,False,IMBRUVICA,SKIN INFECTION,2016Q1,9.1,8.9,-0.2,claude draft: word overlap only; event not mentioned [stub]
+strict_plus_umbrella,40,near,yes,False,TOPAMAX SPRINKLE,GROWTH RETARDATION,2016Q2,9.1,9.3,0.2,"claude draft: label describes reduced length, weight and head circumference in infants vs norms (hedged); closest call, check"

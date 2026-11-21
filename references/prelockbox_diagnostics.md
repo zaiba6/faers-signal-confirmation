@@ -336,3 +336,42 @@ The lock-box will score **six** specifications, with both LightGBM configuration
 cherry-picked after opening. The amended config is pinned by sha256 and
 `scripts/diagnostics/test_phase_g_guards.py` asserts that a changed config, a changed data hash
 and a wrong count each abort the run.
+
+## Review guidance for the 90 drafted rows
+
+`references/recall_review_aid.csv` — every pre-lock-box row with the recall estimate it produces
+if your review flips it, ranked by that. Produced by `scripts/diagnostics/recall_review_aid.py`;
+the worksheet itself is untouched.
+
+**Leverage is wildly unequal, and inversely to the effort a reviewer naturally spends.** Each
+judged row stands for `stratum_size / n_judged` population rows:
+
+| Stratum | Population | Judged (pre-lock-box) | One flip moves implied misses by |
+|---|---|---|---|
+| `near` | 78,619 | 38 | 2,069 |
+| `far` | 54,017 | 19 | 2,843 |
+| `none` | 1,485,624 | 23 | **64,592** |
+
+A single `none` row is worth **31 `near` rows**. The `none` rows are the ones that look obviously
+`no` — no content token of the PT appears in the text at all — so they are the fastest to skim and
+the most expensive to get wrong.
+
+**Where each estimate actually comes from:**
+
+- **strict, 66.7%** rests on **2 rows**, both in `near` (id26 GLUMETZA / VITAMIN B12 DECREASED,
+  id40 TOPAMAX SPRINKLE / GROWTH RETARDATION — the draft calls the second "closest call, check").
+  `far` and `none` contribute nothing. If any **one** `none` row flips to `yes`, recall falls
+  **66.7% → 10.8%**.
+- **strict + umbrella, 9.1%** is **77.6% driven by one row**: id71 CELLCEPT / CERVIX CARCINOMA,
+  the only umbrella-flagged row in `none`. Its `tok_frac` is 0.00 — neither "cervix" nor
+  "carcinoma" appears — but the section heading is "Lymphoma and Other Malignancies", which the
+  draft read as an umbrella covering a carcinoma. That is a defensible call and it decides the
+  arm. Flipping it alone moves the estimate to 30.9%.
+
+So the review order that matters is: **the 23 `none` rows first**, then id71 specifically, then
+the 2 drafted `yes` rows, then the 8 umbrella `near` rows. The remaining ~47 rows move the answer
+by about 0.3–12pp each and can be checked last.
+
+Both estimates are unstable at n = 80 in a way no confidence interval conveys, because the
+instability is in *which* rows are right, not in sampling. The wide CIs (3.4–87.9 strict) are
+honest about this; the point estimates are not quotable on their own either way.

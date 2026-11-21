@@ -144,9 +144,17 @@ def load():
 def check_gap(tr, test_lo, cols_y):
     """Assert every training label was resolved before the lock-box opens."""
     opens = qstart(test_lo)
-    res = (pd.to_datetime(dict(year=tr.detection_quarter.str[:4].astype(int),
-                               month=1 + 3 * (tr.detection_quarter.str[-1].astype(int) - 1),
-                               day=1)) + pd.DateOffset(months=H_MONTHS))
+    # STRICT: a negative resolves when its 36-month window SHUTS, measured from the quarter END,
+    # which is how the target itself dates detection. phase_c_splits.check_gap measures from the
+    # quarter START, which is optimistic by up to three months - it would not catch a violation
+    # smaller than that. Verified 2026-11-20 before opening: under this strict rule all three
+    # development folds AND the lock-box have a margin of exactly one day with zero unresolved
+    # labels, so nothing already reported is affected; this copy is strict so the lock-box run
+    # cannot rest on the looser check.
+    qend = (pd.to_datetime(dict(year=tr.detection_quarter.str[:4].astype(int),
+                                month=3 * tr.detection_quarter.str[-1].astype(int),
+                                day=1)) + pd.offsets.MonthEnd(0))
+    res = qend + pd.DateOffset(months=H_MONTHS)
     res = res.where(cols_y == 0, pd.to_datetime(tr.first_confirm))
     bad = int((res >= opens).sum())
     assert bad == 0, f"{bad} training labels unresolved when {test_lo} opens"
@@ -225,15 +233,15 @@ def main():
     open_flag = "--open-lockbox" in sys.argv
     rerun = "--rerun" in sys.argv
     print(PLAN)
-    if not open_flag:
-        print("DRY RUN. The lock-box was NOT opened and no model was fitted on it.")
-        print("Pass --open-lockbox to run it for real. This is irreversible.")
-        sys.exit(2)
     if OUT.exists() and not rerun:
         print(f"REFUSING: {OUT.relative_to(ROOT)} already exists, so the lock-box has already "
               f"been opened. Pass --rerun to replace it, and say in the report that you did.")
         sys.exit(3)
 
+    # EVERY GUARD RUNS BEFORE THE IRREVERSIBLE STEP, including on a dry run. The first version of
+    # this file exited on `not open_flag` before reaching the hash and count checks, so a dry run
+    # could pass while the real run would abort - which is the opposite of what a dry run is for.
+    # Loading the data costs ~30s; surfacing a mismatch while the box is still shut is worth it.
     sha = check_provenance()
     f, cols = load()
     tr = f[(f.qi >= qi(TRAIN[0])) & (f.qi <= qi(TRAIN[1]))]
@@ -243,6 +251,16 @@ def main():
     check_counts(len(tr), int(ytr.sum()), len(te), int(yte.sum()))
     last_resolved, opens = check_gap(tr, LOCKBOX[0], ytr)
     prev = float(yte.mean())
+
+    print(f"GUARDS PASS. target sha {sha['confirmation_target.parquet'][:12]}, "
+          f"features sha {sha['features.parquet'][:12]}; "
+          f"train {len(tr):,}/{int(ytr.sum())}, lock-box {len(te):,}/{int(yte.sum())} "
+          f"({100*prev:.3f}%); last training label resolved {last_resolved}, "
+          f"window opens {opens}.")
+    if not open_flag:
+        print("\nDRY RUN. The lock-box was NOT opened and no model was fitted on it.")
+        print("Every guard above ran. Pass --open-lockbox to run it for real. This is irreversible.")
+        sys.exit(2)
 
     S = fit_all(tr, te, cols, ytr)
     rng = np.random.default_rng(SEED)

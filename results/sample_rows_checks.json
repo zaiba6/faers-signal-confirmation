@@ -1,9 +1,9 @@
 {
- "dataset": "data/processed/features_T1.parquet",
- "rows": 241443,
- "y1": 966,
- "y0": 240477,
- "pct_confirmed": 0.4,
+ "dataset": "data/processed/features.parquet",
+ "rows": 241427,
+ "y1": 964,
+ "y0": 240463,
+ "pct_confirmed": 0.399,
  "detection_range": [
   "2016Q1",
   "2023Q2"
@@ -54,25 +54,36 @@
   "days_to_confirm"
  ],
  "nulls": {
-  "a_growth_1q_rel": 183361,
-  "frac_us": 579,
-  "median_age": 18810,
-  "frac_female": 7293,
-  "first_confirm_date": 240477,
-  "days_to_confirm": 240477
+  "a_growth_1q_rel": 183339,
+  "frac_us": 578,
+  "median_age": 18801,
+  "frac_female": 7288,
+  "first_confirm_date": 240463,
+  "days_to_confirm": 240463
  },
  "confirm_before_detection": 0,
- "rows_with_a_lt_5": 231868,
+ "rows_with_a_lt_5": 231855,
  "missing_requested_column": "years since approval - no approval-date field exists in any processed table and no Drugs@FDA or other approval source has been collected",
  "row_checks": [
   {
-   "drug": "METRONIDAZOLE",
-   "event": "DECREASED APPETITE",
-   "quarter": "2017Q3",
+   "drug": "IOHEXOL",
+   "event": "PYREXIA",
+   "quarter": "2016Q1",
    "y": 1,
-   "a": 52,
+   "a": 27,
+   "ror_lcl": 1.07,
+   "days_to_confirm": 747,
+   "ok": true,
+   "issues": []
+  },
+  {
+   "drug": "OLANZAPINE",
+   "event": "DRUG REACTION WITH EOSINOPHILIA AND SYSTEMIC SYMPTOMS",
+   "quarter": "2018Q2",
+   "y": 1,
+   "a": 23,
    "ror_lcl": 1.06,
-   "days_to_confirm": 65,
+   "days_to_confirm": 479,
    "ok": true,
    "issues": []
   },
@@ -99,56 +110,45 @@
    "issues": []
   },
   {
-   "drug": "INCLISIRAN SODIUM",
-   "event": "HYPERSENSITIVITY",
-   "quarter": "2023Q1",
-   "y": 1,
-   "a": 20,
-   "ror_lcl": 1.08,
-   "days_to_confirm": 433,
-   "ok": true,
-   "issues": []
-  },
-  {
-   "drug": "ARIPIPRAZOLE",
-   "event": "PREMATURE BABY",
-   "quarter": "2017Q2",
+   "drug": "DARBEPOETIN ALFA",
+   "event": "RENAL FAILURE",
+   "quarter": "2016Q1",
    "y": 0,
-   "a": 31,
-   "ror_lcl": 1.11,
+   "a": 61,
+   "ror_lcl": 1.06,
    "days_to_confirm": null,
    "ok": true,
    "issues": []
   },
   {
-   "drug": "PEGINTERFERON BETA-1A",
-   "event": "CYSTITIS",
-   "quarter": "2018Q4",
+   "drug": "CARBIDOPA\\LEVODOPA",
+   "event": "NERVOUSNESS",
+   "quarter": "2017Q2",
    "y": 0,
-   "a": 20,
+   "a": 41,
    "ror_lcl": 1.18,
    "days_to_confirm": null,
    "ok": true,
    "issues": []
   },
   {
-   "drug": "INFLIXIMAB-DYYB",
-   "event": "BONE PAIN",
-   "quarter": "2019Q2",
+   "drug": "ESCITALOPRAM OXALATE",
+   "event": "DECREASED APPETITE",
+   "quarter": "2018Q2",
    "y": 0,
-   "a": 20,
-   "ror_lcl": 1.05,
+   "a": 72,
+   "ror_lcl": 1.04,
    "days_to_confirm": null,
    "ok": true,
    "issues": []
   },
   {
-   "drug": "TADALAFIL",
-   "event": "ISCHAEMIC STROKE",
-   "quarter": "2022Q2",
+   "drug": "TOFACITINIB CITRATE",
+   "event": "FUNCTIONAL GASTROINTESTINAL DISORDER",
+   "quarter": "2022Q1",
    "y": 0,
    "a": 27,
-   "ror_lcl": 1.13,
+   "ror_lcl": 1.01,
    "days_to_confirm": null,
    "ok": true,
    "issues": []
@@ -156,5 +156,5 @@
  ],
  "seed": 42,
  "sample_excludes_non_clinical_pts": true,
- "pool_rows_after_filters": 9575
+ "pool_rows_after_filters": 8257
 }

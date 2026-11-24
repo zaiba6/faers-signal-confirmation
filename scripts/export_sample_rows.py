@@ -62,7 +62,14 @@ checks = dict(
 # what the first, keyword-only attempt looked like.
 import sys as _sys; _sys.path.insert(0, str(Path(__file__).parent))
 from nonclinical_pts import is_nonclinical
-pool = f[(f.a >= MIN_A) & (~f.pt_clean.map(is_nonclinical))].copy()
+# THE SAMPLE MUST NOT SHOW A LOCK-BOX ROW. The lock-box (2022Q3-2023Q2) is scored once, at
+# the end, and an illustrative table that prints Y for one of its rows puts a held-out outcome
+# on a slide. It is a small leak but it is the wrong kind: the figure is captioned "what goes
+# into the models", and a lock-box row is exactly what does NOT. Both earlier versions of this
+# file shipped one (2023Q1 Y=1, and 2022Q4 Y=0 on the rebuild).
+from phase_c_folds import LOCKBOX
+pre_lockbox = f.detection_quarter < LOCKBOX[0]
+pool = f[(f.a >= MIN_A) & (~f.pt_clean.map(is_nonclinical)) & pre_lockbox].copy()
 pool["year"] = pool.detection_quarter.str[:4]
 rng = np.random.default_rng(SEED)
 

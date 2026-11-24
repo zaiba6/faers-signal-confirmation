@@ -23,7 +23,6 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 SHAP = json.loads((ROOT / "references/phase_c_shap_confirmed_event_3y.json").read_text())
@@ -38,6 +37,8 @@ LABEL = {
     "report quality": "Report quality\nwho reported, how serious",
 }
 WIN = ["Tested 2020", "Tested 2021", "Tested 2022 H1"]
+SHORT = {"context": "Context", "disproportionality": "Disproportionality",
+         "volume": "Volume", "report quality": "Report quality"}
 shares = {g: [next(f for f in SHAP["folds"] if f["name"] == n)["groups"][g]["share_pct"]
               for n in ("fold1", "fold2", "fold3")] for g in GROUPS}
 
@@ -52,66 +53,51 @@ THEMES = {
 
 
 def build(t):
-    fig = plt.figure(figsize=(12.6, 7.4), facecolor=t["bg"])
-    ax = fig.add_axes([0.30, 0.315, 0.655, 0.495])
+    """One bar per group. Length is the mean across the three windows; the spread is stated
+    beside it rather than drawn, because four groups x three windows is twelve bars and a slide
+    can carry four. Nothing is averaged away silently - the range is on the slide."""
+    fig = plt.figure(figsize=(12.0, 6.4), facecolor=t["bg"])
+    ax = fig.add_axes([0.27, 0.30, 0.66, 0.46])
     ax.set_facecolor(t["bg"])
 
-    y = np.arange(len(GROUPS))[::-1]
-    h = 0.24
-    for i, (w, col) in enumerate(zip(WIN, t["bars"])):
-        vals = [shares[g][i] for g in GROUPS]
-        pos = y + (1 - i) * h
-        ax.barh(pos, vals, height=h, color=col, label=w, zorder=3)
-        for p, v in zip(pos, vals):
-            ax.text(v + 1.1, p, f"{v:.0f}%", va="center", ha="left",
-                    color=t["ink"], fontsize=10.5, zorder=4)
+    order = sorted(GROUPS, key=lambda g: -np.mean(shares[g]))
+    y = np.arange(len(order))[::-1]
+    for yi, g in zip(y, order):
+        v = shares[g]
+        m = float(np.mean(v))
+        col = t["accent"] if g == "context" else t["bars"][1]
+        ax.barh(yi, m, height=.52, color=col, zorder=3)
+        ax.text(m + 1.3, yi + .10, f"{m:.0f}%", va="center", ha="left",
+                color=t["ink"], fontsize=15, fontweight="bold", zorder=4)
+        ax.text(m + 1.3, yi - .20, f"{min(v):.0f}\u2013{max(v):.0f} across windows",
+                va="center", ha="left", color=t["mute"], fontsize=9.5, zorder=4)
 
     ax.set_yticks(y)
-    ax.set_yticklabels([LABEL[g] for g in GROUPS], fontsize=10.5, color=t["ink"],
-                       linespacing=1.45)
-    ax.tick_params(axis="y", length=0, pad=10)
-    ax.tick_params(axis="x", colors=t["mute"], labelsize=9.5)
-    ax.set_xlim(0, 72)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.xaxis.grid(True, color=t["grid"], lw=.8, zorder=0)
-    ax.set_axisbelow(True)
-    leg = ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.02), ncol=3, frameon=False,
-                    fontsize=10, labelcolor=t["ink"], handlelength=1.1, columnspacing=1.6)
-    leg.set_zorder(5)
+    ax.set_yticklabels([SHORT[g] for g in order], fontsize=13, color=t["ink"])
+    ax.tick_params(axis="y", length=0, pad=12)
+    ax.set_xticks([]); ax.set_xlim(0, 80)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
 
-    fig.text(0.055, 0.915, "What drives predictions", color=t["ink"], fontsize=27,
+    fig.text(0.055, 0.93, "What drives predictions", color=t["ink"], fontsize=28,
              fontweight="bold", va="top")
-    fig.text(0.055, 0.858, "Share of the model's explanation by feature group, "
-                           "on each held-out window", color=t["mute"], fontsize=13, va="top")
+    fig.text(0.055, 0.862, "Share of the model's explanation, averaged over three held-out windows",
+             color=t["mute"], fontsize=13.5, va="top")
 
-    # two takeaway panels, mirroring the deck's layout
-    boxes = [
-        (0.055, "Context dominates every window",
-         "51% → 57% → 62% of the explanation, rising\n"
-         "each time. The only group that is both\nlarge and stable."),
-        (0.525, "Disproportionality fades",
-         "24% → 7% → 5%. The strength of the\n"
-         "signal that triggered detection is not\nwhat predicts FDA action."),
-    ]
-    for x0, title, body in boxes:
-        fig.add_artist(FancyBboxPatch((x0, 0.035), 0.42, 0.185,
-                                      boxstyle="round,pad=0.012,rounding_size=0.016",
-                                      transform=fig.transFigure, facecolor=t["panel"],
-                                      edgecolor="none", zorder=1))
-        fig.text(x0 + 0.022, 0.188, title, color=t["ink"], fontsize=13.5,
-                 fontweight="bold", va="top", zorder=2)
-        fig.text(x0 + 0.022, 0.146, body, color=t["mute"], fontsize=10.8, va="top",
-                 linespacing=1.5, zorder=2)
+    fig.text(0.055, 0.175, "The strength of the signal that triggered detection is "
+                           "not what predicts FDA action.",
+             color=t["ink"], fontsize=15, va="top")
+    fig.text(0.055, 0.112, "The model leans on context \u2014 what else this drug and this event "
+                           "are already flagged for.",
+             color=t["mute"], fontsize=13, va="top")
 
-    fig.text(0.055, 0.012,
-             "Exact Shapley values for the linear model, grouped by what each feature measures. "
-             "Not coefficients: those are near-collinear and flip sign between windows, so no "
-             "single feature's direction is quoted.",
-             color=t["mute"], fontsize=8.6, va="bottom")
+    fig.text(0.055, 0.025,
+             "Exact Shapley values, grouped by what each feature measures. Context leads on all "
+             "three windows; the percentages themselves move, so the ranges are shown.",
+             color=t["mute"], fontsize=8.8, va="bottom")
 
     out = FIG / f"slide9_what_drives_predictions{t['suffix']}.png"
-    fig.savefig(out, dpi=200, facecolor=t["bg"], bbox_inches="tight", pad_inches=0.28)
+    fig.savefig(out, dpi=200, facecolor=t["bg"], bbox_inches="tight", pad_inches=0.3)
     plt.close(fig)
     print("wrote", out.relative_to(ROOT))
 

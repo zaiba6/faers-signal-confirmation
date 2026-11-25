@@ -11,13 +11,79 @@
   "matcher": "decision 119/120 pt_regex"
  },
  "rows_total": 90,
- "rows_draft": 90,
  "rows_reviewed": 0,
+ "rows_unreviewed": 90,
+ "rows_draft_present": 90,
+ "reviewer_disagrees_with_draft": 0,
  "rows_umbrella_flagged": 10,
  "rows_lockbox_quarter": 10,
- "status": "NOT AN ADJUDICATION: every row is an AI first pass pending review (decision 125 requires the owner's judgements). Provisional only.",
+ "status": "NOT YET QUOTABLE: 90 of 90 rows unreviewed. The `my_calls` arms use only the reviewed rows.",
  "arms": {
-  "pre_lockbox_only|all_rows|strict": {
+  "pre_lockbox_only|my_calls|strict": {
+   "per_stratum": {
+    "near": {
+     "judged": 0,
+     "misses": 0,
+     "rate_pct": 0.0,
+     "stratum_size": 78619,
+     "implied": 0
+    },
+    "far": {
+     "judged": 0,
+     "misses": 0,
+     "rate_pct": 0.0,
+     "stratum_size": 54017,
+     "implied": 0
+    },
+    "none": {
+     "judged": 0,
+     "misses": 0,
+     "rate_pct": 0.0,
+     "stratum_size": 1485624,
+     "implied": 0
+    }
+   },
+   "estimated_TP": 8306,
+   "estimated_FN": null,
+   "recall_pct": null,
+   "recall_ci95": null,
+   "n_judged": 0,
+   "undefined": true,
+   "note": "undefined: no judged rows in this arm"
+  },
+  "pre_lockbox_only|my_calls|strict_plus_umbrella": {
+   "per_stratum": {
+    "near": {
+     "judged": 0,
+     "misses": 0,
+     "rate_pct": 0.0,
+     "stratum_size": 78619,
+     "implied": 0
+    },
+    "far": {
+     "judged": 0,
+     "misses": 0,
+     "rate_pct": 0.0,
+     "stratum_size": 54017,
+     "implied": 0
+    },
+    "none": {
+     "judged": 0,
+     "misses": 0,
+     "rate_pct": 0.0,
+     "stratum_size": 1485624,
+     "implied": 0
+    }
+   },
+   "estimated_TP": 8306,
+   "estimated_FN": null,
+   "recall_pct": null,
+   "recall_ci95": null,
+   "n_judged": 0,
+   "undefined": true,
+   "note": "undefined: no judged rows in this arm"
+  },
+  "pre_lockbox_only|claude_draft|strict": {
    "per_stratum": {
     "near": {
      "judged": 38,
@@ -52,7 +118,7 @@
    "undefined": false,
    "note": null
   },
-  "pre_lockbox_only|all_rows|strict_plus_umbrella": {
+  "pre_lockbox_only|claude_draft|strict_plus_umbrella": {
    "per_stratum": {
     "near": {
      "judged": 38,
@@ -87,7 +153,7 @@
    "undefined": false,
    "note": null
   },
-  "pre_lockbox_only|reviewed_only|strict": {
+  "all_quarters|my_calls|strict": {
    "per_stratum": {
     "near": {
      "judged": 0,
@@ -119,7 +185,7 @@
    "undefined": true,
    "note": "undefined: no judged rows in this arm"
   },
-  "pre_lockbox_only|reviewed_only|strict_plus_umbrella": {
+  "all_quarters|my_calls|strict_plus_umbrella": {
    "per_stratum": {
     "near": {
      "judged": 0,
@@ -151,7 +217,7 @@
    "undefined": true,
    "note": "undefined: no judged rows in this arm"
   },
-  "all_quarters|all_rows|strict": {
+  "all_quarters|claude_draft|strict": {
    "per_stratum": {
     "near": {
      "judged": 40,
@@ -186,7 +252,7 @@
    "undefined": false,
    "note": null
   },
-  "all_quarters|all_rows|strict_plus_umbrella": {
+  "all_quarters|claude_draft|strict_plus_umbrella": {
    "per_stratum": {
     "near": {
      "judged": 40,
@@ -220,70 +286,6 @@
    "n_judged": 90,
    "undefined": false,
    "note": null
-  },
-  "all_quarters|reviewed_only|strict": {
-   "per_stratum": {
-    "near": {
-     "judged": 0,
-     "misses": 0,
-     "rate_pct": 0.0,
-     "stratum_size": 78619,
-     "implied": 0
-    },
-    "far": {
-     "judged": 0,
-     "misses": 0,
-     "rate_pct": 0.0,
-     "stratum_size": 54017,
-     "implied": 0
-    },
-    "none": {
-     "judged": 0,
-     "misses": 0,
-     "rate_pct": 0.0,
-     "stratum_size": 1485624,
-     "implied": 0
-    }
-   },
-   "estimated_TP": 8306,
-   "estimated_FN": null,
-   "recall_pct": null,
-   "recall_ci95": null,
-   "n_judged": 0,
-   "undefined": true,
-   "note": "undefined: no judged rows in this arm"
-  },
-  "all_quarters|reviewed_only|strict_plus_umbrella": {
-   "per_stratum": {
-    "near": {
-     "judged": 0,
-     "misses": 0,
-     "rate_pct": 0.0,
-     "stratum_size": 78619,
-     "implied": 0
-    },
-    "far": {
-     "judged": 0,
-     "misses": 0,
-     "rate_pct": 0.0,
-     "stratum_size": 54017,
-     "implied": 0
-    },
-    "none": {
-     "judged": 0,
-     "misses": 0,
-     "rate_pct": 0.0,
-     "stratum_size": 1485624,
-     "implied": 0
-    }
-   },
-   "estimated_TP": 8306,
-   "estimated_FN": null,
-   "recall_pct": null,
-   "recall_ci95": null,
-   "n_judged": 0,
-   "undefined": true,
-   "note": "undefined: no judged rows in this arm"
   }
  }
 }

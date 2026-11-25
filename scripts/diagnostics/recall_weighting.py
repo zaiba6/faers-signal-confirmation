@@ -19,24 +19,38 @@ from eval_event_recall import wilson, _latest_precision
 d = pd.read_csv(ROOT / "references/recall_judged_v2.csv", keep_default_na=False)
 sizes = json.loads((ROOT / "references/recall_stratum_sizes_v2.json").read_text())
 prec = _latest_precision()
-d["is_draft"] = d.judge_note.str.lower().str.contains("claude draft")
-d["is_umbrella"] = d.judge_note.str.lower().str.contains("umbrella")
+# After the Phase 1 reordering the owner's call lives in `judgement` and the AI first pass in
+# `claude_draft`. "Reviewed" means the owner filled it in; nothing else counts (decision 125).
+d["reviewed"] = d.judgement.str.strip().str.lower().isin(["yes", "no"])
+d["call"] = d.judgement.str.strip().str.lower()
+d["draft"] = d.claude_draft.str.strip().str.lower()
+# Umbrella flag: the AI pass marked 10 rows, and the owner can set or clear it by writing
+# "umbrella" in their own note. Declared in the output so the arm is auditable.
+d["is_umbrella"] = (d.claude_draft_note.str.lower().str.startswith("umbrella")
+                    | d.judge_note.str.lower().str.contains("umbrella"))
 d["pre_lockbox"] = ~d.detection_quarter.between("2022Q3", "2023Q2")
 
 out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
-       "rows_total": len(d), "rows_draft": int(d.is_draft.sum()),
-       "rows_reviewed": int((~d.is_draft).sum()),
+       "rows_total": len(d), "rows_reviewed": int(d.reviewed.sum()),
+       "rows_unreviewed": int((~d.reviewed).sum()),
+       "rows_draft_present": int((d.draft != "").sum()),
+       "reviewer_disagrees_with_draft": int((d.reviewed & (d.call != d.draft)).sum()),
        "rows_umbrella_flagged": int(d.is_umbrella.sum()),
        "rows_lockbox_quarter": int((~d.pre_lockbox).sum()),
-       "status": ("NOT AN ADJUDICATION: every row is an AI first pass pending review "
-                  "(decision 125 requires the owner's judgements). Provisional only."),
+       "status": None,   # set below
        "arms": {}}
 
+out["status"] = ("QUOTABLE: all 90 rows reviewed by the project owner (decision 125)."
+                 if bool(d.reviewed.all()) else
+                 f"NOT YET QUOTABLE: {int((~d.reviewed).sum())} of {len(d)} rows unreviewed. "
+                 "The `my_calls` arms use only the reviewed rows.")
+
 for scope, sub0 in (("pre_lockbox_only", d[d.pre_lockbox]), ("all_quarters", d)):
-    for review in ("all_rows", "reviewed_only"):
-        sub1 = sub0 if review == "all_rows" else sub0[~sub0.is_draft]
+    for review in ("my_calls", "claude_draft"):
+        sub1 = sub0[sub0.reviewed] if review == "my_calls" else sub0[sub0.draft != ""]
+        src = "call" if review == "my_calls" else "draft"
         for rule in ("strict", "strict_plus_umbrella"):
-            hit = (sub1.judgement == "yes")
+            hit = (sub1[src] == "yes")
             if rule == "strict_plus_umbrella":
                 hit = hit | sub1.is_umbrella
             TP = prec * sizes["matched"]
@@ -71,6 +85,9 @@ for k, v in out["arms"].items():
     else:
         print(f"{k:50s} n={v['n_judged']:3d} recall {v['recall_pct']}% "
               f"CI{v['recall_ci95']} FN~{v['estimated_FN']:,}")
-print("\nrows: total", out["rows_total"], "draft", out["rows_draft"],
-      "reviewed", out["rows_reviewed"], "umbrella-flagged", out["rows_umbrella_flagged"],
-      "lock-box-quarter", out["rows_lockbox_quarter"])
+print("\nrows:", out["rows_total"], "total |", out["rows_reviewed"], "reviewed by you |",
+      out["rows_unreviewed"], "unreviewed |", out["rows_umbrella_flagged"], "umbrella-flagged |",
+      out["rows_lockbox_quarter"], "lock-box quarter")
+if out["rows_reviewed"]:
+    print("your calls differ from the AI draft on", out["reviewer_disagrees_with_draft"], "rows")
+print("\n" + out["status"])

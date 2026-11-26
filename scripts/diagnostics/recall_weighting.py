@@ -59,10 +59,21 @@ out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
        "status": None,   # set below
        "arms": {}}
 
-out["status"] = ("QUOTABLE: all 90 rows reviewed by the project owner (decision 125)."
-                 if bool(d.reviewed.all()) else
-                 f"NOT YET QUOTABLE: {int((~d.reviewed).sum())} of {len(d)} rows unreviewed. "
-                 "The `my_calls` arms use only the reviewed rows.")
+# Quotability is per scope. The 10 lock-box-quarter rows may be left blank on purpose - judging
+# them is a label check on held-out rows - and that must not hold the headline hostage.
+pre = d[d.pre_lockbox]
+done_pre, done_all = bool(pre.reviewed.all()), bool(d.reviewed.all())
+out["quotable_pre_lockbox"], out["quotable_all_quarters"] = done_pre, done_all
+out["rows_pre_lockbox_unreviewed"] = int((~pre.reviewed).sum())
+out["status"] = (
+    "QUOTABLE (both scopes): all 90 rows reviewed by the project owner (decision 125)."
+    if done_all else
+    f"QUOTABLE for pre_lockbox_only: all {len(pre)} pre-lock-box rows reviewed (decision 125). "
+    f"The all_quarters arms stay provisional - {int((~d.reviewed).sum())} lock-box-quarter rows "
+    "are unreviewed, which is a legitimate choice."
+    if done_pre else
+    f"NOT YET QUOTABLE: {int((~pre.reviewed).sum())} of {len(pre)} pre-lock-box rows unreviewed "
+    f"({int((~d.reviewed).sum())} of {len(d)} overall). The `my_calls` arms use only reviewed rows.")
 
 for scope, sub0 in (("pre_lockbox_only", d[d.pre_lockbox]), ("all_quarters", d)):
     for review in ("my_calls", "claude_draft"):

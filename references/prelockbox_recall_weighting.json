@@ -18,7 +18,7 @@
  "rows_umbrella_flagged_by_you": 0,
  "rows_umbrella_flagged_by_draft": 10,
  "rows_lockbox_quarter": 10,
- "status": "NOT YET QUOTABLE: 90 of 90 rows unreviewed. The `my_calls` arms use only the reviewed rows.",
+ "status": "NOT YET QUOTABLE: 80 of 80 pre-lock-box rows unreviewed (90 of 90 overall). The `my_calls` arms use only reviewed rows.",
  "arms": {
   "pre_lockbox_only|my_calls|strict": {
    "per_stratum": {
@@ -288,5 +288,8 @@
    "undefined": false,
    "note": null
   }
- }
+ },
+ "quotable_pre_lockbox": false,
+ "quotable_all_quarters": false,
+ "rows_pre_lockbox_unreviewed": 80
 }

@@ -1,23 +1,14 @@
-"""Step 3: is the fall in confirmation rate a posting lag at the 36-month edge, or real drift?
+"""Is the falling confirmation rate a posting lag, or real drift?
 
-Run: /usr/local/bin/python3 scripts/diagnostics/posting_lag.py
-Out: references/posting_lag.json, references/tables/posting_lag.csv (+ .tex)
+Out: references/posting_lag.json, references/tables/posting_lag.csv/.tex
      figures/diagnostics/posting_lag.png
 
-THE QUESTION. Decision 127 notes the lock-box base rate (0.188%) sits below all three dev folds.
-Two explanations compete. If SrLC postings lag, only the most recent cohorts lose confirmations,
-and they lose them at the 36-month horizon while looking normal at 12 and 24 months. If the fall
-is real drift, it shows at every horizon.
+A posting lag can only eat the last slice of a window, so it would show up at 36
+months while 12 and 24 look normal. Real drift shows at every horizon.
 
-WHAT THIS RUNS ON, AND WHY NOT ON THE LOCK-BOX. The brief asked for every cohort through 2023Q2,
-i.e. including the lock-box quarters. Reading lock-box confirmation rates BEFORE the freeze is the
-one thing the lock-box exists to prevent: a base rate seen now can steer what gets frozen, and no
-later statement can undo that. So this runs on 2016 - 2022Q2 only. It still answers the drift half
-outright, because drift is a trend across cohorts we are allowed to see. The two lock-box cohort
-lines are computed in phase G, after FROZEN.md is committed, where they cannot influence anything.
-
-The 12/24/36-month marks are `confirmed_event_{1,2,3}y`, built in one pass with the same clock
-(end of the detection quarter), so no horizon is computed differently from another.
+Runs on 2016-2022Q2 only. The brief asked for cohorts through 2023Q2, but reading
+lock-box confirmation rates before the freeze is what the lock-box exists to
+prevent, so those two lines are computed in phase G instead.
 """
 import json, sys
 from pathlib import Path
@@ -59,8 +50,8 @@ for c, g in d.groupby("cohort"):
     rows.append(r)
 t = pd.DataFrame(rows).sort_values("cohort")
 
-# How much of the 36-month total has arrived by 12 and by 24 months. A posting lag eats the LAST
-# slice, so it shows as a RISING share-at-24m in the newest cohorts, not as a lower 12m rate.
+# Share of the 36-month total in by 12 and 24 months. A lag eats the last slice,
+# so it would show as a rising share-at-24m in recent cohorts.
 t["share_by_12m_pct"] = (100 * t["12m_pct"] / t["36m_pct"]).round(1)
 t["share_by_24m_pct"] = (100 * t["24m_pct"] / t["36m_pct"]).round(1)
 

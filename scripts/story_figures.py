@@ -1,14 +1,7 @@
 """The report figure set: nine plain-language figures into figures/story/.
 
-Run: /usr/local/bin/python3 scripts/story_figures.py
-
-Reads only existing result files. Fits nothing, selects nothing, opens no lock-box. Every panel
-is drawn from a JSON or CSV this project already wrote, so a figure can never disagree with the
-number it is supposed to show.
-
-The audience is someone who has not read DECISIONS.md: plain titles, no T1/T2/T3, no jargon in an
-axis label where a sentence will do, and every caveat that changes how a panel should be read is
-printed ON the panel rather than left to the caption.
+Reads result files in references/ and data/processed. Computes nothing new, so a
+number here can only differ from the text if a result file changed.
 """
 import json, textwrap
 from pathlib import Path

@@ -1,17 +1,11 @@
-"""Phase 1b: strip the AI first pass out of the worksheet so the review is blind.
+"""Hide the AI draft columns so the recall review is done blind.
 
-Run:  /usr/local/bin/python3 scripts/diagnostics/blind_recall_review.py            # blind it
-      /usr/local/bin/python3 scripts/diagnostics/blind_recall_review.py --restore  # put it back
+    blind_recall_review.py            move the drafts out
+    blind_recall_review.py --restore  put them back
 
-WHY. Decision 125 wants the owner's judgements to be independent of the AI pass. Leaving
-`claude_draft` beside the empty `judgement` column is faster to review but anchors the reviewer,
-and an anchored review is not the independent one the decision is asking for.
-
-Nothing is thrown away: the drafts move to references/recall_v2_ai_drafts.csv, keyed on `id`, and
-scripts/diagnostics/recall_weighting.py merges them back at scoring time, so the `claude_draft`
-arm and the you-vs-draft disagreement count survive blinding untouched.
-
-Row order, priority blocks and lock-box flags are left exactly as prepare_recall_review.py set them.
+Drafts go to references/recall_v2_ai_drafts.csv and recall_weighting.py merges
+them back when it scores, so the comparison arm is unaffected. Refuses to run
+once any judgement has been filled in.
 """
 import sys
 from pathlib import Path

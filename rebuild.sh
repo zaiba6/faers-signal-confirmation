@@ -1,14 +1,8 @@
 #!/bin/bash
-# Rebuild every reported result from data/processed. One command:
+# Rebuild every reported result from data/processed. Fixed seeds, no network.
 #
-#     ./rebuild.sh
-#
-# What it does NOT do, on purpose:
-#   * it does not rebuild data/processed from raw FAERS or DailyMed - that is days of scraping and
-#     the pinned sha256 of confirmation_target.parquet / features.parquet is what phase G verifies;
-#   * it does not re-run the lock-box. scripts/phase_g_lockbox.py refuses a second run without
-#     --rerun by design (decision 127), and references/phase_g_lockbox.json is the single scoring.
-# Everything below is deterministic: fixed seeds, no tuning, no network.
+# It does not rebuild data/processed from raw FAERS and DailyMed, and it does not
+# re-score the lock-box: that ran once and phase_g_lockbox.py refuses a second run.
 set -euo pipefail
 PY=/usr/local/bin/python3
 cd "$(dirname "$0")"
@@ -21,14 +15,13 @@ echo "== pre-lock-box diagnostics ==============================================
 $PY scripts/diagnostics/posting_lag.py
 $PY scripts/diagnostics/y_bias_analysis.py
 
-echo "== interpretation (reads the frozen specs, retunes nothing) =============="
+echo "== interpretation ========================================================"
 $PY scripts/diagnostics/interpretation.py
 
 echo "== figures ==============================================================="
 $PY scripts/story_figures.py
-$PY scripts/slide9_drivers.py
 
-echo "== one source of truth ==================================================="
+echo "== collect the results ==================================================="
 $PY scripts/build_results.py
 
 echo

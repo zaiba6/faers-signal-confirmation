@@ -1,7 +1,7 @@
 """The phase C split design, in ONE place.
 
 `phase_c_splits.py`, `phase_c_bootstrap.py` and `phase_c_shap.py` each used to carry their own copy
-of this list. That is exactly how `compile_presentation_stats.py` came to be running against split
+of this list. That is exactly how `compile_reporting_stats.py` came to be running against split
 definitions the rest of the pipeline had moved on from, so the list lives here now and the scripts
 import it.
 

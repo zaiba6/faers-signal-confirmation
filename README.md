@@ -38,7 +38,7 @@ scripts/              the live layer — eight modules the rest imports, plus th
   eval_event_recall.py  the stratified recall sample
   firth.py              penalised logistic
   build_confirmation_target.py / match_srlc_ingredients.py / nonclinical_pts.py
-  story_figures.py / slide9_drivers.py / build_results.py
+  story_figures.py / build_results.py
   diagnostics/          what rebuild.sh runs: recall audit, posting-lag, bias analysis,
                         interpretation, the guard tests
   analysis/             the development-fold work the decisions cite (phase A, phase C,
@@ -48,7 +48,7 @@ scripts/              the live layer — eight modules the rest imports, plus th
                         whose sha256 phase_g_lockbox.py verifies
 
 references/           every result file the reports read, plus tables/ as CSV and LaTeX
-figures/story/        the twelve report figures
+figures/story/        the report figures
 figures/diagnostics/  posting-lag and pre-lock-box diagnostics
 results/              phase A/B run logs and the hand-check worksheets
 data/                 raw and processed (git-ignored; large parquet via LFS)
@@ -98,6 +98,6 @@ content stays in history.
 
 - `held_out` — the lock-box, scored once on the frozen spec.
 - `dev_folds` — development windows, used to choose things, so optimistic.
-- `ai_judged` — judged by Claude, **not author-verified** (decisions 130, 131). Every matcher-recall
+- `ai_judged` — labelled by an AI pass, **not author-verified** (decisions 130, 131). Every matcher-recall
   number carries this, and decision 130's line *"Author spot-checked rows: ___"* is still blank.
 - `simulated` — a sensitivity analysis, not a measurement.

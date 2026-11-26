@@ -1,20 +1,11 @@
-"""Pre-lock-box diagnostics. READ-ONLY, EXPLORATORY, development folds only.
+"""Pre-lock-box diagnostics: decide whether to change Y, the features or the model.
 
-Run: /usr/local/bin/python3 scripts/diagnostics/prelockbox.py
-Out: references/prelockbox_diagnostics.json  (the memo is written from this)
-     figures/diagnostics/*.png
+Read-only, train and dev folds only. Lock-box rows are dropped at load and an
+assert checks none survived, so nothing here can touch held-out outcomes.
 
-NOTHING HERE OPENS THE LOCK-BOX. The lock-box window (2022Q3-2023Q2) is dropped at load time
-and an assertion re-checks it; every downstream frame descends from that one. No model is fitted
-on lock-box rows, no count, base rate, label or calibration figure is computed from them, and the
-pinned artifacts are opened read-only and never written.
-
-Every model variant below is EXPLORATORY and reported on development folds only. Nothing here
-changes a pre-registered choice; the primary model, the target and the splits are unchanged.
-
-Intervals follow decision 127(E): drug-clustered nonparametric bootstrap, 2,000 draws, seed 0,
-percentile interval at 2.5/97.5, one index set per draw shared by every variant so differences
-are paired, draws with fewer than 2 positives discarded and the discard rate reported.
+Every model variant below is exploratory. None of it changes a pre-registered
+decision; findings go to references/prelockbox_diagnostics.md for the owner to
+decide on.
 """
 import sys, json
 from pathlib import Path
@@ -57,7 +48,7 @@ def load():
     n_lb = int(lb.sum())
     f = f[~lb].reset_index(drop=True)
     # The guard, not a comment: nothing downstream can see a lock-box row.
-    assert f.detection_quarter.max() < LOCKBOX[0], "LOCK-BOX ROW SURVIVED THE FILTER"
+    assert f.detection_quarter.max() < LOCKBOX[0], "lock-box row survived the filter"
     assert len(f) + n_lb == n_all
     return f, n_all, n_lb
 

@@ -1,26 +1,24 @@
-"""Task J: weight the v2 recall strata back to the population. EXPLORATORY, NOT AN ADJUDICATION.
+"""Weight the v2 recall strata back to the population.
 
-Every row in references/recall_judged_v2.csv is currently marked 'claude draft', i.e. an AI first
-pass pending the project owner's review. Decision 125 requires the judgements to be the owner's,
-so NO number this prints is a recall estimate yet. It is printed twice - all rows, and
-reviewed-only - and the reviewed-only arm is empty by construction until review happens.
+Two arms, differing only in whether an umbrella phrase ("ventricular arrhythmia"
+over "ventricular extrasystoles") counts as the label covering the event:
 
-Scopes: pre-lock-box detection quarters only (the default, hard rule 1), and all quarters.
+    strict           the label names the event itself
+    strict+umbrella  strict, plus rows matched only through a broader phrase
 
-HOW ONE yes/no COLUMN BECOMES TWO ARMS. A row is a matcher miss if the label really did cover the
-event. The two arms differ only in whether an umbrella phrase ("ventricular arrhythmia" standing
-over "ventricular extrasystoles") counts as covering it:
-        strict          - the label names the event itself
-        strict+umbrella - strict, plus rows matched only through an umbrella phrase
-The reviewer marks an umbrella row either way round and gets the same answer:
-        judgement "umbrella"            -> umbrella arm only
-        judgement "yes" + note "umbrella: ..."  -> umbrella arm only   (the note demotes it)
-        judgement "no"  + note "umbrella: ..."  -> umbrella arm only   (the note promotes it)
-        judgement "yes", no umbrella note       -> BOTH arms
-        judgement "no",  no umbrella note       -> neither
-So a bare "yes" is always the strict reading, and the word "umbrella" at the start of the note is
-what moves a row out of strict and into the umbrella arm. The AI first pass used the third form.
-The flag is taken from each arm's OWN note, so the AI's umbrella calls never leak into yours.
+Either way of marking an umbrella row gives the same answer:
+
+    judgement "umbrella"                    umbrella arm only
+    judgement "yes" + note "umbrella: ..."  umbrella arm only
+    judgement "no"  + note "umbrella: ..."  umbrella arm only
+    judgement "yes", no umbrella note       both arms
+    judgement "no",  no umbrella note       neither
+
+So a bare "yes" is always the strict reading, and "umbrella" at the start of the
+note is what moves a row between arms. Each arm's flag comes from its own note,
+so the AI pass cannot leak into the judgement column.
+
+Scopes are pre-lock-box only (the default) and all quarters.
 """
 import json, sys
 from pathlib import Path
@@ -36,13 +34,11 @@ if "claude_draft" not in d.columns:        # blinded worksheet: merge the drafts
                 how="left", validate="one_to_one").fillna("")
 sizes = json.loads((ROOT / "references/recall_stratum_sizes_v2.json").read_text())
 prec = _latest_precision()
-# The owner's call lives in `judgement` and the AI first pass in `claude_draft`. "Reviewed" means
-# the owner filled it in; nothing else counts (decision 125).
+# judgement is the owner's column, claude_draft is the AI first pass.
 d["call"] = d.judgement.str.strip().str.lower()
 d["draft"] = d.claude_draft.str.strip().str.lower()
 d["reviewed"] = d.call.isin(["yes", "no", "umbrella"])
-# Umbrella flag, per arm, from that arm's own note or an explicit "umbrella" judgement. See the
-# table at the top of this file. Declared in the output so each arm is auditable.
+# Umbrella flag per arm, from that arm's own note. See the table above.
 umb = lambda note: note.str.strip().str.lower().str.startswith("umbrella")
 d["umb_mine"] = umb(d.judge_note) | (d.call == "umbrella")
 d["umb_draft"] = umb(d.claude_draft_note) | (d.draft == "umbrella")
@@ -59,10 +55,8 @@ out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
        "status": None,   # set below
        "arms": {}}
 
-# Quotability is per scope. The 10 lock-box-quarter rows may be left blank on purpose - judging
-# them is a label check on held-out rows - and that must not hold the headline hostage.
-# A row explicitly adjudicated "nothing here to judge" is settled, not pending: it is excluded
-# from the arms (it supports neither a miss nor a non-miss) but it does not block quotability.
+# Quotability is per scope: the 10 lock-box rows can be left blank on purpose.
+# "Nothing to judge" is settled, not pending: excluded from the arms, but not blocking.
 d["not_judgeable"] = d.judged_by.str.contains("not judgeable") if "judged_by" in d.columns \
     else False
 d["settled"] = d.reviewed | d.not_judgeable
@@ -88,8 +82,7 @@ for scope, sub0 in (("pre_lockbox_only", d[d.pre_lockbox]), ("all_quarters", d))
         src = "call" if review == "judgement_col" else "draft"
         flag = sub1.umb_mine if review == "judgement_col" else sub1.umb_draft
         for rule in ("strict", "strict_plus_umbrella"):
-            # strict excludes umbrella-flagged rows even when they are written "yes"; the
-            # umbrella arm includes them even when they are written "no".
+            # strict drops umbrella rows even if written "yes"; the umbrella arm keeps them.
             hit = ((sub1[src] == "yes") & ~flag) if rule == "strict" \
                 else ((sub1[src] == "yes") | flag)
             TP = prec * sizes["matched"]
@@ -103,8 +96,7 @@ for scope, sub0 in (("pre_lockbox_only", d[d.pre_lockbox]), ("all_quarters", d))
                 fn += r * sizes[st]; lo += l * sizes[st]; hi += h * sizes[st]
                 per[st] = dict(judged=n, misses=k, rate_pct=round(100 * r, 1),
                                stratum_size=sizes[st], implied=int(r * sizes[st]))
-            # With no judged rows the miss rate is UNDEFINED, not zero. Reporting the
-            # arithmetic (fn = 0 -> recall = 100%) would be a fabricated estimate.
+            # No judged rows means undefined, not zero: fn = 0 would print recall 100%.
             undef = len(sub1) == 0
             out["arms"][f"{scope}|{review}|{rule}"] = dict(
                 per_stratum=per, estimated_TP=int(TP),

@@ -1,23 +1,16 @@
-"""Step 2: close out the pre-lock-box matcher-recall audit.
+"""Close out the pre-lock-box recall audit: bootstrap intervals and sensitivities.
 
-Run: /usr/local/bin/python3 scripts/diagnostics/recall_final.py
-Out: references/recall_final.json
-     references/tables/recall_final.csv  (+ .tex)
+Out: references/recall_final.json, references/tables/recall_final.csv/.tex
 
-WHAT IS NEW HERE over recall_weighting.py: a stratified bootstrap, so the implied MISS COUNT
-carries an interval of its own rather than only recall, and four pre-specified sensitivity arms.
+The bootstrap resamples judged rows within stratum (2,000 draws, seed 0) because
+the sample was drawn that way, then weights each stratum back by its population
+size. Recall is TP / (TP + FN), and the miss count gets an interval too.
 
-The bootstrap resamples judged rows WITHIN stratum with replacement (2,000 draws, seed 0), because
-the sampling design is stratified: `near`, `far` and `none` were drawn separately and are weighted
-back by fixed population sizes. Each draw gives a per-stratum miss rate, which is multiplied by
-that stratum's population size and summed to an implied FN. Recall is TP / (TP + FN).
+TP is held fixed at precision x matched pairs. Precision's own uncertainty
+(90.0% [78.6, 95.7], decision 57) is not propagated, so these intervals are
+narrower than the truth.
 
-TP is held FIXED at precision x matched-pairs. Its own uncertainty (the 90.0% [78.6, 95.7] matcher
-precision of decision 57) is NOT propagated, so every interval here is narrower than the truth.
-Stated rather than buried: this is a recall interval conditional on precision, not a joint one.
-
-PROVENANCE: the judgements are AI-made and not author-verified (decisions 130, 131). The arms are
-reported as a range, never one headline (decision 133).
+The judgements are AI-made and not author-verified (decisions 130, 131).
 """
 import json, sys
 from pathlib import Path
@@ -41,12 +34,12 @@ CONTESTED = [6, 32, 35]                            # the umbrella calls the firs
 
 
 def arms(frame):
-    """(strict, strict+umbrella) boolean miss masks. Strict excludes umbrella-only rows."""
+    """Miss masks for both arms. Strict leaves out umbrella-only rows."""
     return (frame.call == "yes"), (frame.call.isin(["yes", "umbrella"]))
 
 
 def estimate(frame, rng=None):
-    """Implied FN and recall for both arms on `frame`; rng!=None resamples within stratum."""
+    """Implied misses and recall for both arms. Pass rng to resample within stratum."""
     out = {}
     for name, hit in zip(("strict", "strict_plus_umbrella"), arms(frame)):
         fn = 0.0
@@ -63,7 +56,7 @@ def estimate(frame, rng=None):
 
 
 def wilson_band(frame):
-    """The analytic band recall_weighting.py reports, kept so the two agree."""
+    """The Wilson band recall_weighting.py prints, kept so the two scripts agree."""
     out = {}
     for name, hit in zip(("strict", "strict_plus_umbrella"), arms(frame)):
         lo = hi = 0.0

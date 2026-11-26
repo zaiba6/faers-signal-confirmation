@@ -3,7 +3,7 @@
  "provenance_flags": {
   "held_out": "lock-box 2022Q3-2023Q2, scored once on the frozen spec (decision 139)",
   "dev_folds": "development windows; used to choose things, so optimistic",
-  "ai_judged": "judged by Claude, NOT author-verified (decisions 130, 131)",
+  "ai_judged": "labelled by an AI pass, not author-verified (decisions 130, 131)",
   "simulated": "sensitivity analysis, not a measurement"
  },
  "app_levers": [

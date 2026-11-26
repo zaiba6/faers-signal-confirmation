@@ -1,24 +1,18 @@
-"""Step 7: what the lock-box models use, and three worked signals.
+"""What the lock-box models use, and three worked signals.
 
-Run: /usr/local/bin/python3 scripts/diagnostics/interpretation.py
 Out: references/interpretation.json
-     references/tables/{gbm_top10,baseline_coefficients,worked_examples}.csv (+ .tex)
+     references/tables/{gbm_top10,baseline_coefficients,worked_examples}.csv/.tex
      figures/story/gbm_shap_summary.png
 
-Refits the two frozen specs on the frozen training window (2016Q1-2019Q2) and explains the SAME
-lock-box predictions decision 139 reports. Nothing is retuned and no number here can change a
-result: this reads the models that were already scored.
+Refits the two frozen specs on the frozen training window and explains the same
+lock-box predictions decision 139 reports. Nothing is retuned.
 
-SHAP for the GBM comes from LightGBM's own `pred_contrib=True`, which returns exact tree SHAP, so
-there is no extra dependency and no sampling. For the logistic the comparison column is the
-STANDARDISED coefficient, which is not an effect size and is not read as one: decisions 111, 122(3)
-and 124 established that these terms are near-collinear and trade weight between windows, and the
-figure is ordered by |contribution|, not by any causal claim.
+SHAP comes from LightGBM's own pred_contrib, which is exact tree SHAP, so there
+is no extra dependency. The logistic's standardised coefficients sit beside it
+for comparison and are not effect sizes (decisions 111, 122(3), 124).
 
-The three worked signals are chosen MECHANICALLY from the lock-box, so there is no curation: the
-highest-ranked confirmed pair (a hit), the highest-ranked unconfirmed pair (a false alarm at the
-top of the queue), and the confirmed pair the primary model ranked WORST (the miss). Each is
-reported with its rank, both models' scores, and its four largest grouped SHAP contributions.
+The three examples are picked mechanically, not chosen: best-ranked confirmed,
+best-ranked unconfirmed, and the confirmed pair ranked worst.
 """
 import json, sys
 from pathlib import Path

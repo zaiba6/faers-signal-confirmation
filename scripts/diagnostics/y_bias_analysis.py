@@ -1,39 +1,24 @@
-"""Step 4: how far could AUROC and AUPRC move if Y under-counts confirmations?
+"""How far could AUROC and AUPRC move if Y under-counts confirmations?
 
-Run: /usr/local/bin/python3 scripts/diagnostics/y_bias_analysis.py
-Out: references/y_bias_analysis.json, references/tables/y_bias_analysis.csv (+ .tex)
+Out: references/y_bias_analysis.json, references/tables/y_bias_analysis.csv/.tex
 
-Decision 117(B) built this simulation and decision 126 ran it once, at a single recall (the pre-119
-35.0%). This re-runs it across the range decision 134 actually measured, and adds AUROC, which the
-original reported for no scenario at all.
+For a recall r, the implied miss count on a fold is positives x (1/r - 1). Those
+misses are drawn from rows that could carry one - Y = 0 rows whose drug had a
+risk-bearing label change in the window that nothing matched - and flipped to 1.
 
-WHAT IS SIMULATED. The matcher misses confirmations, so some true positives sit in the negative
-class. For a recall r, the implied miss count on a fold is positives x (1/r - 1). Those misses are
-drawn from rows that COULD carry one - Y = 0 rows whose drug had a risk-bearing label change inside
-the window that nothing matched - and flipped to 1. Three arms. The two pre-registered ones (decision 117) are NON-DIFFERENTIAL with respect to the
-model: `uniform` draws evenly over candidates, `conc` draws in proportion to each row's lexical
-stratum miss rate. Neither looks at the score, so both assume the matcher's misses are unrelated to
-what the model thinks - the classic non-differential-misclassification assumption, and the reason
-they are the worst case for the model: positives added to the negative class without regard to
-score can only dilute ranking.
+Three arms. `uniform` and `conc` (decision 117) never look at the model's score,
+which is the non-differential assumption and the worst case: positives sprayed
+into the negative class can only dilute ranking. `differential` draws the misses
+so their score distribution matches the observed positives' bin by bin, i.e. the
+misses look to the model like the confirmations it can already see. That is the
+favourable case, and it is here to test whether the collapse under the other two
+is just an artifact of assuming the misses are score-blind.
 
-The third arm, `differential`, drops that assumption. Missed confirmations are drawn so that their
-SCORE distribution matches the observed positives', bin by bin: if the model ranks real
-confirmations highly, the ones the matcher missed are assumed to look the same to it. This is the
-FAVOURABLE differential case, deliberately so - it asks whether the collapse under the
-non-differential arms is an artifact of assuming the misses are score-blind. Weights are per model,
-since each model has its own score distribution.
+200 draws, seed 0. Models are not retrained: only Y moves. The table reports
+`conc` and `differential`; `uniform` is in the JSON.
 
-200 draws, seed 0. The table reports `conc` and `differential`; `uniform` is in the JSON.
-
-MODELS ARE NOT RETRAINED. Scores are fixed and only Y moves, so this answers "is the measured
-performance an artifact of an incomplete Y", not "what would the model be if Y were complete".
-
-THE HONEST LIMIT OF THIS. The recall range it sweeps is 3.5% to 87.9%, which is not a measurement
-so much as an admission: the audit cannot tell those apart (decisions 133, 134). At the bottom of
-the range the implied miss count exceeds every row that could carry a miss, and the draw is capped
-at what exists - recorded, not hidden, because a capped row means the simulation has run out of
-room and the true shift would be larger still.
+The range swept, 3.5% to 87.9%, is wide because the audit cannot do better
+(decisions 133, 134).
 """
 import json, sys
 from pathlib import Path
@@ -98,9 +83,7 @@ for fd in FOLDS:
              .predict_proba(te[COLS])[:, 1]}
     elig = np.where((yte == 0) & te.stratum.notna().values)[0]
     w = te.stratum.iloc[elig].map(MISS_RATE).fillna(0).values
-    # Differential weights: reproduce the observed positives' score distribution over candidates.
-    # Decile bins of the test score; a candidate's weight is that bin's share of positives divided
-    # by the number of candidates in the bin, so drawing by it matches the positive profile.
+    # Weight candidates by decile so a draw reproduces the positives' score profile.
     DW = {}
     for k, s_ in S.items():
         q = np.quantile(s_, np.linspace(0, 1, 11)); q[0], q[-1] = -np.inf, np.inf

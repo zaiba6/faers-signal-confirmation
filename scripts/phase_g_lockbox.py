@@ -1,23 +1,13 @@
-"""Phase G: score the lock-box ONCE, exactly as decision 127 pre-registered it.
+"""Score the frozen models on the lock-box, 2022Q3-2023Q2. Runs once.
 
-    /usr/local/bin/python3 scripts/phase_g_lockbox.py                  -> dry run; prints the plan
-    /usr/local/bin/python3 scripts/phase_g_lockbox.py --open-lockbox   -> opens it. Irreversible.
-    ... --open-lockbox --rerun                                         -> replaces an existing result
+Needs --open-lockbox; without it this is a dry run that still checks every guard.
+Refuses to run if the pinned sha256 of the data files has changed, if the row and
+positive counts differ from the pre-registered ones, if the 36-month gap between
+the training window and the lock-box is not clear, or if an output file already
+exists. Nothing is tuned here and nothing is changed after the run.
 
-THE GUARD IS THE POINT OF THIS FILE. The lock-box is 2022Q3-2023Q2 and has never been scored by
-any model. Its whole value is that nothing in this project was chosen after seeing it, which a
-single accidental run destroys permanently and silently. So:
-
-  * without `--open-lockbox` the script prints the pre-registered plan and exits 2. It reads the
-    lock-box row COUNT (decision 103 already recorded it) and nothing else.
-  * with the flag, it refuses to start if `references/phase_g_lockbox.json` already exists, so a
-    second run cannot quietly replace the first. `--rerun` is required and is recorded in the
-    output, because a second opening is a different thing from a first one and the report has to
-    say which it is reading.
-
-Everything else here is decision 127, implemented and not decided: the training window, the five
-specifications, the metrics, the bootstrap and the reading of the result are all fixed there.
-Nothing in this file selects anything.
+Decision 127 fixes what is scored and how every comparison is read; decision 129
+adds the re-specified LightGBM comparator alongside the original.
 """
 import sys, json, hashlib
 from pathlib import Path
@@ -52,7 +42,7 @@ PIN_SHA256 = {
         "3c08d6791bb1d2d15e59cf3b181845a43127dc0b6e1d3253fdf1217f185384c3",
 }
 EXPECT = dict(n_test=27690, pos_test=52, n_train=118080, pos_train=650)
-# Decision 129: the AMENDED LightGBM comparator lives in its own file and is pinned exactly as Y
+# Decision 129: the amended LightGBM comparator is pinned in its own file, like Y
 # and the features are. Editing it without amending the decision aborts the run.
 LGBM_CFG = REF / "phase_g_lgbm_amended_config.json"
 PIN_LGBM_SHA = "6db222738d0f08bcfccde0f2ce576bc3e716c069c3ffef75ddb8bd8397e7d719"
@@ -166,13 +156,9 @@ def load():
 def check_gap(tr, test_lo, cols_y):
     """Assert every training label was resolved before the lock-box opens."""
     opens = qstart(test_lo)
-    # STRICT: a negative resolves when its 36-month window SHUTS, measured from the quarter END,
-    # which is how the target itself dates detection. phase_c_splits.check_gap measures from the
-    # quarter START, which is optimistic by up to three months - it would not catch a violation
-    # smaller than that. Verified 2026-11-20 before opening: under this strict rule all three
-    # development folds AND the lock-box have a margin of exactly one day with zero unresolved
-    # labels, so nothing already reported is affected; this copy is strict so the lock-box run
-    # cannot rest on the looser check.
+    # A negative resolves when its 36-month window shuts, dated from the quarter end.
+    # phase_c_splits dates it from the quarter start, which is up to three months
+    # optimistic. Checked both ways before opening: every window clears by one day.
     qend = (pd.to_datetime(dict(year=tr.detection_quarter.str[:4].astype(int),
                                 month=3 * tr.detection_quarter.str[-1].astype(int),
                                 day=1)) + pd.offsets.MonthEnd(0))
@@ -196,13 +182,13 @@ def fit_all(tr, te, cols, ytr):
                                    class_weight="balanced").fit(
         Ztr @ pca.components_.T, ytr).predict_proba(Zte @ pca.components_.T)[:, 1]
     pos_w = (len(ytr) - ytr.sum()) / max(ytr.sum(), 1)
-    # The ORIGINAL pre-registered comparator (decision 127), kept so the amendment cannot be
+    # The original pre-registered comparator (decision 127), kept so the amendment cannot be
     # cherry-picked after opening. Reported descriptively; no reading rule binds to it.
     s["lightgbm_original"] = lgb.LGBMClassifier(
         n_estimators=N_EST_FIXED, learning_rate=0.05, num_leaves=31, min_child_samples=50,
         subsample=0.8, subsample_freq=1, colsample_bytree=0.8, scale_pos_weight=pos_w,
         verbose=-1, random_state=0).fit(tr[cols], ytr).predict_proba(te[cols])[:, 1]
-    # The AMENDED comparator (decision 129), frozen in a pinned file. Reading rule (2) binds here.
+    # The amended comparator (decision 129), from the pinned file. Reading rule (2) applies here.
     s["lightgbm_amended"] = lgb.LGBMClassifier(
         **json.loads(LGBM_CFG.read_text())["params"]).fit(
         tr[cols], ytr).predict_proba(te[cols])[:, 1]
@@ -267,10 +253,8 @@ def main():
               f"been opened. Pass --rerun to replace it, and say in the report that you did.")
         sys.exit(3)
 
-    # EVERY GUARD RUNS BEFORE THE IRREVERSIBLE STEP, including on a dry run. The first version of
-    # this file exited on `not open_flag` before reaching the hash and count checks, so a dry run
-    # could pass while the real run would abort - which is the opposite of what a dry run is for.
-    # Loading the data costs ~30s; surfacing a mismatch while the box is still shut is worth it.
+    # Guards run before the irreversible step, dry run included. An earlier version
+    # exited first, so a dry run could pass where the real run would abort.
     sha = check_provenance()
     f, cols = load()
     tr = f[(f.qi >= qi(TRAIN[0])) & (f.qi <= qi(TRAIN[1]))]
@@ -312,7 +296,7 @@ def main():
     pm = boot["models"][PRIMARY_SPEC]
     reading = {
         "1_model_ranks": bool(pm["lift_excludes_1"] and point[PRIMARY_SPEC]["clears_noise_floor"]),
-        # Decision 129: rule (2) is read against the AMENDED comparator only.
+        # Decision 129: rule (2) is read against the amended comparator only.
         "2_beats_lightgbm_amended": bool(
             boot["paired"]["primary_minus_lightgbm_amended"]["excludes_zero"]
             and boot["paired"]["primary_minus_lightgbm_amended"]["point"] > 0),

@@ -1,14 +1,15 @@
-"""Steps 8-9: assemble ONE source of truth for the report and the app.
+"""Collect every headline number into one file for the report and the app.
 
-Run: /usr/local/bin/python3 scripts/build_results.py
-Out: results.json                      every headline number, its CI, its provenance flag
-     references/tables/summary.csv/.tex   the same, as a table, with the source file per row
+Out: results.json, references/tables/summary.csv/.tex
 
-This computes NOTHING. It reads the result files the pipeline already wrote and fails loudly if
-one is missing, so a number can never appear here that no run produced. Every entry carries a
-`provenance` flag, and the flags are the point: `held_out` is the lock-box, scored once;
-`dev_folds` was used to choose things; `ai_judged` has not been checked by a human; `simulated`
-comes from a sensitivity, not a measurement.
+Computes nothing. Reads the result files the pipeline already wrote and fails if
+one is missing, so no number can appear here that no run produced.
+
+Every entry carries a provenance flag, which is the point:
+    held_out    the lock-box, scored once
+    dev_folds   used to choose things, so optimistic
+    ai_judged   labelled by an AI pass, not checked by a human
+    simulated   a sensitivity, not a measurement
 """
 import json
 from pathlib import Path
@@ -86,7 +87,7 @@ t.to_csv(REF / "tables/summary.csv", index=False)
     "provenance_flags": {
         "held_out": "lock-box 2022Q3-2023Q2, scored once on the frozen spec (decision 139)",
         "dev_folds": "development windows; used to choose things, so optimistic",
-        "ai_judged": "judged by Claude, NOT author-verified (decisions 130, 131)",
+        "ai_judged": "labelled by an AI pass, not author-verified (decisions 130, 131)",
         "simulated": "sensitivity analysis, not a measurement"},
     "app_levers": [
         {"name": "decision threshold K", "default": 100, "frozen_at": 100,

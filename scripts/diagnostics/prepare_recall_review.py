@@ -1,29 +1,11 @@
-"""Phase 1: order the v2 recall worksheet for review. Does NOT judge anything.
+"""Sort the v2 recall worksheet so the rows that matter come first. Judges nothing.
 
-Run: /usr/local/bin/python3 scripts/diagnostics/prepare_recall_review.py
+Blanks the judgement column (decision 125 says it is the owner's), keeps the AI
+first pass in claude_draft, and orders the 90 rows into five priority blocks.
 
-Rewrites references/recall_judged_v2.csv so that:
-  * `judgement` and `judge_note` are BLANK - they are the project owner's, per decision 125,
-    and the file arrived with all 90 filled by an AI first pass.
-  * the AI pass is preserved, but in `claude_draft` / `claude_draft_note`, clearly not the call.
-  * rows are ordered by review priority, highest leverage first.
-
-LEVERAGE, which is why this order and not the file order. Each judged row stands for
-stratum_size / n_judged population rows, so a `none` row is worth ~31 `near` rows:
-    none  1,485,624 / 23  = 64,592 per flip
-    far      54,017 / 19  =  2,843
-    near     78,619 / 38  =  2,069
-The `none` rows look obviously "no" and are the fastest to skim. They decide the answer.
-
-Priority blocks (the order requested):
-  1  `none` rows except id71        - one flip here moves strict recall 66.7% -> 10.8%
-  2  id71                           - the only umbrella-flagged `none` row; 77.6% of the
-                                      strict+umbrella miss estimate rests on it alone
-  3  id26, id40                     - the two drafted `yes`; strict rests entirely on them
-  4  the 8 umbrella `near` rows     - these decide strict vs strict+umbrella
-  5  everything else
-Lock-box-quarter rows (2022Q3-2023Q2) sort last in every block and are flagged, because
-judging them is a label check on held-out rows.
+A `none` row is worth about 31 `near` rows, because each one stands for 64,592
+population rows against 2,069. So they go first, then id71, then the two drafted
+`yes`, then the umbrella rows. Lock-box rows are flagged and sort last.
 """
 import json
 from pathlib import Path

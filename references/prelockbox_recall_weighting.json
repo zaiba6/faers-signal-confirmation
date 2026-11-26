@@ -14,8 +14,8 @@
  "rows_reviewed": 78,
  "rows_unreviewed": 12,
  "rows_draft_present": 90,
- "reviewer_disagrees_with_draft": 11,
- "rows_umbrella_flagged_in_judgement_col": 11,
+ "reviewer_disagrees_with_draft": 10,
+ "rows_umbrella_flagged_in_judgement_col": 10,
  "rows_umbrella_flagged_by_draft": 10,
  "rows_lockbox_quarter": 10,
  "status": "QUOTABLE for pre_lockbox_only, SUBJECT TO PROVENANCE (decision 130: AI-judged, not yet author-verified): all 80 pre-lock-box rows settled (78 judged, 2 marked not judgeable). The all_quarters arms stay provisional - 10 lock-box-quarter rows are unreviewed, which is a legitimate choice.",
@@ -59,10 +59,10 @@
    "per_stratum": {
     "near": {
      "judged": 38,
-     "misses": 12,
-     "rate_pct": 31.6,
+     "misses": 11,
+     "rate_pct": 28.9,
      "stratum_size": 78619,
-     "implied": 24827
+     "implied": 22758
     },
     "far": {
      "judged": 18,
@@ -80,11 +80,11 @@
     }
    },
    "estimated_TP": 8306,
-   "estimated_FN": 92355,
-   "recall_pct": 8.3,
+   "estimated_FN": 90286,
+   "recall_pct": 8.4,
    "recall_ci95": [
     2.2,
-    23.5
+    24.7
    ],
    "n_judged": 78,
    "undefined": false,
@@ -199,10 +199,10 @@
    "per_stratum": {
     "near": {
      "judged": 38,
-     "misses": 12,
-     "rate_pct": 31.6,
+     "misses": 11,
+     "rate_pct": 28.9,
      "stratum_size": 78619,
-     "implied": 24827
+     "implied": 22758
     },
     "far": {
      "judged": 18,
@@ -220,11 +220,11 @@
     }
    },
    "estimated_TP": 8306,
-   "estimated_FN": 92355,
-   "recall_pct": 8.3,
+   "estimated_FN": 90286,
+   "recall_pct": 8.4,
    "recall_ci95": [
     2.2,
-    23.5
+    24.7
    ],
    "n_judged": 78,
    "undefined": false,

@@ -1,0 +1,288 @@
+{
+"Prednisolone Acetate / Sulfacetamide Sodium": [
+[
+"Foreign Body In Eye",
+3,
+760.3,
+"2016Q1",
+0
+],
+[
+"Ocular Discomfort",
+6,
+250.6,
+"2016Q1",
+0
+],
+[
+"Erythema Of Eyelid",
+3,
+172.0,
+"2016Q1",
+0
+],
+[
+"Eye Swelling",
+10,
+143.3,
+"2016Q1",
+0
+],
+[
+"Eye Pruritus",
+7,
+133.8,
+"2016Q1",
+1
+],
+[
+"Foreign Body Sensation In Eyes",
+3,
+109.0,
+"2016Q1",
+0
+],
+[
+"Eye Irritation",
+9,
+92.7,
+"2016Q1",
+1
+],
+[
+"Eye Discharge",
+3,
+83.0,
+"2016Q1",
+1
+],
+[
+"Eye Pain",
+8,
+79.2,
+"2016Q1",
+1
+],
+[
+"Ocular Hyperaemia",
+4,
+30.9,
+"2016Q1",
+1
+],
+[
+"Vision Blurred",
+5,
+12.4,
+"2016Q1",
+0
+],
+[
+"Inappropriate Schedule Of Drug Administration",
+3,
+3.1,
+"2017Q1",
+0
+]
+],
+"Anifrolumab-Fnia": [
+[
+"Lupus Nephritis",
+4,
+58.6,
+"2023Q2",
+0
+],
+[
+"Infusion Site Pruritus",
+3,
+48.5,
+"2022Q3",
+0
+],
+[
+"Systemic Lupus Erythematosus",
+4,
+21.6,
+"2022Q1",
+0
+],
+[
+"Pharyngeal Swelling",
+3,
+10.2,
+"2022Q4",
+0
+],
+[
+"Insurance Issue",
+4,
+10.0,
+"2023Q1",
+0
+],
+[
+"Viral Infection",
+6,
+5.0,
+"2023Q2",
+0
+],
+[
+"Covid-19",
+4,
+4.9,
+"2022Q1",
+1
+],
+[
+"Immune System Disorder",
+3,
+4.1,
+"2023Q2",
+0
+],
+[
+"Swollen Tongue",
+3,
+3.7,
+"2022Q4",
+0
+],
+[
+"Lymphadenopathy",
+3,
+3.2,
+"2022Q4",
+0
+],
+[
+"Pollakiuria",
+4,
+2.9,
+"2023Q1",
+0
+],
+[
+"Chest Pain",
+5,
+2.8,
+"2022Q2",
+0
+],
+[
+"Gait Inability",
+3,
+2.7,
+"2022Q4",
+0
+],
+[
+"Oedema Peripheral",
+6,
+2.5,
+"2023Q1",
+0
+]
+],
+"Bupivacaine / Meloxicam": [
+[
+"Post Procedural Drainage",
+3,
+13309.4,
+"2022Q1",
+1
+],
+[
+"Suture Related Complication",
+5,
+4561.4,
+"2022Q1",
+0
+],
+[
+"Wound Necrosis",
+6,
+2672.7,
+"2022Q2",
+1
+],
+[
+"Wound Drainage",
+4,
+818.0,
+"2022Q3",
+0
+],
+[
+"Seroma",
+3,
+376.1,
+"2022Q2",
+0
+],
+[
+"Bloody Discharge",
+4,
+344.3,
+"2022Q4",
+0
+],
+[
+"Skin Odour Abnormal",
+10,
+260.8,
+"2023Q1",
+0
+],
+[
+"Incision Site Haemorrhage",
+3,
+238.9,
+"2023Q1",
+0
+],
+[
+"Product Odour Abnormal",
+10,
+85.1,
+"2023Q1",
+0
+],
+[
+"Peroneal Nerve Palsy",
+3,
+74.5,
+"2022Q2",
+0
+],
+[
+"Wound Secretion",
+3,
+63.1,
+"2022Q4",
+0
+],
+[
+"Hypoaesthesia",
+4,
+13.8,
+"2022Q1",
+0
+],
+[
+"Blister",
+4,
+8.1,
+"2022Q3",
+0
+],
+[
+"Haematoma",
+3,
+6.6,
+"2023Q1",
+0
+]
+]
+}

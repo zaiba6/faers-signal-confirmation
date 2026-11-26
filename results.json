@@ -1,0 +1,529 @@
+{
+ "generated_from": "result files only; this script computes nothing",
+ "provenance_flags": {
+  "held_out": "lock-box 2022Q3-2023Q2, scored once on the frozen spec (decision 139)",
+  "dev_folds": "development windows; used to choose things, so optimistic",
+  "ai_judged": "judged by Claude, NOT author-verified (decisions 130, 131)",
+  "simulated": "sensitivity analysis, not a measurement"
+ },
+ "app_levers": [
+  {
+   "name": "decision threshold K",
+   "default": 100,
+   "frozen_at": 100,
+   "note": "review budget; precision@100 is 0.00 for the primary model (decision 139)"
+  },
+  {
+   "name": "recall arm",
+   "options": [
+    "strict (primary)",
+    "strict+umbrella (broader)"
+   ],
+   "default": "strict",
+   "note": "decision 138: these are different constructs"
+  },
+  {
+   "name": "cohort year",
+   "options": [
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022 H1",
+    "2022 H2 (lock-box)",
+    "2023 H1 (lock-box)"
+   ],
+   "note": "base rate falls fourfold"
+  }
+ ],
+ "numbers": [
+  {
+   "metric": "lock-box lift, logistic_l2",
+   "value": 4.84,
+   "ci_95": [
+    2.62,
+    8.37
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "noise floor p95 = 1.63; clears it"
+  },
+  {
+   "metric": "lock-box AUROC, logistic_l2",
+   "value": 0.78,
+   "ci_95": [
+    0.709,
+    0.843
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": ""
+  },
+  {
+   "metric": "lock-box lift, pca3",
+   "value": 4.59,
+   "ci_95": [
+    2.58,
+    8.04
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "noise floor p95 = 1.63; clears it"
+  },
+  {
+   "metric": "lock-box AUROC, pca3",
+   "value": 0.79,
+   "ci_95": [
+    0.727,
+    0.85
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": ""
+  },
+  {
+   "metric": "lock-box lift, lightgbm_amended",
+   "value": 5.49,
+   "ci_95": [
+    2.87,
+    11.64
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "noise floor p95 = 1.63; clears it"
+  },
+  {
+   "metric": "lock-box AUROC, lightgbm_amended",
+   "value": 0.795,
+   "ci_95": [
+    0.725,
+    0.858
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": ""
+  },
+  {
+   "metric": "lock-box lift, lightgbm_original",
+   "value": 2.66,
+   "ci_95": [
+    1.38,
+    6.18
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "interval reaches the floor"
+  },
+  {
+   "metric": "lock-box AUROC, lightgbm_original",
+   "value": 0.686,
+   "ci_95": [
+    0.609,
+    0.759
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": ""
+  },
+  {
+   "metric": "lock-box lift, ror_lcl_baseline",
+   "value": 2.89,
+   "ci_95": [
+    0.71,
+    23.05
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "interval reaches the floor"
+  },
+  {
+   "metric": "lock-box AUROC, ror_lcl_baseline",
+   "value": 0.477,
+   "ci_95": [
+    0.393,
+    0.562
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": ""
+  },
+  {
+   "metric": "lock-box lift, firth",
+   "value": 5.6,
+   "ci_95": [
+    2.86,
+    10.67
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "noise floor p95 = 1.63; clears it"
+  },
+  {
+   "metric": "lock-box AUROC, firth",
+   "value": 0.789,
+   "ci_95": [
+    0.726,
+    0.848
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": ""
+  },
+  {
+   "metric": "lock-box precision@100, logistic_l2",
+   "value": 0.0,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "the frozen operating point (FROZEN.md s4)"
+  },
+  {
+   "metric": "lock-box precision@100, pca3",
+   "value": 0.01,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "the frozen operating point (FROZEN.md s4)"
+  },
+  {
+   "metric": "lock-box precision@100, lightgbm_amended",
+   "value": 0.02,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "the frozen operating point (FROZEN.md s4)"
+  },
+  {
+   "metric": "lock-box precision@100, lightgbm_original",
+   "value": 0.01,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "the frozen operating point (FROZEN.md s4)"
+  },
+  {
+   "metric": "lock-box precision@100, ror_lcl_baseline",
+   "value": 0.01,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "the frozen operating point (FROZEN.md s4)"
+  },
+  {
+   "metric": "lock-box precision@100, firth",
+   "value": 0.02,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "the frozen operating point (FROZEN.md s4)"
+  },
+  {
+   "metric": "lock-box paired lift, primary_minus_lightgbm_amended",
+   "value": -0.64,
+   "ci_95": [
+    -3.8,
+    0.51
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "does NOT exclude zero"
+  },
+  {
+   "metric": "lock-box paired lift, primary_minus_lightgbm_original",
+   "value": 2.05,
+   "ci_95": [
+    -1.15,
+    4.86
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "does NOT exclude zero"
+  },
+  {
+   "metric": "lock-box paired lift, primary_minus_ror_lcl",
+   "value": 1.92,
+   "ci_95": [
+    -18.89,
+    6.86
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "does NOT exclude zero"
+  },
+  {
+   "metric": "lock-box paired lift, primary_minus_firth",
+   "value": -0.71,
+   "ci_95": [
+    -2.98,
+    0.3
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "does NOT exclude zero"
+  },
+  {
+   "metric": "lock-box paired lift, secondary_minus_primary",
+   "value": -0.24,
+   "ci_95": [
+    -2.36,
+    2.08
+   ],
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "does NOT exclude zero"
+  },
+  {
+   "metric": "lock-box prevalence %",
+   "value": 0.188,
+   "ci_95": null,
+   "source": "references/phase_g_lockbox.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "52 positives in 27,690 rows"
+  },
+  {
+   "metric": "matcher recall %, strict",
+   "value": 66.7,
+   "ci_95": [
+    44.5,
+    100.0
+   ],
+   "source": "references/recall_final.json",
+   "provenance": "ai_judged",
+   "decision": 134,
+   "note": "PRIMARY target (decision 138)"
+  },
+  {
+   "metric": "implied matcher misses, strict",
+   "value": 4137,
+   "ci_95": [
+    0,
+    10344
+   ],
+   "source": "references/recall_final.json",
+   "provenance": "ai_judged",
+   "decision": 134,
+   "note": ""
+  },
+  {
+   "metric": "matcher recall %, strict_plus_umbrella",
+   "value": 8.4,
+   "ci_95": [
+    3.5,
+    36.4
+   ],
+   "source": "references/recall_final.json",
+   "provenance": "ai_judged",
+   "decision": 134,
+   "note": "broader construct, sensitivity only"
+  },
+  {
+   "metric": "implied matcher misses, strict_plus_umbrella",
+   "value": 90286,
+   "ci_95": [
+    14482,
+    229481
+   ],
+   "source": "references/recall_final.json",
+   "provenance": "ai_judged",
+   "decision": 134,
+   "note": ""
+  },
+  {
+   "metric": "matcher recall %, strict+umbrella, id71 dropped",
+   "value": 26.7,
+   "ci_95": [
+    19.1,
+    40.1
+   ],
+   "source": "references/recall_final.json",
+   "provenance": "ai_judged",
+   "decision": 134,
+   "note": "one row moves it threefold"
+  },
+  {
+   "metric": "fold1 logistic AUROC under Y-incompleteness, strict point, non-differential",
+   "value": 0.628,
+   "ci_95": [
+    0.601,
+    0.654
+   ],
+   "source": "references/y_bias_analysis.json",
+   "provenance": "simulated",
+   "decision": 137,
+   "note": "measured 0.706"
+  },
+  {
+   "metric": "fold1 logistic AUROC under Y-incompleteness, strict point, differential",
+   "value": 0.707,
+   "ci_95": [
+    0.681,
+    0.728
+   ],
+   "source": "references/y_bias_analysis.json",
+   "provenance": "simulated",
+   "decision": 137,
+   "note": "measured 0.706"
+  },
+  {
+   "metric": "fold1 logistic AUROC under Y-incompleteness, best case: strict CI high, non-differential",
+   "value": 0.676,
+   "ci_95": [
+    0.658,
+    0.692
+   ],
+   "source": "references/y_bias_analysis.json",
+   "provenance": "simulated",
+   "decision": 137,
+   "note": "measured 0.706"
+  },
+  {
+   "metric": "fold1 logistic AUROC under Y-incompleteness, best case: strict CI high, differential",
+   "value": 0.705,
+   "ci_95": [
+    0.688,
+    0.72
+   ],
+   "source": "references/y_bias_analysis.json",
+   "provenance": "simulated",
+   "decision": 137,
+   "note": "measured 0.706"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2016",
+   "value": 0.812,
+   "ci_95": [
+    0.722,
+    0.913
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.375%"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2017",
+   "value": 0.537,
+   "ci_95": [
+    0.462,
+    0.623
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.22%"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2018",
+   "value": 0.4,
+   "ci_95": [
+    0.339,
+    0.472
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.125%"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2019",
+   "value": 0.366,
+   "ci_95": [
+    0.308,
+    0.435
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.156%"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2020",
+   "value": 0.267,
+   "ci_95": [
+    0.218,
+    0.328
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.11%"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2021",
+   "value": 0.212,
+   "ci_95": [
+    0.166,
+    0.271
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.088%"
+  },
+  {
+   "metric": "confirmation rate % at 36m, cohort 2022 H1",
+   "value": 0.309,
+   "ci_95": [
+    0.229,
+    0.416
+   ],
+   "source": "references/posting_lag.json",
+   "provenance": "dev_folds",
+   "decision": 135,
+   "note": "12m 0.108%"
+  },
+  {
+   "metric": "worked example: true positive (best-ranked confirmed)",
+   "value": "ZINC / ANAEMIA 2022Q3",
+   "ci_95": null,
+   "source": "references/interpretation.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "rank 112 of 27,690"
+  },
+  {
+   "metric": "worked example: false positive (best-ranked unconfirmed)",
+   "value": "DIMETHYL FUMARATE / PAIN IN EXTREMITY 2022Q3",
+   "ci_95": null,
+   "source": "references/interpretation.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "rank 1 of 27,690"
+  },
+  {
+   "metric": "worked example: miss (worst-ranked confirmed)",
+   "value": "ZINC CHLORIDE / COPPER DEFICIENCY 2023Q2",
+   "ci_95": null,
+   "source": "references/interpretation.json",
+   "provenance": "held_out",
+   "decision": 139,
+   "note": "rank 27,648 of 27,690"
+  }
+ ]
+}

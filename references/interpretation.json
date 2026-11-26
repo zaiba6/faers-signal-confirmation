@@ -1,0 +1,116 @@
+{
+ "train": [
+  "2016Q1",
+  "2019Q2"
+ ],
+ "lockbox": [
+  "2022Q3",
+  "2023Q2"
+ ],
+ "n_test": 27690,
+ "pos_test": 52,
+ "shap": "exact tree SHAP via LightGBM pred_contrib",
+ "caveat": "standardised coefficients are NOT effect sizes (decisions 111, 122(3), 124)",
+ "top10": [
+  {
+   "feature": "drug_event_share",
+   "mean_abs_shap": 0.3142,
+   "standardised_coefficient": 0.171
+  },
+  {
+   "feature": "event_n_drugs",
+   "mean_abs_shap": 0.2123,
+   "standardised_coefficient": 0.363
+  },
+  {
+   "feature": "d",
+   "mean_abs_shap": 0.1301,
+   "standardised_coefficient": -0.222
+  },
+  {
+   "feature": "drug_n_events",
+   "mean_abs_shap": 0.1212,
+   "standardised_coefficient": -0.892
+  },
+  {
+   "feature": "frac_us",
+   "mean_abs_shap": 0.1054,
+   "standardised_coefficient": -0.07
+  },
+  {
+   "feature": "frac_consumer",
+   "mean_abs_shap": 0.0957,
+   "standardised_coefficient": -0.263
+  },
+  {
+   "feature": "frac_hcp",
+   "mean_abs_shap": 0.0803,
+   "standardised_coefficient": 0.077
+  },
+  {
+   "feature": "event_sum_a",
+   "mean_abs_shap": 0.0663,
+   "standardised_coefficient": -0.239
+  },
+  {
+   "feature": "median_age",
+   "mean_abs_shap": 0.0453,
+   "standardised_coefficient": -0.037
+  },
+  {
+   "feature": "a",
+   "mean_abs_shap": 0.0292,
+   "standardised_coefficient": 0.121
+  }
+ ],
+ "worked_examples": [
+  {
+   "role": "true positive (best-ranked confirmed)",
+   "drug": "ZINC",
+   "event": "ANAEMIA",
+   "quarter": "2022Q3",
+   "confirmed": 1,
+   "rank_of_27690": 112,
+   "logistic_score": 0.77659,
+   "gbm_score": 0.03529,
+   "a": 3,
+   "ror_lcl": 5.5,
+   "shap_context": 2.257,
+   "shap_disproportionality": 0.005,
+   "shap_volume": -0.213,
+   "shap_report quality": 0.197
+  },
+  {
+   "role": "false positive (best-ranked unconfirmed)",
+   "drug": "DIMETHYL FUMARATE",
+   "event": "PAIN IN EXTREMITY",
+   "quarter": "2022Q3",
+   "confirmed": 0,
+   "rank_of_27690": 1,
+   "logistic_score": 1.0,
+   "gbm_score": 0.01705,
+   "a": 1180,
+   "ror_lcl": 1.0,
+   "shap_context": 1.405,
+   "shap_disproportionality": 0.043,
+   "shap_volume": 0.058,
+   "shap_report quality": -0.006
+  },
+  {
+   "role": "miss (worst-ranked confirmed)",
+   "drug": "ZINC CHLORIDE",
+   "event": "COPPER DEFICIENCY",
+   "quarter": "2023Q2",
+   "confirmed": 1,
+   "rank_of_27690": 27648,
+   "logistic_score": 0.00271,
+   "gbm_score": 0.00743,
+   "a": 3,
+   "ror_lcl": 13604.44,
+   "shap_context": 0.755,
+   "shap_disproportionality": 0.001,
+   "shap_volume": -0.194,
+   "shap_report quality": 0.096
+  }
+ ]
+}

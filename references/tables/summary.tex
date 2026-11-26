@@ -1,0 +1,49 @@
+\begin{tabular}{lllllrl}
+\toprule
+metric & value & ci_95 & source & provenance & decision & note \\
+\midrule
+lock-box lift, logistic_l2 & 4.840000 & [2.62, 8.37] & references/phase_g_lockbox.json & held_out & 139 & noise floor p95 = 1.63; clears it \\
+lock-box AUROC, logistic_l2 & 0.780000 & [0.709, 0.843] & references/phase_g_lockbox.json & held_out & 139 &  \\
+lock-box lift, pca3 & 4.590000 & [2.58, 8.04] & references/phase_g_lockbox.json & held_out & 139 & noise floor p95 = 1.63; clears it \\
+lock-box AUROC, pca3 & 0.790000 & [0.727, 0.85] & references/phase_g_lockbox.json & held_out & 139 &  \\
+lock-box lift, lightgbm_amended & 5.490000 & [2.87, 11.64] & references/phase_g_lockbox.json & held_out & 139 & noise floor p95 = 1.63; clears it \\
+lock-box AUROC, lightgbm_amended & 0.795000 & [0.725, 0.858] & references/phase_g_lockbox.json & held_out & 139 &  \\
+lock-box lift, lightgbm_original & 2.660000 & [1.38, 6.18] & references/phase_g_lockbox.json & held_out & 139 & interval reaches the floor \\
+lock-box AUROC, lightgbm_original & 0.686000 & [0.609, 0.759] & references/phase_g_lockbox.json & held_out & 139 &  \\
+lock-box lift, ror_lcl_baseline & 2.890000 & [0.71, 23.05] & references/phase_g_lockbox.json & held_out & 139 & interval reaches the floor \\
+lock-box AUROC, ror_lcl_baseline & 0.477000 & [0.393, 0.562] & references/phase_g_lockbox.json & held_out & 139 &  \\
+lock-box lift, firth & 5.600000 & [2.86, 10.67] & references/phase_g_lockbox.json & held_out & 139 & noise floor p95 = 1.63; clears it \\
+lock-box AUROC, firth & 0.789000 & [0.726, 0.848] & references/phase_g_lockbox.json & held_out & 139 &  \\
+lock-box precision@100, logistic_l2 & 0.000000 & NaN & references/phase_g_lockbox.json & held_out & 139 & the frozen operating point (FROZEN.md s4) \\
+lock-box precision@100, pca3 & 0.010000 & NaN & references/phase_g_lockbox.json & held_out & 139 & the frozen operating point (FROZEN.md s4) \\
+lock-box precision@100, lightgbm_amended & 0.020000 & NaN & references/phase_g_lockbox.json & held_out & 139 & the frozen operating point (FROZEN.md s4) \\
+lock-box precision@100, lightgbm_original & 0.010000 & NaN & references/phase_g_lockbox.json & held_out & 139 & the frozen operating point (FROZEN.md s4) \\
+lock-box precision@100, ror_lcl_baseline & 0.010000 & NaN & references/phase_g_lockbox.json & held_out & 139 & the frozen operating point (FROZEN.md s4) \\
+lock-box precision@100, firth & 0.020000 & NaN & references/phase_g_lockbox.json & held_out & 139 & the frozen operating point (FROZEN.md s4) \\
+lock-box paired lift, primary_minus_lightgbm_amended & -0.640000 & [-3.8, 0.51] & references/phase_g_lockbox.json & held_out & 139 & does NOT exclude zero \\
+lock-box paired lift, primary_minus_lightgbm_original & 2.050000 & [-1.15, 4.86] & references/phase_g_lockbox.json & held_out & 139 & does NOT exclude zero \\
+lock-box paired lift, primary_minus_ror_lcl & 1.920000 & [-18.89, 6.86] & references/phase_g_lockbox.json & held_out & 139 & does NOT exclude zero \\
+lock-box paired lift, primary_minus_firth & -0.710000 & [-2.98, 0.3] & references/phase_g_lockbox.json & held_out & 139 & does NOT exclude zero \\
+lock-box paired lift, secondary_minus_primary & -0.240000 & [-2.36, 2.08] & references/phase_g_lockbox.json & held_out & 139 & does NOT exclude zero \\
+lock-box prevalence % & 0.188000 & NaN & references/phase_g_lockbox.json & held_out & 139 & 52 positives in 27,690 rows \\
+matcher recall %, strict & 66.700000 & [44.5, 100.0] & references/recall_final.json & ai_judged & 134 & PRIMARY target (decision 138) \\
+implied matcher misses, strict & 4137 & [0, 10344] & references/recall_final.json & ai_judged & 134 &  \\
+matcher recall %, strict_plus_umbrella & 8.400000 & [3.5, 36.4] & references/recall_final.json & ai_judged & 134 & broader construct, sensitivity only \\
+implied matcher misses, strict_plus_umbrella & 90286 & [14482, 229481] & references/recall_final.json & ai_judged & 134 &  \\
+matcher recall %, strict+umbrella, id71 dropped & 26.700000 & [19.1, 40.1] & references/recall_final.json & ai_judged & 134 & one row moves it threefold \\
+fold1 logistic AUROC under Y-incompleteness, strict point, non-differential & 0.628000 & [0.601, 0.654] & references/y_bias_analysis.json & simulated & 137 & measured 0.706 \\
+fold1 logistic AUROC under Y-incompleteness, strict point, differential & 0.707000 & [0.681, 0.728] & references/y_bias_analysis.json & simulated & 137 & measured 0.706 \\
+fold1 logistic AUROC under Y-incompleteness, best case: strict CI high, non-differential & 0.676000 & [0.658, 0.692] & references/y_bias_analysis.json & simulated & 137 & measured 0.706 \\
+fold1 logistic AUROC under Y-incompleteness, best case: strict CI high, differential & 0.705000 & [0.688, 0.72] & references/y_bias_analysis.json & simulated & 137 & measured 0.706 \\
+confirmation rate % at 36m, cohort 2016 & 0.812000 & [0.722, 0.913] & references/posting_lag.json & dev_folds & 135 & 12m 0.375% \\
+confirmation rate % at 36m, cohort 2017 & 0.537000 & [0.462, 0.623] & references/posting_lag.json & dev_folds & 135 & 12m 0.22% \\
+confirmation rate % at 36m, cohort 2018 & 0.400000 & [0.339, 0.472] & references/posting_lag.json & dev_folds & 135 & 12m 0.125% \\
+confirmation rate % at 36m, cohort 2019 & 0.366000 & [0.308, 0.435] & references/posting_lag.json & dev_folds & 135 & 12m 0.156% \\
+confirmation rate % at 36m, cohort 2020 & 0.267000 & [0.218, 0.328] & references/posting_lag.json & dev_folds & 135 & 12m 0.11% \\
+confirmation rate % at 36m, cohort 2021 & 0.212000 & [0.166, 0.271] & references/posting_lag.json & dev_folds & 135 & 12m 0.088% \\
+confirmation rate % at 36m, cohort 2022 H1 & 0.309000 & [0.229, 0.416] & references/posting_lag.json & dev_folds & 135 & 12m 0.108% \\
+worked example: true positive (best-ranked confirmed) & ZINC / ANAEMIA 2022Q3 & NaN & references/interpretation.json & held_out & 139 & rank 112 of 27,690 \\
+worked example: false positive (best-ranked unconfirmed) & DIMETHYL FUMARATE / PAIN IN EXTREMITY 2022Q3 & NaN & references/interpretation.json & held_out & 139 & rank 1 of 27,690 \\
+worked example: miss (worst-ranked confirmed) & ZINC CHLORIDE / COPPER DEFICIENCY 2023Q2 & NaN & references/interpretation.json & held_out & 139 & rank 27,648 of 27,690 \\
+\bottomrule
+\end{tabular}

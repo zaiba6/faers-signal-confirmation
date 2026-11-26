@@ -1,0 +1,44 @@
+metric,value,ci_95,source,provenance,decision,note
+"lock-box lift, logistic_l2",4.84,"[2.62, 8.37]",references/phase_g_lockbox.json,held_out,139,noise floor p95 = 1.63; clears it
+"lock-box AUROC, logistic_l2",0.78,"[0.709, 0.843]",references/phase_g_lockbox.json,held_out,139,
+"lock-box lift, pca3",4.59,"[2.58, 8.04]",references/phase_g_lockbox.json,held_out,139,noise floor p95 = 1.63; clears it
+"lock-box AUROC, pca3",0.79,"[0.727, 0.85]",references/phase_g_lockbox.json,held_out,139,
+"lock-box lift, lightgbm_amended",5.49,"[2.87, 11.64]",references/phase_g_lockbox.json,held_out,139,noise floor p95 = 1.63; clears it
+"lock-box AUROC, lightgbm_amended",0.795,"[0.725, 0.858]",references/phase_g_lockbox.json,held_out,139,
+"lock-box lift, lightgbm_original",2.66,"[1.38, 6.18]",references/phase_g_lockbox.json,held_out,139,interval reaches the floor
+"lock-box AUROC, lightgbm_original",0.686,"[0.609, 0.759]",references/phase_g_lockbox.json,held_out,139,
+"lock-box lift, ror_lcl_baseline",2.89,"[0.71, 23.05]",references/phase_g_lockbox.json,held_out,139,interval reaches the floor
+"lock-box AUROC, ror_lcl_baseline",0.477,"[0.393, 0.562]",references/phase_g_lockbox.json,held_out,139,
+"lock-box lift, firth",5.6,"[2.86, 10.67]",references/phase_g_lockbox.json,held_out,139,noise floor p95 = 1.63; clears it
+"lock-box AUROC, firth",0.789,"[0.726, 0.848]",references/phase_g_lockbox.json,held_out,139,
+"lock-box precision@100, logistic_l2",0.0,,references/phase_g_lockbox.json,held_out,139,the frozen operating point (FROZEN.md s4)
+"lock-box precision@100, pca3",0.01,,references/phase_g_lockbox.json,held_out,139,the frozen operating point (FROZEN.md s4)
+"lock-box precision@100, lightgbm_amended",0.02,,references/phase_g_lockbox.json,held_out,139,the frozen operating point (FROZEN.md s4)
+"lock-box precision@100, lightgbm_original",0.01,,references/phase_g_lockbox.json,held_out,139,the frozen operating point (FROZEN.md s4)
+"lock-box precision@100, ror_lcl_baseline",0.01,,references/phase_g_lockbox.json,held_out,139,the frozen operating point (FROZEN.md s4)
+"lock-box precision@100, firth",0.02,,references/phase_g_lockbox.json,held_out,139,the frozen operating point (FROZEN.md s4)
+"lock-box paired lift, primary_minus_lightgbm_amended",-0.64,"[-3.8, 0.51]",references/phase_g_lockbox.json,held_out,139,does NOT exclude zero
+"lock-box paired lift, primary_minus_lightgbm_original",2.05,"[-1.15, 4.86]",references/phase_g_lockbox.json,held_out,139,does NOT exclude zero
+"lock-box paired lift, primary_minus_ror_lcl",1.92,"[-18.89, 6.86]",references/phase_g_lockbox.json,held_out,139,does NOT exclude zero
+"lock-box paired lift, primary_minus_firth",-0.71,"[-2.98, 0.3]",references/phase_g_lockbox.json,held_out,139,does NOT exclude zero
+"lock-box paired lift, secondary_minus_primary",-0.24,"[-2.36, 2.08]",references/phase_g_lockbox.json,held_out,139,does NOT exclude zero
+lock-box prevalence %,0.188,,references/phase_g_lockbox.json,held_out,139,"52 positives in 27,690 rows"
+"matcher recall %, strict",66.7,"[44.5, 100.0]",references/recall_final.json,ai_judged,134,PRIMARY target (decision 138)
+"implied matcher misses, strict",4137,"[0, 10344]",references/recall_final.json,ai_judged,134,
+"matcher recall %, strict_plus_umbrella",8.4,"[3.5, 36.4]",references/recall_final.json,ai_judged,134,"broader construct, sensitivity only"
+"implied matcher misses, strict_plus_umbrella",90286,"[14482, 229481]",references/recall_final.json,ai_judged,134,
+"matcher recall %, strict+umbrella, id71 dropped",26.7,"[19.1, 40.1]",references/recall_final.json,ai_judged,134,one row moves it threefold
+"fold1 logistic AUROC under Y-incompleteness, strict point, non-differential",0.628,"[0.601, 0.654]",references/y_bias_analysis.json,simulated,137,measured 0.706
+"fold1 logistic AUROC under Y-incompleteness, strict point, differential",0.707,"[0.681, 0.728]",references/y_bias_analysis.json,simulated,137,measured 0.706
+"fold1 logistic AUROC under Y-incompleteness, best case: strict CI high, non-differential",0.676,"[0.658, 0.692]",references/y_bias_analysis.json,simulated,137,measured 0.706
+"fold1 logistic AUROC under Y-incompleteness, best case: strict CI high, differential",0.705,"[0.688, 0.72]",references/y_bias_analysis.json,simulated,137,measured 0.706
+"confirmation rate % at 36m, cohort 2016",0.812,"[0.722, 0.913]",references/posting_lag.json,dev_folds,135,12m 0.375%
+"confirmation rate % at 36m, cohort 2017",0.537,"[0.462, 0.623]",references/posting_lag.json,dev_folds,135,12m 0.22%
+"confirmation rate % at 36m, cohort 2018",0.4,"[0.339, 0.472]",references/posting_lag.json,dev_folds,135,12m 0.125%
+"confirmation rate % at 36m, cohort 2019",0.366,"[0.308, 0.435]",references/posting_lag.json,dev_folds,135,12m 0.156%
+"confirmation rate % at 36m, cohort 2020",0.267,"[0.218, 0.328]",references/posting_lag.json,dev_folds,135,12m 0.11%
+"confirmation rate % at 36m, cohort 2021",0.212,"[0.166, 0.271]",references/posting_lag.json,dev_folds,135,12m 0.088%
+"confirmation rate % at 36m, cohort 2022 H1",0.309,"[0.229, 0.416]",references/posting_lag.json,dev_folds,135,12m 0.108%
+worked example: true positive (best-ranked confirmed),ZINC / ANAEMIA 2022Q3,,references/interpretation.json,held_out,139,"rank 112 of 27,690"
+worked example: false positive (best-ranked unconfirmed),DIMETHYL FUMARATE / PAIN IN EXTREMITY 2022Q3,,references/interpretation.json,held_out,139,"rank 1 of 27,690"
+worked example: miss (worst-ranked confirmed),ZINC CHLORIDE / COPPER DEFICIENCY 2023Q2,,references/interpretation.json,held_out,139,"rank 27,648 of 27,690"

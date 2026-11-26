@@ -1,0 +1,4 @@
+role,drug,event,quarter,confirmed,rank_of_27690,logistic_score,gbm_score,a,ror_lcl,shap_context,shap_disproportionality,shap_volume,shap_report quality
+true positive (best-ranked confirmed),ZINC,ANAEMIA,2022Q3,1,112,0.77659,0.03529,3,5.5,2.257,0.005,-0.213,0.197
+false positive (best-ranked unconfirmed),DIMETHYL FUMARATE,PAIN IN EXTREMITY,2022Q3,0,1,1.0,0.01705,1180,1.0,1.405,0.043,0.058,-0.006
+miss (worst-ranked confirmed),ZINC CHLORIDE,COPPER DEFICIENCY,2023Q2,1,27648,0.00271,0.00743,3,13604.44,0.755,0.001,-0.194,0.096

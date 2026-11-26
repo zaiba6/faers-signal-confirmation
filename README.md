@@ -183,3 +183,22 @@ The full list, with the decision number behind each line, is the **Limitations**
 ## Author
 
 Zaiba. Built for an applied statistics course project.
+
+## Rebuilding every reported result
+
+```bash
+./rebuild.sh
+```
+
+One command, from `data/processed`. Deterministic: fixed seeds, no tuning, no network. It writes
+`results.json` (every headline number with its CI, source file and provenance flag),
+`references/tables/*.csv` and `.tex`, and the figures under `figures/`.
+
+It deliberately does **not** rebuild `data/processed` from raw FAERS and DailyMed - that is days of
+scraping, and the pinned sha256 of `confirmation_target.parquet` and `features.parquet` is exactly
+what `scripts/phase_g_lockbox.py` verifies before it will run. It also does not re-score the
+lock-box: that ran once, on 2026-11-25, and the script refuses a second run by design (decision 127).
+`references/phase_g_lockbox.json` is that single scoring.
+
+Start with `results.json` and `FROZEN.md`; `DECISIONS.md` is the full record, and every number in
+`results.json` names the decision it came from.

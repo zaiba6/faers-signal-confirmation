@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Confirmation — Interface Design v1</title>
+<style>
+  :root{
+    --ink:#14181f; --body:#3d4654; --mute:#6b7585; --line:#e3e7ec; --soft:#f5f7f9;
+    --held:#0b6e63; --heldbg:#e4f3f1;
+    --dev:#9a5b00;  --devbg:#fbeedb;
+    --ai:#6b3fc4;   --aibg:#efe9fb;
+    --sim:#4a5568;  --simbg:#eceff3;
+    --bad:#b3261e;  --badbg:#fbe9e7;
+    --accent:#1b4f8a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#2c2c2c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);padding:56px 40px 120px;-webkit-font-smoothing:antialiased}
+  .board{max-width:1520px;margin:0 auto}
+  .boardtitle{color:#fff;font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .boardsub{color:#b6bcc6;font-size:15px;margin-top:8px;max-width:900px;line-height:1.55}
+  .label{color:#9aa2ae;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+         margin:64px 0 10px}
+  .frame{background:#fff;border-radius:10px;padding:48px 56px;width:1440px;max-width:100%}
+
+  h2{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  h3{font-size:19px;font-weight:650;letter-spacing:-.01em}
+  h4{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+  p{font-size:15px;line-height:1.6;color:var(--body)}
+  .lede{font-size:18px;line-height:1.55;color:var(--body);max-width:780px}
+
+  .row{display:flex;gap:28px}
+  .col{flex:1}
+  .between{display:flex;justify-content:space-between;align-items:flex-start}
+  .rule{height:1px;background:var(--line);margin:32px 0}
+  .stack>*+*{margin-top:14px}
+
+  /* provenance chips: the core device */
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;
+        letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+  .dot{width:7px;height:7px;border-radius:50%}
+  .c-held{background:var(--heldbg);color:var(--held)} .c-held .dot{background:var(--held)}
+  .c-dev{background:var(--devbg);color:var(--dev)}    .c-dev .dot{background:var(--dev)}
+  .c-ai{background:var(--aibg);color:var(--ai)}       .c-ai .dot{background:var(--ai)}
+  .c-sim{background:var(--simbg);color:var(--sim)}    .c-sim .dot{background:var(--sim)}
+
+  .stat{border:1px solid var(--line);border-radius:10px;padding:22px 24px;flex:1}
+  .stat .big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .stat .cap{font-size:13.5px;color:var(--mute);margin-top:8px;line-height:1.45}
+  .stat .ci{font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat.warn{border-color:#e9bdb8;background:var(--badbg)}
+  .stat.warn .big{color:var(--bad)}
+
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);
+     padding:0 12px 10px 0;font-weight:700}
+  td{padding:11px 12px 11px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  td.name{font-weight:600;color:var(--ink)}
+  tr.hl td{background:#fcfcfd}
+
+  .queue{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .qrow{display:flex;align-items:center;gap:16px;padding:13px 18px;border-top:1px solid var(--line);font-size:14.5px}
+  .qrow:first-child{border-top:none}
+  .qrank{width:58px;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+  .qname{flex:1;font-weight:600}
+  .qev{flex:1;color:var(--body)}
+  .qscore{width:90px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+  .qflag{width:120px;text-align:right}
+  .qrow.found{background:var(--heldbg)}
+  .cut{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--badbg);
+       border-top:1px dashed #d9a9a3;border-bottom:1px dashed #d9a9a3}
+  .cut b{color:var(--bad);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+
+  .slider{margin-top:6px}
+  .track{height:6px;border-radius:3px;background:var(--line);position:relative}
+  .fill{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--accent)}
+  .knob{position:absolute;top:-7px;width:20px;height:20px;border-radius:50%;background:#fff;
+        border:3px solid var(--accent)}
+  .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:10px}
+
+  .bar{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+  .bar i{display:block;height:12px;border-radius:6px;background:var(--accent)}
+  .bar.amber i{background:#c98a16}
+
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:600;color:var(--body)}
+  .pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .note{background:var(--soft);border-left:3px solid var(--mute);padding:14px 18px;border-radius:0 8px 8px 0;
+        font-size:14px;line-height:1.55;color:var(--body)}
+  .note.alarm{background:var(--badbg);border-left-color:var(--bad)}
+
+  .step{flex:1;border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+  .step .n{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.08em}
+  .step h3{margin:8px 0 8px}
+  .step p{font-size:13.5px}
+  .arrow{display:flex;align-items:center;color:#c4cad3;font-size:24px}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap}
+  .lg{flex:1;min-width:240px;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .lg p{font-size:13px;margin-top:8px}
+
+  .swatches{display:flex;gap:10px;margin-top:14px}
+  .sw{flex:1;height:54px;border-radius:8px;display:flex;align-items:flex-end;padding:7px 9px;
+      font-size:11px;font-weight:700;color:#fff}
+
+  .spec{font-size:13px;color:var(--mute);line-height:1.6}
+  .spec b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="boardtitle">FAERS Signal Confirmation — interface design v1</div>
+  <div class="boardsub">Four screens and a shared provenance system. The app's subject is the evidence,
+    not a risk score: the model ranks well and returns nothing at the operating point, so the interface
+    is built to let someone interrogate that rather than be told a number.</div>
+
+  <!-- ───────────────────────── F0 ───────────────────────── -->
+  <div class="label">Frame 0 · Foundations</div>
+  <div class="frame">
+    <h2>Every number wears where it came from</h2>
+    <p class="lede" style="margin-top:14px">One colour system, used on every screen. A reader should never
+      have to ask whether a figure is held-out evidence or a simulation — the chip is always next to it.</p>
+
+    <div class="rule"></div>
+    <div class="legend">
+      <div class="lg"><span class="chip c-held"><span class="dot"></span>held out</span>
+        <p>Lock-box 2022Q3–2023Q2, scored once on the frozen spec. The only clean evidence in the project.</p></div>
+      <div class="lg"><span class="chip c-dev"><span class="dot"></span>dev folds</span>
+        <p>Development windows. Used to choose things, so optimistic — never quote alone.</p></div>
+      <div class="lg"><span class="chip c-ai"><span class="dot"></span>ai judged</span>
+        <p>Labels from an AI pass, not author-verified. Every recall figure carries this.</p></div>
+      <div class="lg"><span class="chip c-sim"><span class="dot"></span>simulated</span>
+        <p>A sensitivity analysis. Shows what could be true, not what was measured.</p></div>
+    </div>
+
+    <div class="rule"></div>
+    <div class="row">
+      <div class="col">
+        <h4>Type</h4>
+        <div class="spec" style="margin-top:12px">
+          <b>Display 34/1.15</b> — one claim per screen, never a sentence longer than 12 words<br>
+          <b>Lede 18/1.55</b> — the qualification, always directly under the claim<br>
+          <b>Body 15/1.6</b> · <b>Data 14.5 tabular</b> · <b>Chip 11.5 caps</b><br>
+          System sans throughout. No second typeface.
+        </div>
+      </div>
+      <div class="col">
+        <h4>Colour</h4>
+        <div class="swatches">
+          <div class="sw" style="background:#0b6e63">HELD</div>
+          <div class="sw" style="background:#9a5b00">DEV</div>
+          <div class="sw" style="background:#6b3fc4">AI</div>
+          <div class="sw" style="background:#4a5568">SIM</div>
+          <div class="sw" style="background:#b3261e">FAIL</div>
+          <div class="sw" style="background:#1b4f8a">UI</div>
+        </div>
+        <div class="spec" style="margin-top:12px">Colour carries provenance only. It is never decorative and
+          never encodes "good" or "bad" — except <b>FAIL</b>, reserved for the operating-point result.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── F1 ───────────────────────── -->
+  <div class="label">Frame 1 · Screen 1 — Verdict</div>
+  <div class="frame">
+    <div class="between">
+      <div>
+        <h2>It ranks. It does not triage.</h2>
+        <p class="lede" style="margin-top:14px">Across 27,690 signals detected in 2022Q3–2023Q2, the model
+          sorts confirmable ones above the rest. Asked for the 100 worth reviewing, it returns none.</p>
+      </div>
+      <span class="chip c-held" style="margin-top:8px"><span class="dot"></span>held out</span>
+    </div>
+
+    <div class="row" style="margin-top:34px">
+      <div class="stat">
+        <div class="big">0.780</div>
+        <div class="cap">AUROC on the held-out window</div>
+        <div class="ci">95% CI 0.709 – 0.843</div>
+      </div>
+      <div class="stat">
+        <div class="big">4.84&times;</div>
+        <div class="cap">Better than chance at finding confirmations</div>
+        <div class="ci">95% CI 2.62 – 8.37 · floor 1.63</div>
+      </div>
+      <div class="stat warn">
+        <div class="big">0</div>
+        <div class="cap">Confirmed signals in the top 100</div>
+        <div class="ci">first one appears at rank 112</div>
+      </div>
+      <div class="stat">
+        <div class="big">52</div>
+        <div class="cap">Confirmations to find, in 27,690 signals</div>
+        <div class="ci">0.188% of the window</div>
+      </div>
+    </div>
+
+    <div class="note alarm" style="margin-top:28px">
+      <b>Both things are true.</b> Good ranking across a very sparse window is compatible with an empty
+      review queue. 52 positives in 27,690 rows means the model can be right about the order and still
+      have nothing to hand you at the top. This screen exists so nobody reads 0.780 and stops.
+    </div>
+
+    <div class="rule"></div>
+    <div class="row">
+      <div class="col"><h4>Next</h4><p style="margin-top:8px">See the queue it actually produces →</p></div>
+      <div class="col"><h4>Or</h4><p style="margin-top:8px">Open a single signal and see why it ranked where it did →</p></div>
+      <div class="col"><h4>Or</h4><p style="margin-top:8px">Test whether any of this survives an incomplete outcome →</p></div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── F2 ───────────────────────── -->
+  <div class="label">Frame 2 · Screen 2 — The queue (the main interaction)</div>
+  <div class="frame">
+    <div class="between">
+      <div>
+        <h2>How deep would you have to read?</h2>
+        <p class="lede" style="margin-top:14px">Drag the review budget. The queue is the real ranking from
+          the held-out window — nothing is staged.</p>
+      </div>
+      <span class="chip c-held" style="margin-top:8px"><span class="dot"></span>held out</span>
+    </div>
+
+    <div style="margin-top:32px;max-width:860px">
+      <div class="between"><h4>Review budget K</h4><div style="font-size:15px;font-weight:700">100 signals / quarter</div></div>
+      <div class="slider">
+        <div class="track"><div class="fill" style="width:12%"></div><div class="knob" style="left:calc(12% - 10px)"></div></div>
+        <div class="ticks"><span>10</span><span>100 — frozen</span><span>500</span><span>2,000</span><span>27,690</span></div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:26px;max-width:860px">
+      <div class="stat"><div class="big" style="color:#b3261e">0 / 52</div><div class="cap">confirmations captured at K = 100</div></div>
+      <div class="stat"><div class="big">0.0%</div><div class="cap">precision at K</div></div>
+      <div class="stat"><div class="big">112</div><div class="cap">rank of the first confirmation</div></div>
+    </div>
+
+    <div class="queue" style="margin-top:30px">
+      <div class="qrow"><div class="qrank">1</div><div class="qname">DIMETHYL FUMARATE</div><div class="qev">Pain in extremity</div><div class="qscore">1.000</div><div class="qflag"></div></div>
+      <div class="qrow" style="color:var(--mute)"><div class="qrank">2–3</div><div class="qname">placeholder rows</div><div class="qev">real ranks 2–3 come from the scored lock-box</div><div class="qscore">—</div><div class="qflag"></div></div>
+      <div class="qrow" style="color:var(--mute)"><div class="qrank">⋮</div><div class="qname">97 more</div><div class="qev">none confirmed</div><div class="qscore"></div><div class="qflag"></div></div>
+      <div class="cut"><b>Review budget ends here — K = 100</b><span style="font-size:13.5px;color:var(--bad)">0 confirmations found</span></div>
+      <div class="qrow found"><div class="qrank">112</div><div class="qname">ZINC</div><div class="qev">Anaemia</div><div class="qscore">0.777</div>
+        <div class="qflag"><span class="chip c-held"><span class="dot"></span>confirmed</span></div></div>
+      <div class="qrow" style="color:var(--mute)"><div class="qrank">⋮</div><div class="qname">27,578 more</div><div class="qev">51 further confirmations, scattered</div><div class="qscore"></div><div class="qflag"></div></div>
+      <div class="qrow"><div class="qrank">27,648</div><div class="qname">ZINC CHLORIDE</div><div class="qev">Copper deficiency</div><div class="qscore">0.003</div>
+        <div class="qflag"><span class="chip c-held"><span class="dot"></span>confirmed</span></div></div>
+    </div>
+
+    <div class="note" style="margin-top:24px">
+      <b>The twelve places that matter.</b> The first real confirmation sits at rank 112 — just outside a
+      100-signal week. Pull the slider to 150 and the screen changes from "found nothing" to "found one".
+      That fragility is the honest headline, and the interaction is what makes it land.
+    </div>
+  </div>
+
+  <!-- ───────────────────────── F3 ───────────────────────── -->
+  <div class="label">Frame 3 · Screen 3 — One signal</div>
+  <div class="frame">
+    <div class="between">
+      <div>
+        <h2>ZINC CHLORIDE · Copper deficiency</h2>
+        <p class="lede" style="margin-top:12px">Detected 2023Q2. Confirmed by a label change. The model
+          ranked it <b>27,648th of 27,690</b> — the worst-ranked confirmation in the window.</p>
+      </div>
+      <span class="chip c-held" style="margin-top:8px"><span class="dot"></span>held out</span>
+    </div>
+
+    <div class="row" style="margin-top:34px">
+      <div class="col">
+        <h4>The signal that triggered detection</h4>
+        <table style="margin-top:14px">
+          <tr><td class="name">Reports of this pair (a)</td><td style="text-align:right">3</td></tr>
+          <tr><td class="name">ROR lower bound</td><td style="text-align:right;font-weight:700">13,604</td></tr>
+          <tr><td class="name">Drug's other flagged events</td><td style="text-align:right">2</td></tr>
+          <tr><td class="name">Event's other flagged drugs</td><td style="text-align:right">1</td></tr>
+        </table>
+        <div class="note" style="margin-top:18px">An enormous disproportionality statistic on three reports.
+          The model barely weighs it, so this pair sits at the bottom of the list — and the label changed anyway.</div>
+      </div>
+
+      <div class="col">
+        <h4>What moved the score</h4>
+        <div class="stack" style="margin-top:14px">
+          <div><div class="between"><span style="font-size:14px">Context</span><span style="font-size:14px;font-weight:700">+0.76</span></div>
+            <div class="bar" style="margin-top:6px"><i style="width:76%"></i></div></div>
+          <div><div class="between"><span style="font-size:14px">Report quality</span><span style="font-size:14px;font-weight:700">+0.10</span></div>
+            <div class="bar" style="margin-top:6px"><i style="width:10%"></i></div></div>
+          <div><div class="between"><span style="font-size:14px">Disproportionality</span><span style="font-size:14px;font-weight:700">+0.00</span></div>
+            <div class="bar" style="margin-top:6px"><i style="width:1%"></i></div></div>
+          <div><div class="between"><span style="font-size:14px">Volume</span><span style="font-size:14px;font-weight:700">−0.19</span></div>
+            <div class="bar amber" style="margin-top:6px"><i style="width:19%"></i></div></div>
+        </div>
+        <p style="margin-top:16px;font-size:13.5px;color:var(--mute)">Exact Shapley values, grouped by what
+          each feature measures. Individual feature directions are not shown — they are not stable between
+          training windows, and the project forbids reading them as effect sizes.</p>
+      </div>
+
+      <div class="col">
+        <h4>What the label did</h4>
+        <div class="note" style="margin-top:14px;background:var(--simbg);border-left-color:var(--sim)">
+          <b>PLACEHOLDER — pull the real section text</b><br>
+          <span style="color:var(--body)">The actual Warnings &amp; Precautions text for this pair is in
+          <code>s2_label_changes.parquet</code>, keyed on drug and change date. Do not ship invented
+          label prose: this panel quotes the regulator.</span>
+        </div>
+        <p style="margin-top:16px;font-size:13.5px;color:var(--mute)">The matcher found this one because the
+          label names the event. It misses the ones phrased differently — which is the limitation the last
+          screen is about.</p>
+        <div style="margin-top:20px"><span class="pill">◀ Previous</span> <span class="pill">Next ▶</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── F4 ───────────────────────── -->
+  <div class="label">Frame 4 · Screen 4 — Would you believe it?</div>
+  <div class="frame">
+    <div class="between">
+      <div>
+        <h2>Two dials nobody can set from the data</h2>
+        <p class="lede" style="margin-top:14px">The outcome is under-counted: the matcher only finds a label
+          change when the text names the event. How much that matters depends on an assumption.</p>
+      </div>
+      <span class="chip c-sim" style="margin-top:8px"><span class="dot"></span>simulated</span>
+    </div>
+
+    <div class="row" style="margin-top:36px">
+      <div class="col">
+        <h4>Dial 1 — how much the matcher misses</h4>
+        <div class="slider" style="margin-top:16px">
+          <div class="track"><div class="fill" style="width:74%"></div><div class="knob" style="left:calc(74% - 10px)"></div></div>
+          <div class="ticks"><span>3.5%</span><span>8.4%</span><span>66.7% ← measured</span><span>87.9%</span></div>
+        </div>
+        <p style="margin-top:14px;font-size:14px">Measured recall against the primary target is
+          <b>66.7%</b> — on two judged rows out of 78, with an interval from 44.5% to 100.
+          <span class="chip c-ai" style="margin-left:4px"><span class="dot"></span>ai judged</span></p>
+
+        <h4 style="margin-top:30px">Dial 2 — what the misses look like</h4>
+        <div style="margin-top:14px"><span class="pill on">Unrelated to the model</span> <span class="pill">Like the ones it finds</span></div>
+        <p style="margin-top:14px;font-size:14px">Nothing measures which is true. It would take the missed
+          confirmations themselves, and those are what is missing.</p>
+      </div>
+
+      <div class="col">
+        <h4>What happens to the result</h4>
+        <table style="margin-top:14px">
+          <thead><tr><th>Recall</th><th style="text-align:right">Unrelated</th><th style="text-align:right">Like the rest</th></tr></thead>
+          <tr class="hl"><td class="name">87.9% best case</td><td style="text-align:right">0.676</td><td style="text-align:right">0.705</td></tr>
+          <tr><td class="name">66.7% measured</td><td style="text-align:right">0.628</td><td style="text-align:right">0.707</td></tr>
+          <tr><td class="name">8.4% broader rule</td><td style="text-align:right;color:var(--bad);font-weight:700">0.490</td><td style="text-align:right">0.702</td></tr>
+          <tr><td class="name">3.5% floor</td><td style="text-align:right;color:var(--bad);font-weight:700">0.477</td><td style="text-align:right">0.702</td></tr>
+        </table>
+        <p style="margin-top:14px;font-size:13.5px;color:var(--mute)">AUROC on the 2020 window, measured 0.706.</p>
+
+        <div class="note alarm" style="margin-top:22px">
+          <b>Left column: the model collapses to chance.</b> Right column: it never moves.
+          The honest statement is that the ranking holds <i>if</i> the missed confirmations look to the model
+          like the ones it can see — and that the project could not establish whether they do.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── F5 ───────────────────────── -->
+  <div class="label">Frame 5 · Flow</div>
+  <div class="frame">
+    <h2>Four screens, one argument</h2>
+    <p class="lede" style="margin-top:14px">Each screen answers the question the previous one provokes.
+      A reader can stop after any of them and not be misled.</p>
+
+    <div class="row" style="margin-top:34px;align-items:stretch">
+      <div class="step"><div class="n">01</div><h3>Verdict</h3>
+        <p>It ranks (0.780) and returns nothing at K = 100. Both facts, same screen.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">02</div><h3>The queue</h3>
+        <p>Drag the budget. Watch rank 112 cross the line. The finding performs itself.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">03</div><h3>One signal</h3>
+        <p>Why this pair sat where it did, and what the label actually said.</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">04</div><h3>Would you believe it?</h3>
+        <p>Two dials, the collapse or the hold, and which one nobody can settle.</p></div>
+    </div>
+
+    <div class="rule"></div>
+    <div class="row">
+      <div class="col"><h4>Persistent, every screen</h4>
+        <p style="margin-top:10px">The provenance chip. A number without one is a bug.</p></div>
+      <div class="col"><h4>Global controls</h4>
+        <p style="margin-top:10px">Review budget K · matching rule (strict / broader) · cohort year.
+          All three are the levers the results file already names.</p></div>
+      <div class="col"><h4>Deliberately absent</h4>
+        <p style="margin-top:10px">No probability of confirmation, no risk gauge, no traffic lights.
+          Nothing here is calibrated, so nothing may look like a probability.</p></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

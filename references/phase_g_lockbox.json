@@ -1,0 +1,295 @@
+{
+ "decision": 127,
+ "rule": "the signal rule: a >= 3, ror_lcl > 1",
+ "target": "confirmed_event_3y",
+ "pinned_commit": "1d2cccd",
+ "pinned_sha256": {
+  "phase_g_lgbm_amended_config.json": "6db222738d0f08bcfccde0f2ce576bc3e716c069c3ffef75ddb8bd8397e7d719",
+  "confirmation_target.parquet": "871164ac68a2db16603f383df2e04df8e1a39d91d40a75b6aa600667d66adf2f",
+  "features.parquet": "3c08d6791bb1d2d15e59cf3b181845a43127dc0b6e1d3253fdf1217f185384c3"
+ },
+ "comparator_amendment": "decision 129; dev-fold numbers for the amended config are optimistic because those folds chose it. Only this lock-box number is clean.",
+ "lockbox": "2022Q3-2023Q2",
+ "opened": true,
+ "rerun": false,
+ "train": "2016Q1-2019Q2",
+ "gap_quarters": 12,
+ "n_train": 118080,
+ "pos_train": 650,
+ "prevalence_train_pct": 0.55,
+ "n_test": 27690,
+ "pos_test": 52,
+ "prevalence_test_pct": 0.188,
+ "n_drugs": 1470,
+ "last_train_label_resolved": "2022-06-30",
+ "lockbox_opens": "2022-07-01",
+ "hyperparameters": {
+  "logistic_C": 1.0,
+  "lightgbm_n_estimators": 100,
+  "pca_components": 3,
+  "tuned": false
+ },
+ "features": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "ror",
+  "ror_lcl",
+  "prr",
+  "chi2",
+  "q_value",
+  "burst_share",
+  "n_quarters_observed",
+  "is_combo",
+  "a_growth_1q",
+  "a_growth_1q_rel",
+  "drug_n_events",
+  "drug_sum_a",
+  "event_n_drugs",
+  "event_sum_a",
+  "drug_event_share",
+  "event_drug_share",
+  "n_cases",
+  "frac_death",
+  "frac_serious",
+  "frac_hcp",
+  "frac_consumer",
+  "frac_lawyer",
+  "frac_us",
+  "median_age",
+  "frac_female",
+  "log_ror",
+  "log_prr",
+  "log_a"
+ ],
+ "point": {
+  "logistic_l2": {
+   "auprc": 0.0085,
+   "lift": 4.54,
+   "auroc": 0.7795,
+   "precision_at_100": 0.0,
+   "clears_noise_floor": true
+  },
+  "pca3": {
+   "auprc": 0.0081,
+   "lift": 4.29,
+   "auroc": 0.7896,
+   "precision_at_100": 0.01,
+   "clears_noise_floor": true
+  },
+  "lightgbm_amended": {
+   "auprc": 0.0096,
+   "lift": 5.09,
+   "auroc": 0.7951,
+   "precision_at_100": 0.02,
+   "clears_noise_floor": true
+  },
+  "lightgbm_original": {
+   "auprc": 0.0048,
+   "lift": 2.54,
+   "auroc": 0.6856,
+   "precision_at_100": 0.01,
+   "clears_noise_floor": true
+  },
+  "ror_lcl_baseline": {
+   "auprc": 0.0056,
+   "lift": 3.0,
+   "auroc": 0.4768,
+   "precision_at_100": 0.01,
+   "clears_noise_floor": true
+  },
+  "firth": {
+   "auprc": 0.0096,
+   "lift": 5.13,
+   "auroc": 0.7879,
+   "precision_at_100": 0.02,
+   "clears_noise_floor": true
+  }
+ },
+ "random_lift_null": {
+  "median": 1.08,
+  "p95": 1.63,
+  "draws": 200
+ },
+ "bootstrap_drug_clustered": {
+  "unit": "drug",
+  "n_units": 1470,
+  "draws_kept": 2000,
+  "draws_discarded": 0,
+  "models": {
+   "logistic_l2": {
+    "auprc": {
+     "point": 0.0091,
+     "lo": 0.0049,
+     "hi": 0.0157
+    },
+    "lift": {
+     "point": 4.8415,
+     "lo": 2.617,
+     "hi": 8.3695
+    },
+    "auroc": {
+     "point": 0.7805,
+     "lo": 0.7092,
+     "hi": 0.8433
+    },
+    "lift_excludes_1": true,
+    "auroc_excludes_0_5": true
+   },
+   "pca3": {
+    "auprc": {
+     "point": 0.0086,
+     "lo": 0.0048,
+     "hi": 0.0151
+    },
+    "lift": {
+     "point": 4.5913,
+     "lo": 2.5757,
+     "hi": 8.0432
+    },
+    "auroc": {
+     "point": 0.7905,
+     "lo": 0.7265,
+     "hi": 0.8496
+    },
+    "lift_excludes_1": true,
+    "auroc_excludes_0_5": true
+   },
+   "lightgbm_amended": {
+    "auprc": {
+     "point": 0.0103,
+     "lo": 0.0054,
+     "hi": 0.0219
+    },
+    "lift": {
+     "point": 5.4875,
+     "lo": 2.8716,
+     "hi": 11.6355
+    },
+    "auroc": {
+     "point": 0.7954,
+     "lo": 0.7254,
+     "hi": 0.8584
+    },
+    "lift_excludes_1": true,
+    "auroc_excludes_0_5": true
+   },
+   "lightgbm_original": {
+    "auprc": {
+     "point": 0.005,
+     "lo": 0.0026,
+     "hi": 0.0116
+    },
+    "lift": {
+     "point": 2.6621,
+     "lo": 1.3843,
+     "hi": 6.1811
+    },
+    "auroc": {
+     "point": 0.6861,
+     "lo": 0.6087,
+     "hi": 0.7589
+    },
+    "lift_excludes_1": true,
+    "auroc_excludes_0_5": true
+   },
+   "ror_lcl_baseline": {
+    "auprc": {
+     "point": 0.0054,
+     "lo": 0.0013,
+     "hi": 0.0433
+    },
+    "lift": {
+     "point": 2.8867,
+     "lo": 0.7093,
+     "hi": 23.0509
+    },
+    "auroc": {
+     "point": 0.4774,
+     "lo": 0.3934,
+     "hi": 0.5619
+    },
+    "lift_excludes_1": false,
+    "auroc_excludes_0_5": false
+   },
+   "firth": {
+    "auprc": {
+     "point": 0.0105,
+     "lo": 0.0054,
+     "hi": 0.02
+    },
+    "lift": {
+     "point": 5.6023,
+     "lo": 2.8609,
+     "hi": 10.6731
+    },
+    "auroc": {
+     "point": 0.7894,
+     "lo": 0.7255,
+     "hi": 0.8477
+    },
+    "lift_excludes_1": true,
+    "auroc_excludes_0_5": true
+   }
+  },
+  "paired": {
+   "primary_minus_lightgbm_amended": {
+    "point": -0.6391,
+    "lo": -3.8049,
+    "hi": 0.5144,
+    "excludes_zero": false,
+    "p_first_better": 0.158
+   },
+   "primary_minus_lightgbm_original": {
+    "point": 2.0495,
+    "lo": -1.1513,
+    "hi": 4.8596,
+    "excludes_zero": false,
+    "p_first_better": 0.937
+   },
+   "primary_minus_ror_lcl": {
+    "point": 1.9178,
+    "lo": -18.889,
+    "hi": 6.8571,
+    "excludes_zero": false,
+    "p_first_better": 0.659
+   },
+   "primary_minus_firth": {
+    "point": -0.7073,
+    "lo": -2.9813,
+    "hi": 0.3041,
+    "excludes_zero": false,
+    "p_first_better": 0.099
+   },
+   "secondary_minus_primary": {
+    "point": -0.2447,
+    "lo": -2.3594,
+    "hi": 2.0794,
+    "excludes_zero": false,
+    "p_first_better": 0.389
+   }
+  }
+ },
+ "pre_committed_reading": {
+  "1_model_ranks": true,
+  "2_beats_lightgbm_amended": false,
+  "2_original_comparator_descriptive_only": "reported, never read as a claim (decision 129); point 2.0495",
+  "3_beats_ror_lcl_this_window": false,
+  "3_note": "decision 120E leaves this unestablished across the development folds (-0.93 [-10.21, +4.86]); one window does not settle it either way",
+  "4_primary_model_unchanged": true,
+  "5_secondary_vs_primary": "indistinguishable, which replicates decision 124",
+  "6_primary_vs_firth": "indistinguishable, as on all three development folds",
+  "6_firth_auroc_higher_again": true,
+  "6_firth_auroc_note": "a sign count across four windows, never a test (decisions 116A, 120F)",
+  "7_non_replication": {
+   "beats_lightgbm_amended": "NOT REPLICATED on the held-out window; print both numbers, average neither"
+  },
+  "7_note": "52 positives: the lock-box is one window held to a stricter standard, not a verdict on the other three"
+ },
+ "qualifications": [
+  "decision 118B: the Y-completeness sensitivity failed on two folds of three",
+  "decision 125: matcher recall is about a third; the fresh sample is pending",
+  "decision 116C: no model in this project is calibrated"
+ ]
+}

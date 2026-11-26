@@ -11,14 +11,14 @@
   "matcher": "decision 119/120 pt_regex"
  },
  "rows_total": 90,
- "rows_reviewed": 78,
- "rows_unreviewed": 12,
+ "rows_reviewed": 88,
+ "rows_unreviewed": 2,
  "rows_draft_present": 90,
- "reviewer_disagrees_with_draft": 10,
- "rows_umbrella_flagged_in_judgement_col": 10,
+ "reviewer_disagrees_with_draft": 12,
+ "rows_umbrella_flagged_in_judgement_col": 12,
  "rows_umbrella_flagged_by_draft": 10,
  "rows_lockbox_quarter": 10,
- "status": "QUOTABLE for pre_lockbox_only, SUBJECT TO PROVENANCE (decision 130: AI-judged, not yet author-verified): all 80 pre-lock-box rows settled (78 judged, 2 marked not judgeable). The all_quarters arms stay provisional - 10 lock-box-quarter rows are unreviewed, which is a legitimate choice.",
+ "status": "QUOTABLE (both scopes), SUBJECT TO PROVENANCE (decision 130: AI-judged, not yet author-verified): all 90 rows settled.",
  "arms": {
   "pre_lockbox_only|judgement_col|strict": {
    "per_stratum": {
@@ -163,21 +163,21 @@
   "all_quarters|judgement_col|strict": {
    "per_stratum": {
     "near": {
-     "judged": 38,
+     "judged": 40,
      "misses": 2,
-     "rate_pct": 5.3,
+     "rate_pct": 5.0,
      "stratum_size": 78619,
-     "implied": 4137
+     "implied": 3930
     },
     "far": {
-     "judged": 18,
+     "judged": 24,
      "misses": 0,
      "rate_pct": 0.0,
      "stratum_size": 54017,
      "implied": 0
     },
     "none": {
-     "judged": 22,
+     "judged": 24,
      "misses": 0,
      "rate_pct": 0.0,
      "stratum_size": 1485624,
@@ -185,48 +185,48 @@
     }
    },
    "estimated_TP": 8306,
-   "estimated_FN": 4137,
-   "recall_pct": 66.7,
+   "estimated_FN": 3930,
+   "recall_pct": 67.9,
    "recall_ci95": [
-    3.3,
-    87.9
+    3.6,
+    88.4
    ],
-   "n_judged": 78,
+   "n_judged": 88,
    "undefined": false,
    "note": null
   },
   "all_quarters|judgement_col|strict_plus_umbrella": {
    "per_stratum": {
     "near": {
-     "judged": 38,
-     "misses": 11,
-     "rate_pct": 28.9,
+     "judged": 40,
+     "misses": 12,
+     "rate_pct": 30.0,
      "stratum_size": 78619,
-     "implied": 22758
+     "implied": 23585
     },
     "far": {
-     "judged": 18,
-     "misses": 0,
-     "rate_pct": 0.0,
+     "judged": 24,
+     "misses": 1,
+     "rate_pct": 4.2,
      "stratum_size": 54017,
-     "implied": 0
+     "implied": 2250
     },
     "none": {
-     "judged": 22,
+     "judged": 24,
      "misses": 1,
-     "rate_pct": 4.5,
+     "rate_pct": 4.2,
      "stratum_size": 1485624,
-     "implied": 67528
+     "implied": 61901
     }
    },
    "estimated_TP": 8306,
-   "estimated_FN": 90286,
-   "recall_pct": 8.4,
+   "estimated_FN": 87737,
+   "recall_pct": 8.6,
    "recall_ci95": [
-    2.2,
-    24.7
+    2.3,
+    24.5
    ],
-   "n_judged": 78,
+   "n_judged": 88,
    "undefined": false,
    "note": null
   },
@@ -303,6 +303,6 @@
  },
  "rows_not_judgeable": 2,
  "quotable_pre_lockbox": true,
- "quotable_all_quarters": false,
+ "quotable_all_quarters": true,
  "rows_pre_lockbox_unreviewed": 2
 }

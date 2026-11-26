@@ -72,7 +72,8 @@ done_pre, done_all = bool(pre.settled.all()), bool(d.settled.all())
 out["quotable_pre_lockbox"], out["quotable_all_quarters"] = done_pre, done_all
 out["rows_pre_lockbox_unreviewed"] = int((~pre.reviewed).sum())
 out["status"] = (
-    "QUOTABLE (both scopes): all 90 rows reviewed by the project owner (decision 125)."
+    "QUOTABLE (both scopes), SUBJECT TO PROVENANCE (decision 130: AI-judged, not yet "
+    f"author-verified): all {len(d)} rows settled."
     if done_all else
     f"QUOTABLE for pre_lockbox_only, SUBJECT TO PROVENANCE (decision 130: AI-judged, not yet author-verified): all {len(pre)} pre-lock-box rows settled ({int(pre.reviewed.sum())} judged, {int(pre.not_judgeable.sum())} marked not judgeable). "
     f"The all_quarters arms stay provisional - {int((~d.settled).sum())} lock-box-quarter rows "

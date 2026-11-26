@@ -94,20 +94,44 @@ HTML = """<!doctype html>
   .cb b{font-size:14.5px;color:var(--mute);margin-top:11px;font-weight:600}
 
   /* ── explorer ───────────────────────────────────────── */
-  .picker{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;
-        font-size:15.5px;font-weight:600;color:var(--body);cursor:pointer}
-  .chip:hover{border-color:var(--teal);color:var(--teal)}
-  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-  .list{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:15px;
+  .explorer{display:grid;grid-template-columns:340px 1fr;gap:22px;margin-top:28px;align-items:start}
+  .side{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);
+        overflow:hidden}
+  .search{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+  .search input{border:none;outline:none;font-size:16px;width:100%;background:none;color:var(--ink);
+        font-family:inherit}
+  .search input::placeholder{color:var(--mute)}
+  .search .mg{color:var(--mute);font-size:17px}
+  .filters{display:flex;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  .ft{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 13px;
+      font-size:13.5px;font-weight:620;color:var(--body);cursor:pointer}
+  .ft:hover{border-color:var(--teal);color:var(--teal)}
+  .ft.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .druglist{max-height:620px;overflow-y:auto}
+  .dl{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line2);
+      cursor:pointer}
+  .dl:first-child{border-top:none}
+  .dl:hover{background:var(--line2)}
+  .dl.on{background:var(--tealsoft)}
+  .dl .dn{flex:1;font-size:15px;font-weight:600;line-height:1.3}
+  .dl .dc{font-size:13px;color:var(--mute);white-space:nowrap}
+  .dl .badge{background:var(--teal);color:#fff;border-radius:999px;padding:2px 8px;font-size:12.5px;
+      font-weight:700}
+  .count{padding:11px 18px;font-size:13.5px;color:var(--mute);background:var(--paper);
+      border-top:1px solid var(--line2)}
+  .dhead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .dhead h3{font-size:22px}
+  .dhead .m{font-size:15px;color:var(--mute)}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:15px;
         overflow:hidden;box-shadow:var(--shadow)}
-  .r{display:flex;align-items:center;gap:18px;padding:15px 26px;border-top:1px solid var(--line2)}
+  .r{display:flex;align-items:center;gap:16px;padding:13px 22px;border-top:1px solid var(--line2)}
   .r:first-child{border-top:none}
-  .r .nm{width:250px;font-weight:620;font-size:16.5px}
+  .r .nm{width:230px;font-weight:620;font-size:16px}
   .r .tk{flex:1;height:14px;background:var(--line2);border-radius:7px;overflow:hidden}
   .r .tk i{display:block;height:14px;border-radius:7px;background:#c9d2d9}
-  .r .rt{width:96px;text-align:right;font-size:15px;color:var(--mute)}
-  .r .st{width:150px;text-align:right;font-size:15px;color:var(--mute)}
+  .r .rt{width:88px;text-align:right;font-size:14.5px;color:var(--mute)}
+  .r .st{width:136px;text-align:right;font-size:14.5px;color:var(--mute)}
+  .r .rk{width:96px;text-align:right;font-size:13px;color:var(--mute)}
   .r.yes{background:#f4fbf9}
   .r.yes .tk i{background:var(--teal)}
   .r.yes .st{color:var(--tealdeep);font-weight:650}
@@ -144,7 +168,7 @@ HTML = """<!doctype html>
   footer{border-top:1px solid var(--line);padding:30px 0 0;margin-top:20px;font-size:15px;color:var(--mute)}
   @media (max-width:900px){
     .g3,.g2,.out{grid-template-columns:1fr} h1{font-size:36px} nav{display:none}
-    .r .nm{width:auto} .r .rt,.r .st{width:auto}
+    .r .nm{width:auto} .r .rt,.r .st{width:auto} .explorer{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -214,12 +238,31 @@ HTML = """<!doctype html>
 <section id="explore">
   <div class="eyebrow">Explore</div>
   <h2>Look up a drug</h2>
-  <p class="sub">Every side effect flagged for it, strongest signal first. Green means the FDA did later
-    write it into the label.</p>
+  <p class="sub">1,755 drugs and 22,733 drug–effect pairs. Pick one to see its flagged effects,
+    strongest signal first. Green means the FDA did later write it into the
+    label.<button class="i" onclick="pop('p4')">i</button></p>
+  <div class="pop" id="p4"><b>Which effects are shown?</b> Some drugs are flagged for hundreds. The list shows
+    each drug's fifteen strongest signals — where a reviewer would start — <b>plus every effect that did
+    reach the label</b>, however weak its signal was. Those carry their true rank on the right, and they
+    are often a long way down. Hiding them would have flattered the signal statistic.</div>
 
-  <div class="picker" id="picker">__CHIPS__</div>
+  <div class="explorer">
+    <aside class="side">
+      <div class="search"><span class="mg">&#9906;</span>
+        <input id="q" placeholder="Search 1,755 drugs…" oninput="renderList()"></div>
+      <div class="filters">
+        <button class="ft on" id="f_all" onclick="setF('all')">All drugs</button>
+        <button class="ft" id="f_conf" onclick="setF('conf')">Only with a label change</button>
+      </div>
+      <div class="druglist" id="druglist"></div>
+      <div class="count" id="count"></div>
+    </aside>
 
-  <div class="list" id="list"></div>
+    <div>
+      <div class="dhead"><h3 id="dname">—</h3><span class="m" id="dmeta"></span></div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
 
   <div class="legend">
     <span><span class="key" style="background:var(--teal)"></span>label later changed</span>
@@ -310,7 +353,8 @@ HTML = """<!doctype html>
 </main>
 
 <script>
-const CURVE = __CURVE__, DRUGS = __DRUGS__, TOTPOS = __POS__, N = __N__;
+const CURVE = __CURVE__, DATA = __DRUGS__, TOTPOS = __POS__, N = __N__;
+const DRUGS = DATA.drugs, META = DATA.meta;
 
 function pop(id){ document.getElementById(id).classList.toggle('open'); }
 
@@ -331,23 +375,55 @@ function upd(){
   el.style.background = `linear-gradient(90deg,var(--teal) 0%,var(--teal) ${pct}%,var(--line) ${pct}%,var(--line) 100%)`;
 }
 
+let filt = 'all', sel = null;
+const NAMES = Object.keys(DRUGS);
+
+function setF(f){
+  filt = f;
+  document.getElementById('f_all').classList.toggle('on', f === 'all');
+  document.getElementById('f_conf').classList.toggle('on', f === 'conf');
+  renderList();
+}
+
+function renderList(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const hits = NAMES.filter(n =>
+    (filt === 'all' || META[n][1] > 0) && (!q || n.toLowerCase().includes(q)));
+  document.getElementById('count').textContent =
+    hits.length.toLocaleString() + ' of ' + NAMES.length.toLocaleString() + ' drugs';
+  document.getElementById('druglist').innerHTML = hits.slice(0, 400).map(n => {
+    const [tot, conf] = META[n];
+    return `<div class="dl ${n === sel ? 'on' : ''}" onclick="draw(${JSON.stringify(n)})">
+      <div class="dn">${n}</div>
+      <div class="dc">${tot} flagged</div>
+      ${conf ? `<span class="badge">${conf}</span>` : ''}</div>`;
+  }).join('') || '<div class="count">nothing matches</div>';
+}
+
 function draw(name){
+  sel = name;
   const rows = DRUGS[name], max = Math.max(...rows.map(r => Math.log10(r[2]+1)));
+  const [tot, conf] = META[name];
+  document.getElementById('dname').textContent = name;
+  document.getElementById('dmeta').textContent =
+    `${tot} effects flagged · ${conf} later reached the label` +
+    (tot > rows.length ? ` · showing the ${rows.length} strongest` : '');
   document.getElementById('list').innerHTML = rows.map(r => {
     const w = Math.max(4, 100*Math.log10(r[2]+1)/max);
     return `<div class="r ${r[4] ? 'yes' : ''}">
       <div class="nm">${r[0]}</div>
       <div class="tk"><i style="width:${w}%"></i></div>
       <div class="rt">${r[1]} reports</div>
-      <div class="st">${r[4] ? 'label changed' : '—'}</div></div>`;
+      <div class="st">${r[4] ? 'label changed' : '—'}</div>
+      <div class="rk">${r[5] > 15 ? '#' + r[5] + ' by signal' : ''}</div></div>`;
   }).join('');
-  document.querySelectorAll('#picker .chip').forEach(c =>
-    c.classList.toggle('on', c.dataset.d === name));
+  renderList();
 }
 
-document.querySelectorAll('#picker .chip').forEach(c =>
-  c.onclick = () => draw(c.dataset.d));
-draw(Object.keys(DRUGS)[0]);
+setF('all');
+// Open on a drug small enough to see whole: every flagged effect fits on one screen,
+// and the ones that reached the label are plainly not the strongest.
+draw(NAMES.find(n => META[n][0] <= 14 && META[n][1] >= 4) || NAMES[0]);
 upd();
 
 const secs = [...document.querySelectorAll('section')];
@@ -371,34 +447,49 @@ chart = "\n    ".join(
     f'<div class="cb"><span>{r}</span><i class="{"hi" if y in ("2022","2023") else ""}" '
     f'style="height:{100*n/mx:.0f}%"></i><b>{y}</b></div>' for y, n, r in YEARS)
 
-chips = "\n    ".join(
-    f'<button class="chip" data-d="{k}">{k}</button>' for k in drugs)
+pairs_shown = sum(len(v) for v in drugs["drugs"].values())
 
 # default slider position = the stop nearest 100
 kdef = min(range(len(curve["curve"])), key=lambda i: abs(curve["curve"][i][0] - 100))
 
-out = (HTML.replace("__CHART__", chart).replace("__CHIPS__", chips)
+out = (HTML.replace("__CHART__", chart)
            .replace("__CURVE__", json.dumps(curve["curve"]))
            .replace("__DRUGS__", json.dumps(drugs))
            .replace("__POS__", str(curve["pos"])).replace("__N__", str(curve["n"]))
            .replace("__KMAX__", str(len(curve["curve"]) - 1)).replace("__KDEF__", str(kdef)))
 (D / "signal_checker.html").write_text(out)
 print(f"wrote app/design/signal_checker.html  ({len(out):,} bytes, "
-      f"{len(drugs)} drugs, {len(curve['curve'])} slider stops)")
+      f"{len(drugs['drugs']):,} drugs / {pairs_shown:,} pairs, "
+      f"{len(curve['curve'])} slider stops)")
 
 # A second copy with the JavaScript-driven parts already filled in. The Figma importer
 # serializes the document, so anything a script writes at runtime would arrive empty.
-first = list(drugs)[0]
-rows = drugs[first]
+first = next((n for n, m in drugs["meta"].items() if m[0] <= 14 and m[1] >= 4),
+             list(drugs["drugs"])[0])
+rows = drugs["drugs"][first]
+tot, conf = drugs["meta"][first]
 mxl = max(math.log10(r[2] + 1) for r in rows)
 listhtml = "".join(
     f'<div class="r {"yes" if r[4] else ""}"><div class="nm">{r[0]}</div>'
     f'<div class="tk"><i style="width:{max(4, 100*math.log10(r[2]+1)/mxl):.0f}%"></i></div>'
     f'<div class="rt">{r[1]} reports</div>'
-    f'<div class="st">{"label changed" if r[4] else "—"}</div></div>' for r in rows)
+    f'<div class="st">{"label changed" if r[4] else "—"}</div>'
+    f'<div class="rk">{"#" + str(r[5]) + " by signal" if r[5] > 15 else ""}</div></div>'
+    for r in rows)
+sidehtml = "".join(
+    f'<div class="dl {"on" if n == first else ""}"><div class="dn">{n}</div>'
+    f'<div class="dc">{drugs["meta"][n][0]} flagged</div>'
+    + (f'<span class="badge">{drugs["meta"][n][1]}</span>' if drugs["meta"][n][1] else "")
+    + "</div>" for n in list(drugs["drugs"])[:12])
 static = (out.replace('<div class="list" id="list"></div>',
                       f'<div class="list" id="list">{listhtml}</div>')
-             .replace(f'<button class="chip" data-d="{first}">',
-                      f'<button class="chip on" data-d="{first}">'))
+             .replace('<div class="druglist" id="druglist"></div>',
+                      f'<div class="druglist" id="druglist">{sidehtml}</div>')
+             .replace('<div class="count" id="count"></div>',
+                      f'<div class="count" id="count">{len(drugs["drugs"]):,} drugs</div>')
+             .replace('<h3 id="dname">—</h3>', f'<h3 id="dname">{first}</h3>')
+             .replace('<span class="m" id="dmeta"></span>',
+                      f'<span class="m" id="dmeta">{tot} effects flagged · {conf} later reached '
+                      f'the label</span>'))
 (D / "signal_checker_static.html").write_text(static)
 print("wrote app/design/signal_checker_static.html (for the Figma importer)")

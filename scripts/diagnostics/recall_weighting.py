@@ -53,7 +53,7 @@ out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
        "rows_unreviewed": int((~d.reviewed).sum()),
        "rows_draft_present": int((d.draft != "").sum()),
        "reviewer_disagrees_with_draft": int((d.reviewed & (d.call != d.draft)).sum()),
-       "rows_umbrella_flagged_by_you": int(d.umb_mine.sum()),
+       "rows_umbrella_flagged_in_judgement_col": int(d.umb_mine.sum()),
        "rows_umbrella_flagged_by_draft": int(d.umb_draft.sum()),
        "rows_lockbox_quarter": int((~d.pre_lockbox).sum()),
        "status": None,   # set below
@@ -61,25 +61,31 @@ out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
 
 # Quotability is per scope. The 10 lock-box-quarter rows may be left blank on purpose - judging
 # them is a label check on held-out rows - and that must not hold the headline hostage.
+# A row explicitly adjudicated "nothing here to judge" is settled, not pending: it is excluded
+# from the arms (it supports neither a miss nor a non-miss) but it does not block quotability.
+d["not_judgeable"] = d.judged_by.str.contains("not judgeable") if "judged_by" in d.columns \
+    else False
+d["settled"] = d.reviewed | d.not_judgeable
+out["rows_not_judgeable"] = int(d.not_judgeable.sum())
 pre = d[d.pre_lockbox]
-done_pre, done_all = bool(pre.reviewed.all()), bool(d.reviewed.all())
+done_pre, done_all = bool(pre.settled.all()), bool(d.settled.all())
 out["quotable_pre_lockbox"], out["quotable_all_quarters"] = done_pre, done_all
 out["rows_pre_lockbox_unreviewed"] = int((~pre.reviewed).sum())
 out["status"] = (
     "QUOTABLE (both scopes): all 90 rows reviewed by the project owner (decision 125)."
     if done_all else
-    f"QUOTABLE for pre_lockbox_only: all {len(pre)} pre-lock-box rows reviewed (decision 125). "
-    f"The all_quarters arms stay provisional - {int((~d.reviewed).sum())} lock-box-quarter rows "
+    f"QUOTABLE for pre_lockbox_only, SUBJECT TO PROVENANCE (decision 130: AI-judged, not yet author-verified): all {len(pre)} pre-lock-box rows settled ({int(pre.reviewed.sum())} judged, {int(pre.not_judgeable.sum())} marked not judgeable). "
+    f"The all_quarters arms stay provisional - {int((~d.settled).sum())} lock-box-quarter rows "
     "are unreviewed, which is a legitimate choice."
     if done_pre else
-    f"NOT YET QUOTABLE: {int((~pre.reviewed).sum())} of {len(pre)} pre-lock-box rows unreviewed "
-    f"({int((~d.reviewed).sum())} of {len(d)} overall). The `my_calls` arms use only reviewed rows.")
+    f"NOT YET QUOTABLE: {int((~pre.settled).sum())} of {len(pre)} pre-lock-box rows unsettled "
+    f"({int((~d.settled).sum())} of {len(d)} overall). The `judgement_col` arms use only reviewed rows.")
 
 for scope, sub0 in (("pre_lockbox_only", d[d.pre_lockbox]), ("all_quarters", d)):
-    for review in ("my_calls", "claude_draft"):
-        sub1 = sub0[sub0.reviewed] if review == "my_calls" else sub0[sub0.draft != ""]
-        src = "call" if review == "my_calls" else "draft"
-        flag = sub1.umb_mine if review == "my_calls" else sub1.umb_draft
+    for review in ("judgement_col", "ai_first_pass"):
+        sub1 = sub0[sub0.reviewed] if review == "judgement_col" else sub0[sub0.draft != ""]
+        src = "call" if review == "judgement_col" else "draft"
+        flag = sub1.umb_mine if review == "judgement_col" else sub1.umb_draft
         for rule in ("strict", "strict_plus_umbrella"):
             # strict excludes umbrella-flagged rows even when they are written "yes"; the
             # umbrella arm includes them even when they are written "no".
@@ -117,10 +123,15 @@ for k, v in out["arms"].items():
     else:
         print(f"{k:50s} n={v['n_judged']:3d} recall {v['recall_pct']}% "
               f"CI{v['recall_ci95']} FN~{v['estimated_FN']:,}")
-print("\nrows:", out["rows_total"], "total |", out["rows_reviewed"], "reviewed by you |",
-      out["rows_unreviewed"], "unreviewed |", out["rows_lockbox_quarter"], "lock-box quarter")
-print("umbrella-flagged:", out["rows_umbrella_flagged_by_you"], "by you |",
+print("\nrows:", out["rows_total"], "total |", out["rows_reviewed"], "judged |", out["rows_not_judgeable"], "not judgeable |",
+      out["rows_unreviewed"], "blank |", out["rows_lockbox_quarter"], "lock-box quarter")
+if "judged_by" in d.columns:
+    prov = {k: int(v) for k, v in d[d.judged_by != ""].judged_by.value_counts().items()}
+    out["judged_by"] = prov
+    print("provenance of the judgement column:", prov or "unstated")
+print("umbrella-flagged:", out["rows_umbrella_flagged_in_judgement_col"], "in the judgement column |",
       out["rows_umbrella_flagged_by_draft"], "by the AI draft")
 if out["rows_reviewed"]:
-    print("your calls differ from the AI draft on", out["reviewer_disagrees_with_draft"], "rows")
+    print("judgement column differs from the AI first pass on",
+          out["reviewer_disagrees_with_draft"], "rows")
 print("\n" + out["status"])

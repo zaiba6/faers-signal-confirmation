@@ -32,6 +32,13 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 F = ROOT / "references/recall_judged_v2.csv"
 d = pd.read_csv(F, keep_default_na=False)
+# Guard: this script moves `judgement` into `claude_draft`. Run on an already-prepared (or
+# blinded) worksheet it would overwrite the drafts with blanks, so refuse unless there is
+# something to move. Re-blind with blind_recall_review.py instead.
+if (d.judgement.astype(str).str.strip() == "").all():
+    raise SystemExit(f"{F.name}: `judgement` is already blank - nothing to move, and running "
+                     "this would wipe the drafts. Use blind_recall_review.py --restore if you "
+                     "want the draft columns back in the file.")
 
 d["claude_draft"] = d.judgement
 d["claude_draft_note"] = d.judge_note.str.replace(r"^claude draft:\s*", "", regex=True)

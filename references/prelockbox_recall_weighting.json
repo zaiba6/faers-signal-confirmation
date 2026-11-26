@@ -15,7 +15,8 @@
  "rows_unreviewed": 90,
  "rows_draft_present": 90,
  "reviewer_disagrees_with_draft": 0,
- "rows_umbrella_flagged": 10,
+ "rows_umbrella_flagged_by_you": 0,
+ "rows_umbrella_flagged_by_draft": 10,
  "rows_lockbox_quarter": 10,
  "status": "NOT YET QUOTABLE: 90 of 90 rows unreviewed. The `my_calls` arms use only the reviewed rows.",
  "arms": {

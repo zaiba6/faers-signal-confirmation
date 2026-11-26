@@ -1,0 +1,91 @@
+id,claude_draft,claude_draft_note
+66,no,event not mentioned in label change
+68,no,event not mentioned in label change
+69,no,event not mentioned in label change
+70,no,event not mentioned in label change
+72,no,event not mentioned in label change
+73,no,event not mentioned in label change
+74,no,event not mentioned in label change
+75,no,event not mentioned in label change
+77,no,"label text is a pointer only (""refer to label""); cannot verify from this text"
+78,no,event not mentioned in label change
+79,no,event not mentioned in label change
+80,no,event not mentioned in label change
+81,no,event not mentioned in label change
+82,no,event not mentioned in label change
+83,no,event not mentioned in label change
+84,no,event not mentioned in label change
+85,no,event not mentioned in label change
+86,no,event not mentioned in label change
+87,no,event not mentioned in label change
+88,no,event not mentioned in label change
+89,no,event not mentioned in label change
+90,no,event not mentioned in label change
+67,no,related only: changed text covers GI complications (esophageal dysfunction); no amylase mention in this text
+76,no,event not mentioned in label change
+71,no,"umbrella: section heading is lymphoma and other malignancies; added text is about skin cancer, cervix not named"
+26,yes,label adds Vitamin B12 deficiency and B12 decrease data; same event
+40,yes,"label describes reduced length, weight and head circumference in infants vs norms (hedged); closest call, check"
+4,no,umbrella: label says hypersensitivity/allergic reactions and local injection-site erythema/pruritus; broader than dermatitis allergic
+12,no,umbrella: label says ventricular arrhythmia; PT is ventricular extrasystoles
+20,no,umbrella: label says serious infections generally; anal infection not named
+23,no,umbrella: label says infections generally; corneal infection not named
+28,no,umbrella: serious infections section (viral reactivation); candida not named
+29,no,umbrella: label lists pruritus (unqualified); PT is pruritus generalised
+33,no,umbrella: label says secondary ocular infections due to bacteria; pseudomonas not named
+36,no,umbrella: label says ventricular arrhythmia (Grade 3+); PT is ventricular tachycardia
+41,no,word overlap only; event not mentioned
+42,no,word overlap only; event not mentioned
+43,no,"label lists new primary malignancies; lung adenocarcinoma is most likely the treated cancer, not a new primary [stub]"
+44,no,word overlap only; event not mentioned
+45,no,word overlap only; event not mentioned
+47,no,word overlap only; event not mentioned
+48,no,word overlap only; event not mentioned
+49,no,word overlap only; event not mentioned
+51,no,word overlap only; event not mentioned
+52,no,word overlap only; event not mentioned
+53,no,word overlap only; event not mentioned
+54,no,word overlap only; event not mentioned
+55,no,word overlap only; event not mentioned
+57,no,word overlap only; event not mentioned
+58,no,word overlap only; event not mentioned
+60,no,word overlap only; event not mentioned
+62,no,word overlap only; event not mentioned
+64,no,label adds hyperprolactinemia data; no pituitary tumour
+65,no,word overlap only; event not mentioned
+1,no,word overlap only; event not mentioned
+2,no,"related: warns of deaths in children after codeine (ultra-rapid metabolism); PT is a use-error code, not the same event"
+3,no,word overlap only; event not mentioned
+5,no,"related organ only: label adds pulmonary alveolar hemorrhage, not embolism"
+6,no,"label names TEN (epidermal necrolysis), a different event from skin necrosis"
+7,no,word overlap only; event not mentioned
+8,no,word overlap only; event not mentioned
+9,no,"label mentions serum creatinine/nephrotoxicity; PT is creatine, not creatinine"
+11,no,"token coincidence: adrenal insufficiency, not cardiovascular"
+13,no,word overlap only; event not mentioned
+14,no,word overlap only; event not mentioned
+15,no,word overlap only; event not mentioned
+16,no,"label concerns breast-fed infant GI flora, not a GI disorder in the patient"
+17,no,word overlap only; event not mentioned
+18,no,related only: DRESS manifestations include myositis/facial swelling; muscle swelling not named
+19,no,word overlap only; event not mentioned
+21,no,word overlap only; event not mentioned
+22,no,word overlap only; event not mentioned
+24,no,word overlap only; event not mentioned
+25,no,word overlap only; event not mentioned
+27,no,word overlap only; event not mentioned
+30,no,word overlap only; event not mentioned
+31,no,word overlap only; event not mentioned
+32,no,label adds mg/mL dosing-error warning; not schedule error
+34,no,word overlap only; event not mentioned
+35,no,word overlap only; event not mentioned
+37,no,label says DECREASED appetite; PT is increased appetite
+38,no,word overlap only; event not mentioned
+39,no,word overlap only; event not mentioned [stub]
+46,no,word overlap only; event not mentioned
+50,no,word overlap only; event not mentioned
+56,no,word overlap only; event not mentioned
+59,no,"umbrella: label says hepatotoxicity/DILI and hepatitis, higher after recent immunotherapy and treated with steroids; never says immune-mediated. Strongest umbrella case"
+61,no,word overlap only; event not mentioned
+63,no,word overlap only; event not mentioned
+10,no,word overlap only; event not mentioned

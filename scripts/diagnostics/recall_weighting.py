@@ -6,8 +6,21 @@ so NO number this prints is a recall estimate yet. It is printed twice - all row
 reviewed-only - and the reviewed-only arm is empty by construction until review happens.
 
 Scopes: pre-lock-box detection quarters only (the default, hard rule 1), and all quarters.
-Rules:  strict          - only rows judged 'yes' count as matcher misses
-        strict+umbrella - rows whose note flags an umbrella phrase count as misses too
+
+HOW ONE yes/no COLUMN BECOMES TWO ARMS. A row is a matcher miss if the label really did cover the
+event. The two arms differ only in whether an umbrella phrase ("ventricular arrhythmia" standing
+over "ventricular extrasystoles") counts as covering it:
+        strict          - the label names the event itself
+        strict+umbrella - strict, plus rows matched only through an umbrella phrase
+The reviewer marks an umbrella row either way round and gets the same answer:
+        judgement "umbrella"            -> umbrella arm only
+        judgement "yes" + note "umbrella: ..."  -> umbrella arm only   (the note demotes it)
+        judgement "no"  + note "umbrella: ..."  -> umbrella arm only   (the note promotes it)
+        judgement "yes", no umbrella note       -> BOTH arms
+        judgement "no",  no umbrella note       -> neither
+So a bare "yes" is always the strict reading, and the word "umbrella" at the start of the note is
+what moves a row out of strict and into the umbrella arm. The AI first pass used the third form.
+The flag is taken from each arm's OWN note, so the AI's umbrella calls never leak into yours.
 """
 import json, sys
 from pathlib import Path
@@ -17,17 +30,22 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from eval_event_recall import wilson, _latest_precision
 
 d = pd.read_csv(ROOT / "references/recall_judged_v2.csv", keep_default_na=False)
+SIDE = ROOT / "references/recall_v2_ai_drafts.csv"
+if "claude_draft" not in d.columns:        # blinded worksheet: merge the drafts back for scoring
+    d = d.merge(pd.read_csv(SIDE, keep_default_na=False), on="id",
+                how="left", validate="one_to_one").fillna("")
 sizes = json.loads((ROOT / "references/recall_stratum_sizes_v2.json").read_text())
 prec = _latest_precision()
-# After the Phase 1 reordering the owner's call lives in `judgement` and the AI first pass in
-# `claude_draft`. "Reviewed" means the owner filled it in; nothing else counts (decision 125).
-d["reviewed"] = d.judgement.str.strip().str.lower().isin(["yes", "no"])
+# The owner's call lives in `judgement` and the AI first pass in `claude_draft`. "Reviewed" means
+# the owner filled it in; nothing else counts (decision 125).
 d["call"] = d.judgement.str.strip().str.lower()
 d["draft"] = d.claude_draft.str.strip().str.lower()
-# Umbrella flag: the AI pass marked 10 rows, and the owner can set or clear it by writing
-# "umbrella" in their own note. Declared in the output so the arm is auditable.
-d["is_umbrella"] = (d.claude_draft_note.str.lower().str.startswith("umbrella")
-                    | d.judge_note.str.lower().str.contains("umbrella"))
+d["reviewed"] = d.call.isin(["yes", "no", "umbrella"])
+# Umbrella flag, per arm, from that arm's own note or an explicit "umbrella" judgement. See the
+# table at the top of this file. Declared in the output so each arm is auditable.
+umb = lambda note: note.str.strip().str.lower().str.startswith("umbrella")
+d["umb_mine"] = umb(d.judge_note) | (d.call == "umbrella")
+d["umb_draft"] = umb(d.claude_draft_note) | (d.draft == "umbrella")
 d["pre_lockbox"] = ~d.detection_quarter.between("2022Q3", "2023Q2")
 
 out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
@@ -35,7 +53,8 @@ out = {"precision_used_pct": round(100 * prec, 1), "stratum_sizes": sizes,
        "rows_unreviewed": int((~d.reviewed).sum()),
        "rows_draft_present": int((d.draft != "").sum()),
        "reviewer_disagrees_with_draft": int((d.reviewed & (d.call != d.draft)).sum()),
-       "rows_umbrella_flagged": int(d.is_umbrella.sum()),
+       "rows_umbrella_flagged_by_you": int(d.umb_mine.sum()),
+       "rows_umbrella_flagged_by_draft": int(d.umb_draft.sum()),
        "rows_lockbox_quarter": int((~d.pre_lockbox).sum()),
        "status": None,   # set below
        "arms": {}}
@@ -49,10 +68,12 @@ for scope, sub0 in (("pre_lockbox_only", d[d.pre_lockbox]), ("all_quarters", d))
     for review in ("my_calls", "claude_draft"):
         sub1 = sub0[sub0.reviewed] if review == "my_calls" else sub0[sub0.draft != ""]
         src = "call" if review == "my_calls" else "draft"
+        flag = sub1.umb_mine if review == "my_calls" else sub1.umb_draft
         for rule in ("strict", "strict_plus_umbrella"):
-            hit = (sub1[src] == "yes")
-            if rule == "strict_plus_umbrella":
-                hit = hit | sub1.is_umbrella
+            # strict excludes umbrella-flagged rows even when they are written "yes"; the
+            # umbrella arm includes them even when they are written "no".
+            hit = ((sub1[src] == "yes") & ~flag) if rule == "strict" \
+                else ((sub1[src] == "yes") | flag)
             TP = prec * sizes["matched"]
             fn = lo = hi = 0.0
             per = {}
@@ -86,8 +107,9 @@ for k, v in out["arms"].items():
         print(f"{k:50s} n={v['n_judged']:3d} recall {v['recall_pct']}% "
               f"CI{v['recall_ci95']} FN~{v['estimated_FN']:,}")
 print("\nrows:", out["rows_total"], "total |", out["rows_reviewed"], "reviewed by you |",
-      out["rows_unreviewed"], "unreviewed |", out["rows_umbrella_flagged"], "umbrella-flagged |",
-      out["rows_lockbox_quarter"], "lock-box quarter")
+      out["rows_unreviewed"], "unreviewed |", out["rows_lockbox_quarter"], "lock-box quarter")
+print("umbrella-flagged:", out["rows_umbrella_flagged_by_you"], "by you |",
+      out["rows_umbrella_flagged_by_draft"], "by the AI draft")
 if out["rows_reviewed"]:
     print("your calls differ from the AI draft on", out["reviewer_disagrees_with_draft"], "rows")
 print("\n" + out["status"])

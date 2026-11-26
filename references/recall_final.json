@@ -1,0 +1,210 @@
+{
+ "draws": 2000,
+ "seed": 0,
+ "precision_used_pct": 90.0,
+ "estimated_TP": 8306,
+ "stratum_sizes": {
+  "matched": 9229,
+  "near": 78619,
+  "far": 54017,
+  "none": 1485624,
+  "total": 1627489,
+  "excluded_already_judged": 461,
+  "seed": 20261120,
+  "matcher": "decision 119/120 pt_regex"
+ },
+ "provenance": "AI-judged, not author-verified (decisions 130, 131)",
+ "note": "TP held fixed; matcher-precision uncertainty not propagated",
+ "arms": {
+  "as judged|strict": {
+   "sensitivity": "as judged",
+   "arm": "strict",
+   "n_judged": 78,
+   "misses": 4137,
+   "misses_ci": [
+    0,
+    10344
+   ],
+   "recall_pct": 66.7,
+   "recall_ci_boot": [
+    44.5,
+    100.0
+   ],
+   "recall_ci_wilson": [
+    3.3,
+    87.9
+   ]
+  },
+  "as judged|strict_plus_umbrella": {
+   "sensitivity": "as judged",
+   "arm": "strict_plus_umbrella",
+   "n_judged": 78,
+   "misses": 90286,
+   "misses_ci": [
+    14482,
+    229481
+   ],
+   "recall_pct": 8.4,
+   "recall_ci_boot": [
+    3.5,
+    36.4
+   ],
+   "recall_ci_wilson": [
+    2.2,
+    24.7
+   ]
+  },
+  "(a) drop id71|strict": {
+   "sensitivity": "(a) drop id71",
+   "arm": "strict",
+   "n_judged": 77,
+   "misses": 4137,
+   "misses_ci": [
+    0,
+    10344
+   ],
+   "recall_pct": 66.7,
+   "recall_ci_boot": [
+    44.5,
+    100.0
+   ],
+   "recall_ci_wilson": [
+    3.2,
+    87.9
+   ]
+  },
+  "(a) drop id71|strict_plus_umbrella": {
+   "sensitivity": "(a) drop id71",
+   "arm": "strict_plus_umbrella",
+   "n_judged": 77,
+   "misses": 22758,
+   "misses_ci": [
+    12413,
+    35171
+   ],
+   "recall_pct": 26.7,
+   "recall_ci_boot": [
+    19.1,
+    40.1
+   ],
+   "recall_ci_wilson": [
+    2.9,
+    38.3
+   ]
+  },
+  "(b) contested umbrella -> no|strict": {
+   "sensitivity": "(b) contested umbrella -> no",
+   "arm": "strict",
+   "n_judged": 78,
+   "misses": 4137,
+   "misses_ci": [
+    0,
+    10344
+   ],
+   "recall_pct": 66.7,
+   "recall_ci_boot": [
+    44.5,
+    100.0
+   ],
+   "recall_ci_wilson": [
+    3.3,
+    87.9
+   ]
+  },
+  "(b) contested umbrella -> no|strict_plus_umbrella": {
+   "sensitivity": "(b) contested umbrella -> no",
+   "arm": "strict_plus_umbrella",
+   "n_judged": 78,
+   "misses": 84079,
+   "misses_ci": [
+    10344,
+    223274
+   ],
+   "recall_pct": 9.0,
+   "recall_ci_boot": [
+    3.6,
+    44.5
+   ],
+   "recall_ci_wilson": [
+    2.2,
+    28.6
+   ]
+  },
+  "(c) both|strict": {
+   "sensitivity": "(c) both",
+   "arm": "strict",
+   "n_judged": 77,
+   "misses": 4137,
+   "misses_ci": [
+    0,
+    10344
+   ],
+   "recall_pct": 66.7,
+   "recall_ci_boot": [
+    44.5,
+    100.0
+   ],
+   "recall_ci_wilson": [
+    3.2,
+    87.9
+   ]
+  },
+  "(c) both|strict_plus_umbrella": {
+   "sensitivity": "(c) both",
+   "arm": "strict_plus_umbrella",
+   "n_judged": 77,
+   "misses": 16551,
+   "misses_ci": [
+    6206,
+    26895
+   ],
+   "recall_pct": 33.4,
+   "recall_ci_boot": [
+    23.6,
+    57.2
+   ],
+   "recall_ci_wilson": [
+    3.0,
+    48.8
+   ]
+  },
+  "(d) id40 -> no  [not requested]|strict": {
+   "sensitivity": "(d) id40 -> no  [not requested]",
+   "arm": "strict",
+   "n_judged": 78,
+   "misses": 2068,
+   "misses_ci": [
+    0,
+    6206
+   ],
+   "recall_pct": 80.1,
+   "recall_ci_boot": [
+    57.2,
+    100.0
+   ],
+   "recall_ci_wilson": [
+    3.3,
+    95.8
+   ]
+  },
+  "(d) id40 -> no  [not requested]|strict_plus_umbrella": {
+   "sensitivity": "(d) id40 -> no  [not requested]",
+   "arm": "strict_plus_umbrella",
+   "n_judged": 78,
+   "misses": 88217,
+   "misses_ci": [
+    12413,
+    227412
+   ],
+   "recall_pct": 8.6,
+   "recall_ci_boot": [
+    3.5,
+    40.1
+   ],
+   "recall_ci_wilson": [
+    2.2,
+    25.9
+   ]
+  }
+ }
+}

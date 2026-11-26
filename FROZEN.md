@@ -17,7 +17,8 @@ a new choice. One thing here is new and is marked as such: the decision threshol
 | Retired | the T1 / T2 / T3 labels; `evans` and `strict` survive only as named sensitivity arms | decision 107 |
 | Cohort | 241,427 pairs, 964 confirmed (0.40%) | decision 120C |
 | Detection window | 2016Q1 – 2023Q2; pairs first firing later are **excluded**, never labelled 0 | decisions 80, 132 |
-| Target | `confirmed_event_3y`, H = 36 months, clock from the END of the detection quarter | decision 117 |
+| Target (**primary**) | `confirmed_event_3y` - STRICT Y: the SrLC change names the event - H = 36 months, clock from the END of the detection quarter | decisions 117, 128, **138** |
+| Target (sensitivity only) | strict+umbrella is a BROADER CONSTRUCT, reported as a sensitivity and never as the corrected truth | decision 138 |
 | Excluded | `source_clustered = 1` (burst pairs) | decision 87 |
 
 ## 2. Feature set — 33 features, fixed
@@ -80,10 +81,13 @@ the count of confirmations captured. P@100 gets a drug-clustered bootstrap inter
 
 The freeze fixes the specification. It does not fix the two things that decide what the numbers mean:
 
-1. **Y is incomplete by an unmeasured amount.** Matcher recall is 8.4% – 66.7% depending on the
-   umbrella arm (decisions 133, 134), and decision 136 shows the headline does not survive any point
-   in that range — not even the best case. Phase G scores against the same Y, so a good lock-box
-   result inherits this whole.
+1. **Y is incomplete by an amount this project cannot pin down.** Against the primary strict target
+   matcher recall is **66.7%** (bootstrap 44.5 – 100.0), on 2 judged rows of 78, which decision 133
+   describes in prose as too few confirmed events to estimate; the broader umbrella construct would
+   imply 8.4% (decisions 134, 138). Decisions 136 and 137 bracket what that costs: under a
+   non-differential assumption the ranking collapses, under a favourable differential one AUROC is
+   flat and only lift falls. Nothing measures which holds. Phase G scores against the same Y, so a
+   good lock-box result inherits this whole.
 2. **The recall judgements are AI-made and not author-verified** (decisions 130, 131). The line
    "Author spot-checked rows: ___" in decision 130 is still blank.
 

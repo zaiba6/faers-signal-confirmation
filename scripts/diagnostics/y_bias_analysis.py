@@ -10,10 +10,21 @@ original reported for no scenario at all.
 WHAT IS SIMULATED. The matcher misses confirmations, so some true positives sit in the negative
 class. For a recall r, the implied miss count on a fold is positives x (1/r - 1). Those misses are
 drawn from rows that COULD carry one - Y = 0 rows whose drug had a risk-bearing label change inside
-the window that nothing matched - and flipped to 1. Two pre-registered arms (decision 117): drawn
-uniformly over candidates, or in proportion to each row's lexical stratum miss rate. 200 draws,
-seed 0. The table reports the concentrated arm, which is the one hand adjudication supports; the
-uniform arm is in the JSON.
+the window that nothing matched - and flipped to 1. Three arms. The two pre-registered ones (decision 117) are NON-DIFFERENTIAL with respect to the
+model: `uniform` draws evenly over candidates, `conc` draws in proportion to each row's lexical
+stratum miss rate. Neither looks at the score, so both assume the matcher's misses are unrelated to
+what the model thinks - the classic non-differential-misclassification assumption, and the reason
+they are the worst case for the model: positives added to the negative class without regard to
+score can only dilute ranking.
+
+The third arm, `differential`, drops that assumption. Missed confirmations are drawn so that their
+SCORE distribution matches the observed positives', bin by bin: if the model ranks real
+confirmations highly, the ones the matcher missed are assumed to look the same to it. This is the
+FAVOURABLE differential case, deliberately so - it asks whether the collapse under the
+non-differential arms is an artifact of assuming the misses are score-blind. Weights are per model,
+since each model has its own score distribution.
+
+200 draws, seed 0. The table reports `conc` and `differential`; `uniform` is in the JSON.
 
 MODELS ARE NOT RETRAINED. Scores are fixed and only Y moves, so this answers "is the measured
 performance an artifact of an incomplete Y", not "what would the model be if Y were complete".
@@ -87,6 +98,20 @@ for fd in FOLDS:
              .predict_proba(te[COLS])[:, 1]}
     elig = np.where((yte == 0) & te.stratum.notna().values)[0]
     w = te.stratum.iloc[elig].map(MISS_RATE).fillna(0).values
+    # Differential weights: reproduce the observed positives' score distribution over candidates.
+    # Decile bins of the test score; a candidate's weight is that bin's share of positives divided
+    # by the number of candidates in the bin, so drawing by it matches the positive profile.
+    DW = {}
+    for k, s_ in S.items():
+        q = np.quantile(s_, np.linspace(0, 1, 11)); q[0], q[-1] = -np.inf, np.inf
+        b = np.digitize(s_, q[1:-1])
+        pos_share = np.array([(b[yte == 1] == i).sum() for i in range(10)], float)
+        pos_share = pos_share / pos_share.sum() if pos_share.sum() else np.ones(10) / 10
+        cnt = np.array([(b[elig] == i).sum() for i in range(10)], float)
+        per = np.where(cnt > 0, pos_share / np.maximum(cnt, 1), 0.0)
+        w_ = per[b[elig]]
+        DW[k] = w_ / w_.sum() if w_.sum() else None
+
     base = {k: dict(auroc=round(float(roc_auc_score(yte, s)), 3),
                     auprc_lift=round(float(average_precision_score(yte, s) / prev), 2))
             for k, s in S.items()}
@@ -99,12 +124,15 @@ for fd in FOLDS:
         n_miss = int(round(yte.sum() * (1 / r - 1)))
         drawn = min(n_miss, len(elig))
         rng = np.random.default_rng(SEED)
-        res = {(k, a): {"auroc": [], "auprc_lift": []} for k in S for a in ("uniform", "conc")}
-        for a, probs in (("uniform", None), ("conc", w / w.sum() if w.sum() else None)):
-            for _ in range(REPS):
-                pick = rng.choice(elig, drawn, replace=False, p=probs)
-                ysim = yte.copy(); ysim[pick] = 1; pv = ysim.mean()
-                for k, s in S.items():
+        ARMS = ("uniform", "conc", "differential")
+        res = {(k, a): {"auroc": [], "auprc_lift": []} for k in S for a in ARMS}
+        for a in ARMS:
+            for k, s in S.items():
+                probs = (None if a == "uniform" else
+                         (w / w.sum() if w.sum() else None) if a == "conc" else DW[k])
+                for _ in range(REPS):
+                    pick = rng.choice(elig, drawn, replace=False, p=probs)
+                    ysim = yte.copy(); ysim[pick] = 1; pv = ysim.mean()
                     res[(k, a)]["auroc"].append(roc_auc_score(ysim, s))
                     res[(k, a)]["auprc_lift"].append(average_precision_score(ysim, s) / pv)
         sc = {}
@@ -118,14 +146,16 @@ for fd in FOLDS:
                   simulated_prevalence_pct=round(100 * (yte.sum() + drawn) / len(te), 3))
         frow["scenarios"][label] = sc
         for k in S:
-            c = sc[f"{k}|conc"]
-            rows.append(dict(fold=fd["name"], model=k, scenario=label, recall_pct=rec,
-                             capped="YES" if sc["capped"] else "",
-                             sim_prev_pct=sc["simulated_prevalence_pct"],
-                             auroc_measured=base[k]["auroc"],
-                             auroc_sim=f'{c["auroc"]["median"]} ({c["auroc"]["lo"]}-{c["auroc"]["hi"]})',
-                             auprc_lift_measured=base[k]["auprc_lift"],
-                             auprc_lift_sim=f'{c["auprc_lift"]["median"]} ({c["auprc_lift"]["lo"]}-{c["auprc_lift"]["hi"]})'))
+            for a, aname in (("conc", "non-differential (worst case)"),
+                             ("differential", "differential (favourable)")):
+                c = sc[f"{k}|{a}"]
+                rows.append(dict(fold=fd["name"], model=k, scenario=label, recall_pct=rec,
+                                 assumption=aname, capped="YES" if sc["capped"] else "",
+                                 sim_prev_pct=sc["simulated_prevalence_pct"],
+                                 auroc_measured=base[k]["auroc"],
+                                 auroc_sim=f'{c["auroc"]["median"]} ({c["auroc"]["lo"]}-{c["auroc"]["hi"]})',
+                                 auprc_lift_measured=base[k]["auprc_lift"],
+                                 auprc_lift_sim=f'{c["auprc_lift"]["median"]} ({c["auprc_lift"]["lo"]}-{c["auprc_lift"]["hi"]})'))
     out["folds"].append(frow)
     print("done", fd["name"])
 

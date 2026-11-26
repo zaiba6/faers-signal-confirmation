@@ -105,7 +105,7 @@ def fig1():
 
 # ---------------------------------------------------------------- 2. positive rate by year
 def fig2():
-    d = pd.read_csv(ROOT / "figures/C_signals_per_year.csv")
+    d = pd.read_csv(REF / "C_signals_per_year.csv")   # a data table, so it lives in references/
     fig, ax = plt.subplots(figsize=(8.6, 4.6))
     ax.bar(d.year, d.pct_confirmed, color=C["primary"], width=.62)
     for x, y, n in zip(d.year, d.pct_confirmed, d.confirmed):

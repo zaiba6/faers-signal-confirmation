@@ -1,0 +1,69 @@
+[2026-11-14 18:05:38] waiting for the history crawl to finish
+[2026-11-14 19:26:43] history cached: 4315/4315
+[2026-11-14 19:26:43] resuming any history gaps
+clean mapping covers 4,315 distinct set ids
+done: 4315/4315 cached, 0 errors this pass
+[2026-11-14 19:26:44] history cached after resume: 4315/4315
+[2026-11-14 19:26:44] sizing the version download
+{
+ "histories_cached": 4315,
+ "drug_quarter_combos": 45918,
+ "version_downloads_needed": 9173,
+ "pairs_with_no_baseline_version": 41127,
+ "drug_quarters_with_no_history": 11530,
+ "primary_setids": 1572,
+ "est_hours_at_1_per_sec": 2.5
+}
+[2026-11-14 19:26:47] downloading version text
+  200/9173 versions (0 errors)
+  400/9173 versions (0 errors)
+  600/9173 versions (0 errors)
+  800/9173 versions (0 errors)
+  1000/9173 versions (0 errors)
+  1200/9173 versions (0 errors)
+  ERR 23d2d448-a744-4877-9f2d-7e57c198da89 v21: ChunkedEncodingError
+  1400/9173 versions (1 errors)
+  ERR 2b34d62d-e02a-4af3-bc0d-1571dd4ee76d v1: ChunkedEncodingError
+  ERR 2d301358-6291-4ec1-bd87-37b4ad9bd850 v5: ConnectionError
+  ERR 2dd58c88-142f-41ad-bc31-0a4fff074970 v1: ConnectionError
+  1600/9173 versions (4 errors)
+  1800/9173 versions (4 errors)
+  2000/9173 versions (4 errors)
+  2200/9173 versions (4 errors)
+  2400/9173 versions (4 errors)
+  2600/9173 versions (4 errors)
+  2800/9173 versions (4 errors)
+  3000/9173 versions (4 errors)
+  3200/9173 versions (4 errors)
+  3400/9173 versions (4 errors)
+  3600/9173 versions (4 errors)
+  3800/9173 versions (4 errors)
+  4000/9173 versions (4 errors)
+  4200/9173 versions (4 errors)
+  4400/9173 versions (4 errors)
+  4600/9173 versions (4 errors)
+  4800/9173 versions (4 errors)
+  5000/9173 versions (4 errors)
+  5200/9173 versions (4 errors)
+  5400/9173 versions (4 errors)
+  5600/9173 versions (4 errors)
+  5800/9173 versions (4 errors)
+  6000/9173 versions (4 errors)
+  6200/9173 versions (4 errors)
+  6400/9173 versions (4 errors)
+  6600/9173 versions (4 errors)
+  6800/9173 versions (4 errors)
+  7000/9173 versions (4 errors)
+  7200/9173 versions (4 errors)
+  7400/9173 versions (4 errors)
+  7600/9173 versions (4 errors)
+  7800/9173 versions (4 errors)
+  8000/9173 versions (4 errors)
+  8200/9173 versions (4 errors)
+  8400/9173 versions (4 errors)
+  8600/9173 versions (4 errors)
+  8800/9173 versions (4 errors)
+  9000/9173 versions (4 errors)
+done: 9169 cached, 4 errors this pass
+[2026-11-15 02:15:23] version text cached: 9169
+[2026-11-15 02:15:23] DONE

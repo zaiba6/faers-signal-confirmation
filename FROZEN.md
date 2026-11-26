@@ -1,7 +1,14 @@
 # FROZEN — pre-lock-box specification
 
 **Frozen state: commit `c07f8f1` plus this file. Nothing below changes again.**
-Tag: `prelockbox-final`. If any line here has to change, the lock-box run does not happen until
+Tags: `prelockbox-final` (original), `prelockbox-final-v2` (reissue, 2026-11-25).
+
+**REISSUE, recorded rather than silently applied.** After the original tag, one row of section 1 was
+amended on the author's instruction to state that the PRIMARY target is strict Y and that
+strict+umbrella is a sensitivity on a broader construct (decision 138), and section 6 was rewritten
+to match. This changes NOTHING that phase G computes: the target was already `confirmed_event_3y`
+and still is. It is a clarification of what the number means, made before the lock-box was opened,
+and the diff is in commit `28c1ff8`. If any line here has to change, the lock-box run does not happen until
 a new `DECISIONS.md` entry says why, and this file is reissued with a new hash.
 
 This file does not replace the pre-registrations. Decisions **127** (what phase G scores, the

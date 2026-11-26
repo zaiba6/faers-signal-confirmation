@@ -1,0 +1,736 @@
+{
+ "decision": "117B, re-run across decision 134's range",
+ "replicates": 200,
+ "seed": 0,
+ "target": "confirmed_event_3y",
+ "rule": "the signal rule: a >= 3, ror_lcl > 1",
+ "stratum_miss_rates_pct": {
+  "near": 28.9,
+  "far": 0.0,
+  "none": 4.5
+ },
+ "scope_note": "evaluation only; models are NOT retrained under the simulated Y",
+ "provenance": "recall is AI-judged, not author-verified (decisions 130, 131)",
+ "folds": [
+  {
+   "name": "fold1",
+   "test": "2020Q1-2020Q4",
+   "n_test": 34429,
+   "pos_test": 92,
+   "prevalence_pct": 0.267,
+   "eligible_rows": 22034,
+   "measured": {
+    "logistic_l2": {
+     "auroc": 0.706,
+     "auprc_lift": 4.4
+    },
+    "lightgbm": {
+     "auroc": 0.628,
+     "auprc_lift": 1.63
+    }
+   },
+   "scenarios": {
+    "worst case: strict+umbrella CI low": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.472,
+       "lo": 0.461,
+       "hi": 0.482
+      },
+      "auprc_lift": {
+       "median": 0.93,
+       "lo": 0.9,
+       "hi": 0.96
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.477,
+       "lo": 0.468,
+       "hi": 0.487
+      },
+      "auprc_lift": {
+       "median": 0.93,
+       "lo": 0.91,
+       "hi": 0.95
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.486,
+       "lo": 0.475,
+       "hi": 0.497
+      },
+      "auprc_lift": {
+       "median": 0.95,
+       "lo": 0.93,
+       "hi": 0.98
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.489,
+       "lo": 0.477,
+       "hi": 0.497
+      },
+      "auprc_lift": {
+       "median": 0.96,
+       "lo": 0.93,
+       "hi": 0.99
+      }
+     },
+     "recall_pct": 3.5,
+     "implied_misses": 2537,
+     "misses_drawn": 2537,
+     "capped": false,
+     "simulated_prevalence_pct": 7.636
+    },
+    "strict+umbrella point": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.486,
+       "lo": 0.471,
+       "hi": 0.501
+      },
+      "auprc_lift": {
+       "median": 0.99,
+       "lo": 0.93,
+       "hi": 1.04
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.49,
+       "lo": 0.473,
+       "hi": 0.508
+      },
+      "auprc_lift": {
+       "median": 0.98,
+       "lo": 0.94,
+       "hi": 1.04
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.494,
+       "lo": 0.478,
+       "hi": 0.508
+      },
+      "auprc_lift": {
+       "median": 0.98,
+       "lo": 0.93,
+       "hi": 1.03
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.497,
+       "lo": 0.482,
+       "hi": 0.512
+      },
+      "auprc_lift": {
+       "median": 0.99,
+       "lo": 0.94,
+       "hi": 1.05
+      }
+     },
+     "recall_pct": 8.4,
+     "implied_misses": 1003,
+     "misses_drawn": 1003,
+     "capped": false,
+     "simulated_prevalence_pct": 3.18
+    },
+    "strict point": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.626,
+       "lo": 0.599,
+       "hi": 0.657
+      },
+      "auprc_lift": {
+       "median": 2.63,
+       "lo": 2.48,
+       "hi": 2.93
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.628,
+       "lo": 0.6,
+       "hi": 0.654
+      },
+      "auprc_lift": {
+       "median": 2.62,
+       "lo": 2.46,
+       "hi": 2.94
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.58,
+       "lo": 0.555,
+       "hi": 0.606
+      },
+      "auprc_lift": {
+       "median": 1.35,
+       "lo": 1.25,
+       "hi": 1.53
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.578,
+       "lo": 0.549,
+       "hi": 0.604
+      },
+      "auprc_lift": {
+       "median": 1.34,
+       "lo": 1.23,
+       "hi": 1.6
+      }
+     },
+     "recall_pct": 66.7,
+     "implied_misses": 46,
+     "misses_drawn": 46,
+     "capped": false,
+     "simulated_prevalence_pct": 0.401
+    },
+    "best case: strict CI high": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.676,
+       "lo": 0.655,
+       "hi": 0.694
+      },
+      "auprc_lift": {
+       "median": 3.65,
+       "lo": 3.56,
+       "hi": 3.93
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.676,
+       "lo": 0.659,
+       "hi": 0.695
+      },
+      "auprc_lift": {
+       "median": 3.65,
+       "lo": 3.57,
+       "hi": 3.83
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.609,
+       "lo": 0.593,
+       "hi": 0.631
+      },
+      "auprc_lift": {
+       "median": 1.51,
+       "lo": 1.44,
+       "hi": 1.66
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.609,
+       "lo": 0.592,
+       "hi": 0.628
+      },
+      "auprc_lift": {
+       "median": 1.51,
+       "lo": 1.44,
+       "hi": 1.71
+      }
+     },
+     "recall_pct": 87.9,
+     "implied_misses": 13,
+     "misses_drawn": 13,
+     "capped": false,
+     "simulated_prevalence_pct": 0.305
+    }
+   }
+  },
+  {
+   "name": "fold2",
+   "test": "2021Q1-2021Q4",
+   "n_test": 29712,
+   "pos_test": 63,
+   "prevalence_pct": 0.212,
+   "eligible_rows": 18195,
+   "measured": {
+    "logistic_l2": {
+     "auroc": 0.661,
+     "auprc_lift": 3.45
+    },
+    "lightgbm": {
+     "auroc": 0.647,
+     "auprc_lift": 2.11
+    }
+   },
+   "scenarios": {
+    "worst case: strict+umbrella CI low": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.481,
+       "lo": 0.468,
+       "hi": 0.494
+      },
+      "auprc_lift": {
+       "median": 0.95,
+       "lo": 0.91,
+       "hi": 0.99
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.478,
+       "lo": 0.466,
+       "hi": 0.49
+      },
+      "auprc_lift": {
+       "median": 0.94,
+       "lo": 0.91,
+       "hi": 0.98
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.493,
+       "lo": 0.482,
+       "hi": 0.507
+      },
+      "auprc_lift": {
+       "median": 0.97,
+       "lo": 0.94,
+       "hi": 1.02
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.494,
+       "lo": 0.481,
+       "hi": 0.508
+      },
+      "auprc_lift": {
+       "median": 0.97,
+       "lo": 0.93,
+       "hi": 1.0
+      }
+     },
+     "recall_pct": 3.5,
+     "implied_misses": 1737,
+     "misses_drawn": 1737,
+     "capped": false,
+     "simulated_prevalence_pct": 6.058
+    },
+    "strict+umbrella point": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.49,
+       "lo": 0.473,
+       "hi": 0.509
+      },
+      "auprc_lift": {
+       "median": 0.99,
+       "lo": 0.94,
+       "hi": 1.09
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.488,
+       "lo": 0.47,
+       "hi": 0.506
+      },
+      "auprc_lift": {
+       "median": 0.99,
+       "lo": 0.94,
+       "hi": 1.08
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.501,
+       "lo": 0.481,
+       "hi": 0.518
+      },
+      "auprc_lift": {
+       "median": 1.01,
+       "lo": 0.95,
+       "hi": 1.07
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.503,
+       "lo": 0.483,
+       "hi": 0.518
+      },
+      "auprc_lift": {
+       "median": 1.0,
+       "lo": 0.94,
+       "hi": 1.06
+      }
+     },
+     "recall_pct": 8.4,
+     "implied_misses": 687,
+     "misses_drawn": 687,
+     "capped": false,
+     "simulated_prevalence_pct": 2.524
+    },
+    "strict point": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.602,
+       "lo": 0.57,
+       "hi": 0.638
+      },
+      "auprc_lift": {
+       "median": 2.21,
+       "lo": 2.04,
+       "hi": 2.78
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.598,
+       "lo": 0.566,
+       "hi": 0.628
+      },
+      "auprc_lift": {
+       "median": 2.18,
+       "lo": 2.05,
+       "hi": 2.59
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.595,
+       "lo": 0.566,
+       "hi": 0.627
+      },
+      "auprc_lift": {
+       "median": 1.6,
+       "lo": 1.46,
+       "hi": 1.82
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.595,
+       "lo": 0.561,
+       "hi": 0.624
+      },
+      "auprc_lift": {
+       "median": 1.6,
+       "lo": 1.43,
+       "hi": 1.84
+      }
+     },
+     "recall_pct": 66.7,
+     "implied_misses": 31,
+     "misses_drawn": 31,
+     "capped": false,
+     "simulated_prevalence_pct": 0.316
+    },
+    "best case: strict CI high": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.636,
+       "lo": 0.616,
+       "hi": 0.659
+      },
+      "auprc_lift": {
+       "median": 2.9,
+       "lo": 2.82,
+       "hi": 3.37
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.637,
+       "lo": 0.616,
+       "hi": 0.663
+      },
+      "auprc_lift": {
+       "median": 2.91,
+       "lo": 2.81,
+       "hi": 3.41
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.628,
+       "lo": 0.606,
+       "hi": 0.653
+      },
+      "auprc_lift": {
+       "median": 1.9,
+       "lo": 1.79,
+       "hi": 2.15
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.627,
+       "lo": 0.605,
+       "hi": 0.652
+      },
+      "auprc_lift": {
+       "median": 1.89,
+       "lo": 1.8,
+       "hi": 2.18
+      }
+     },
+     "recall_pct": 87.9,
+     "implied_misses": 9,
+     "misses_drawn": 9,
+     "capped": false,
+     "simulated_prevalence_pct": 0.242
+    }
+   }
+  },
+  {
+   "name": "fold3",
+   "test": "2022Q1-2022Q2",
+   "n_test": 13925,
+   "pos_test": 43,
+   "prevalence_pct": 0.309,
+   "eligible_rows": 8767,
+   "measured": {
+    "logistic_l2": {
+     "auroc": 0.671,
+     "auprc_lift": 2.13
+    },
+    "lightgbm": {
+     "auroc": 0.456,
+     "auprc_lift": 0.87
+    }
+   },
+   "scenarios": {
+    "worst case: strict+umbrella CI low": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.47,
+       "lo": 0.452,
+       "hi": 0.484
+      },
+      "auprc_lift": {
+       "median": 0.92,
+       "lo": 0.87,
+       "hi": 0.96
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.472,
+       "lo": 0.459,
+       "hi": 0.486
+      },
+      "auprc_lift": {
+       "median": 0.93,
+       "lo": 0.89,
+       "hi": 0.97
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.517,
+       "lo": 0.503,
+       "hi": 0.533
+      },
+      "auprc_lift": {
+       "median": 1.06,
+       "lo": 1.01,
+       "hi": 1.11
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.518,
+       "lo": 0.504,
+       "hi": 0.532
+      },
+      "auprc_lift": {
+       "median": 1.05,
+       "lo": 1.01,
+       "hi": 1.11
+      }
+     },
+     "recall_pct": 3.5,
+     "implied_misses": 1186,
+     "misses_drawn": 1186,
+     "capped": false,
+     "simulated_prevalence_pct": 8.826
+    },
+    "strict+umbrella point": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.481,
+       "lo": 0.456,
+       "hi": 0.507
+      },
+      "auprc_lift": {
+       "median": 0.96,
+       "lo": 0.89,
+       "hi": 1.07
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.485,
+       "lo": 0.462,
+       "hi": 0.508
+      },
+      "auprc_lift": {
+       "median": 0.98,
+       "lo": 0.91,
+       "hi": 1.07
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.512,
+       "lo": 0.486,
+       "hi": 0.539
+      },
+      "auprc_lift": {
+       "median": 1.04,
+       "lo": 0.95,
+       "hi": 1.15
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.514,
+       "lo": 0.488,
+       "hi": 0.54
+      },
+      "auprc_lift": {
+       "median": 1.05,
+       "lo": 0.97,
+       "hi": 1.16
+      }
+     },
+     "recall_pct": 8.4,
+     "implied_misses": 469,
+     "misses_drawn": 469,
+     "capped": false,
+     "simulated_prevalence_pct": 3.677
+    },
+    "strict point": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.6,
+       "lo": 0.561,
+       "hi": 0.645
+      },
+      "auprc_lift": {
+       "median": 1.57,
+       "lo": 1.43,
+       "hi": 1.98
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.603,
+       "lo": 0.562,
+       "hi": 0.645
+      },
+      "auprc_lift": {
+       "median": 1.6,
+       "lo": 1.41,
+       "hi": 2.91
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.476,
+       "lo": 0.438,
+       "hi": 0.517
+      },
+      "auprc_lift": {
+       "median": 0.92,
+       "lo": 0.84,
+       "hi": 1.18
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.473,
+       "lo": 0.433,
+       "hi": 0.517
+      },
+      "auprc_lift": {
+       "median": 0.92,
+       "lo": 0.82,
+       "hi": 1.69
+      }
+     },
+     "recall_pct": 66.7,
+     "implied_misses": 21,
+     "misses_drawn": 21,
+     "capped": false,
+     "simulated_prevalence_pct": 0.46
+    },
+    "best case: strict CI high": {
+     "logistic_l2|uniform": {
+      "auroc": {
+       "median": 0.645,
+       "lo": 0.616,
+       "hi": 0.671
+      },
+      "auprc_lift": {
+       "median": 1.89,
+       "lo": 1.79,
+       "hi": 2.22
+      }
+     },
+     "logistic_l2|conc": {
+      "auroc": {
+       "median": 0.645,
+       "lo": 0.623,
+       "hi": 0.669
+      },
+      "auprc_lift": {
+       "median": 1.89,
+       "lo": 1.81,
+       "hi": 2.15
+      }
+     },
+     "lightgbm|uniform": {
+      "auroc": {
+       "median": 0.464,
+       "lo": 0.437,
+       "hi": 0.493
+      },
+      "auprc_lift": {
+       "median": 0.89,
+       "lo": 0.83,
+       "hi": 1.03
+      }
+     },
+     "lightgbm|conc": {
+      "auroc": {
+       "median": 0.463,
+       "lo": 0.431,
+       "hi": 0.491
+      },
+      "auprc_lift": {
+       "median": 0.89,
+       "lo": 0.83,
+       "hi": 1.05
+      }
+     },
+     "recall_pct": 87.9,
+     "implied_misses": 6,
+     "misses_drawn": 6,
+     "capped": false,
+     "simulated_prevalence_pct": 0.352
+    }
+   }
+  }
+ ]
+}

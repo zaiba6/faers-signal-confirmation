@@ -6,7 +6,7 @@
 - Optional time gate (e.g. accessdata: only 23:00-05:00 America/New_York); sleeps until the window opens.
 - Never re-fetches: if `out` exists the cached file is returned. Writes <out>.meta.json (request chain, final URL, status, time).
 """
-import json, re, time, datetime as dt
+import json, os, re, time, datetime as dt
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -15,7 +15,15 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/labels"
-UA = "faers-signal-confirmation-research/0.1 (academic research; amla.z@northeastern.edu)"
+# The sources want a way to reach whoever is crawling, so set FAERS_CONTACT to an
+# address before a fetch. It is read from the environment rather than written here,
+# because this file is public and a hardcoded address is published with it.
+_CONTACT = os.environ.get("FAERS_CONTACT", "").strip()
+UA = ("faers-signal-confirmation-research/0.1 (academic research; "
+      + (_CONTACT if _CONTACT else "no contact set - export FAERS_CONTACT") + ")")
+if not _CONTACT:
+    print("[polite] FAERS_CONTACT is not set, so requests go out without a contact address.",
+          flush=True)
 MIN_DELAY = 30
 _last = {}          # host -> monotonic time of last request
 _robots = {}        # host -> (RobotFileParser|None, delay)

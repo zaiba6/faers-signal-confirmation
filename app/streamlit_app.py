@@ -22,7 +22,7 @@ DATA = Path(__file__).resolve().parent / "data"
 
 TEAL, DEEP, CORAL, SAND, MUTE = "#0f7a6c", "#0a5b50", "#d2603c", "#c08a21", "#8a929e"
 
-st.set_page_config(page_title="Signal Checker", page_icon="🔎", layout="wide",
+st.set_page_config(page_title="Signal Checker", layout="wide",
                    initial_sidebar_state="expanded")
 
 
@@ -53,6 +53,31 @@ st.markdown(f"""<style>
            color:#6b5317;font-size:1.02rem;line-height:1.6 }}
   .note.alarm {{ background:#fcefe8;border-color:#f0d3c6;color:#7a3b22 }}
   .note.calm {{ background:#e3f2ee;border-color:#cde6e0;color:#1d4d46 }}
+
+  [data-testid="stSidebar"] {{ min-width:318px }}
+  [data-testid="stSidebar"] > div {{ padding-top:1.4rem }}
+  .brand {{ font-size:1.42rem;font-weight:720;letter-spacing:-.02em;color:#20262f;
+            padding:0 .35rem }}
+  .brandsub {{ font-size:.92rem;color:{MUTE};padding:.15rem .35rem 1.15rem;line-height:1.4 }}
+  [data-testid="stSidebar"] .stButton button {{
+      width:100%;text-align:left;justify-content:flex-start;
+      padding:.92rem 1.05rem;border-radius:14px;border:1px solid #e6ddd1;
+      background:#fff;color:#20262f;line-height:1.35;margin-bottom:.55rem;
+      box-shadow:0 1px 2px rgba(32,38,47,.04);transition:none }}
+  [data-testid="stSidebar"] .stButton button > div {{ width:100%;justify-content:flex-start }}
+  [data-testid="stSidebar"] .stButton button > div > span {{
+      width:100%;justify-content:flex-start;font-size:1.04rem;font-weight:650 }}
+  [data-testid="stSidebar"] .stButton button p {{ font-size:1.04rem;font-weight:650;margin:0 }}
+  [data-testid="stSidebar"] .stButton button:hover {{ border-color:{TEAL};color:{TEAL} }}
+  [data-testid="stSidebar"] .stButton button:hover p {{ color:{TEAL} }}
+  [data-testid="stSidebar"] .stButton button[kind="primary"] {{
+      background:{TEAL};border-color:{TEAL};color:#fff;box-shadow:none }}
+  [data-testid="stSidebar"] .stButton button[kind="primary"] p {{ color:#fff }}
+  [data-testid="stSidebar"] .stButton button[kind="primary"] span {{ color:#fff }}
+  [data-testid="stSidebar"] .stButton button[kind="primary"]:hover {{
+      background:{DEEP};border-color:{DEEP};color:#fff }}
+  .sidenote {{ margin-top:1.5rem;padding:.95rem 1.05rem;border-radius:14px;
+      background:#efe8dd;color:#6b6356;font-size:.9rem;line-height:1.5 }}
 </style>""", unsafe_allow_html=True)
 
 
@@ -74,13 +99,23 @@ def found_at(k):
 
 
 # ───────────────────────────────────────────────────────────── sidebar
+SECTIONS = ["Overview", "The data", "Explore", "Does it work?", "Take it away", "Limits"]
+st.session_state.setdefault("page", SECTIONS[0])
+
 with st.sidebar:
-    st.markdown("### 🔎 Signal Checker")
-    page = st.radio("Section", ["Overview", "The data", "Explore", "Does it work?",
-                                "Take it away", "Limits"], label_visibility="collapsed")
-    st.markdown("---")
-    st.caption("Student project. Built from public FDA adverse event reports and label change "
-               "records. Not for clinical or regulatory use.")
+    st.markdown('<div class="brand">Signal Checker</div>'
+                '<div class="brandsub">Which flagged drug side effects reach the label</div>',
+                unsafe_allow_html=True)
+    for name in SECTIONS:
+        if st.button(name, key=f"nav_{name}", use_container_width=True,
+                     type="primary" if st.session_state.page == name else "secondary"):
+            st.session_state.page = name
+            st.rerun()
+    st.markdown('<div class="sidenote">Student project, built from public FDA adverse event '
+                'reports and label change records. Not for clinical or regulatory use.</div>',
+                unsafe_allow_html=True)
+
+page = st.session_state.page
 
 # ───────────────────────────────────────────────────────────── overview
 if page == "Overview":
@@ -154,7 +189,7 @@ elif page == "Explore":
         if order == "Label changes first":
             rows = rows.sort_values(["confirmed", "rank"], ascending=[False, True])
         rows = rows.reset_index(drop=True)
-        rows["Outcome"] = rows.confirmed.map({1: "✓ label changed", 0: "—"})
+        rows["Outcome"] = rows.confirmed.map({1: "label changed", 0: "—"})
         # Shown on every row, not only the weak ones: with the label changes pulled to
         # the top, their position in the signal ordering is the thing worth seeing.
         rows["Rank by signal"] = "#" + rows["rank"].astype(str)
@@ -230,13 +265,13 @@ elif page == "Take it away":
     st.markdown(f"All {len(WATCH):,} flagged pairs from the held-out window, in the order the model "
                 "put them, with what actually happened to each one.")
 
-    st.download_button("⭳  Download the watchlist (CSV)",
+    st.download_button("Download the watchlist (CSV)",
                        data=(DATA / "watchlist.csv").read_bytes(),
                        file_name="watchlist_lockbox.csv", mime="text/csv", type="primary")
 
     top = st.number_input("Preview the top", 10, 2000, 120, step=10)
     v = WATCH.head(int(top)).copy()
-    v["Outcome"] = v.label_changed_within_36m.map({1: "✓ label changed", 0: "—"})
+    v["Outcome"] = v.label_changed_within_36m.map({1: "label changed", 0: "—"})
     st.dataframe(
         v[["rank", "drug", "adverse_event", "quarter_flagged", "reports",
            "signal_strength_ror_lower_bound", "Outcome"]],

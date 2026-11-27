@@ -123,6 +123,7 @@ HTML = """<!doctype html>
   .dhead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
   .dhead h3{font-size:22px}
   .dhead .m{font-size:15px;color:var(--mute)}
+  .dhead .sortby{margin-left:auto;display:flex;gap:7px}
   .list{background:var(--card);border:1px solid var(--line);border-radius:15px;
         overflow:hidden;box-shadow:var(--shadow)}
   .r{display:flex;align-items:center;gap:16px;padding:13px 22px;border-top:1px solid var(--line2)}
@@ -268,7 +269,11 @@ HTML = """<!doctype html>
     </aside>
 
     <div>
-      <div class="dhead"><h3 id="dname">—</h3><span class="m" id="dmeta"></span></div>
+      <div class="dhead"><h3 id="dname">—</h3><span class="m" id="dmeta"></span>
+        <span class="sortby">
+          <button class="ft on" id="s_conf" onclick="setSort('conf')">Label changes first</button>
+          <button class="ft" id="s_sig" onclick="setSort('sig')">Signal strength</button>
+        </span></div>
       <div class="list" id="list"></div>
     </div>
   </div>
@@ -280,8 +285,9 @@ HTML = """<!doctype html>
   </div>
 
   <div class="banner" style="background:var(--tealsoft);border-color:#cde6e0;color:#1d4d46">
-    <b>Look at the order.</b> The ones that reached the label are not the ones with the strongest
-    signal. If signal strength alone told you what mattered, there would be no project here.</div>
+    <b>Look at the last column.</b> With the label changes pulled to the top, their place in the
+    signal ordering is the thing worth seeing — often a long way down. If signal strength alone told
+    you what mattered, there would be no project here.</div>
 </section>
 
 <!-- ───────────────── works ───────────────── -->
@@ -408,7 +414,14 @@ function upd(){
   el.style.background = `linear-gradient(90deg,var(--teal) 0%,var(--teal) ${pct}%,var(--line) ${pct}%,var(--line) 100%)`;
 }
 
-let filt = 'all', sel = null;
+let filt = 'all', sort = 'conf', sel = null;
+
+function setSort(v){
+  sort = v;
+  document.getElementById('s_conf').classList.toggle('on', v === 'conf');
+  document.getElementById('s_sig').classList.toggle('on', v === 'sig');
+  if (sel) draw(sel);
+}
 const NAMES = Object.keys(DRUGS);
 
 function setF(f){
@@ -435,12 +448,15 @@ function renderList(){
 
 function draw(name){
   sel = name;
-  const rows = DRUGS[name], max = Math.max(...rows.map(r => Math.log10(r[2]+1)));
+  let rows = DRUGS[name].slice();
+  if (sort === 'conf') rows.sort((a, b) => (b[4] - a[4]) || (a[5] - b[5]));
+  const max = Math.max(...rows.map(r => Math.log10(r[2]+1)));
   const [tot, conf] = META[name];
   document.getElementById('dname').textContent = name;
   document.getElementById('dmeta').textContent =
     `${tot} effects flagged · ${conf} later reached the label` +
-    (tot > rows.length ? ` · showing the ${rows.length} strongest` : '');
+    (tot > rows.length ? ` · showing ${rows.length}: the 15 strongest plus every label change`
+                       : '');
   document.getElementById('list').innerHTML = rows.map(r => {
     const w = Math.max(4, 100*Math.log10(r[2]+1)/max);
     return `<div class="r ${r[4] ? 'yes' : ''}">
@@ -448,7 +464,7 @@ function draw(name){
       <div class="tk"><i style="width:${w}%"></i></div>
       <div class="rt">${r[1]} reports</div>
       <div class="st">${r[4] ? 'label changed' : '—'}</div>
-      <div class="rk">${r[5] > 15 ? '#' + r[5] + ' by signal' : ''}</div></div>`;
+      <div class="rk">#${r[5]} by signal</div></div>`;
   }).join('');
   renderList();
 }
@@ -499,7 +515,7 @@ print(f"wrote app/design/signal_checker.html  ({len(out):,} bytes, "
 # serializes the document, so anything a script writes at runtime would arrive empty.
 first = next((n for n, m in drugs["meta"].items() if m[0] <= 14 and m[1] >= 4),
              list(drugs["drugs"])[0])
-rows = drugs["drugs"][first]
+rows = sorted(drugs["drugs"][first], key=lambda r: (-r[4], r[5]))
 tot, conf = drugs["meta"][first]
 mxl = max(math.log10(r[2] + 1) for r in rows)
 listhtml = "".join(
@@ -507,7 +523,7 @@ listhtml = "".join(
     f'<div class="tk"><i style="width:{max(4, 100*math.log10(r[2]+1)/mxl):.0f}%"></i></div>'
     f'<div class="rt">{r[1]} reports</div>'
     f'<div class="st">{"label changed" if r[4] else "—"}</div>'
-    f'<div class="rk">{"#" + str(r[5]) + " by signal" if r[5] > 15 else ""}</div></div>'
+    f'<div class="rk">#{r[5]} by signal</div></div>'
     for r in rows)
 sidehtml = "".join(
     f'<div class="dl {"on" if n == first else ""}"><div class="dn">{n}</div>'

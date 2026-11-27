@@ -106,6 +106,7 @@
   .dhead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
   .dhead h3{font-size:22px}
   .dhead .m{font-size:15px;color:var(--mute)}
+  .dhead .sortby{margin-left:auto;display:flex;gap:7px}
   .list{background:var(--card);border:1px solid var(--line);border-radius:15px;
         overflow:hidden;box-shadow:var(--shadow)}
   .r{display:flex;align-items:center;gap:16px;padding:13px 22px;border-top:1px solid var(--line2)}
@@ -258,8 +259,12 @@
     </aside>
 
     <div>
-      <div class="dhead"><h3 id="dname">Prednisolone Acetate / Sulfacetamide Sodium</h3><span class="m" id="dmeta">12 effects flagged · 5 later reached the label</span></div>
-      <div class="list" id="list"><div class="r "><div class="nm">Foreign Body In Eye</div><div class="tk"><i style="width:100%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk"></div></div><div class="r "><div class="nm">Ocular Discomfort</div><div class="tk"><i style="width:83%"></i></div><div class="rt">6 reports</div><div class="st">—</div><div class="rk"></div></div><div class="r "><div class="nm">Erythema Of Eyelid</div><div class="tk"><i style="width:78%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk"></div></div><div class="r "><div class="nm">Eye Swelling</div><div class="tk"><i style="width:75%"></i></div><div class="rt">10 reports</div><div class="st">—</div><div class="rk"></div></div><div class="r yes"><div class="nm">Eye Pruritus</div><div class="tk"><i style="width:74%"></i></div><div class="rt">7 reports</div><div class="st">label changed</div><div class="rk"></div></div><div class="r "><div class="nm">Foreign Body Sensation In Eyes</div><div class="tk"><i style="width:71%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk"></div></div><div class="r yes"><div class="nm">Eye Irritation</div><div class="tk"><i style="width:68%"></i></div><div class="rt">9 reports</div><div class="st">label changed</div><div class="rk"></div></div><div class="r yes"><div class="nm">Eye Discharge</div><div class="tk"><i style="width:67%"></i></div><div class="rt">3 reports</div><div class="st">label changed</div><div class="rk"></div></div><div class="r yes"><div class="nm">Eye Pain</div><div class="tk"><i style="width:66%"></i></div><div class="rt">8 reports</div><div class="st">label changed</div><div class="rk"></div></div><div class="r yes"><div class="nm">Ocular Hyperaemia</div><div class="tk"><i style="width:52%"></i></div><div class="rt">4 reports</div><div class="st">label changed</div><div class="rk"></div></div><div class="r "><div class="nm">Vision Blurred</div><div class="tk"><i style="width:39%"></i></div><div class="rt">5 reports</div><div class="st">—</div><div class="rk"></div></div><div class="r "><div class="nm">Inappropriate Schedule Of Drug Administration</div><div class="tk"><i style="width:21%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk"></div></div></div>
+      <div class="dhead"><h3 id="dname">Prednisolone Acetate / Sulfacetamide Sodium</h3><span class="m" id="dmeta">12 effects flagged · 5 later reached the label</span>
+        <span class="sortby">
+          <button class="ft on" id="s_conf" onclick="setSort('conf')">Label changes first</button>
+          <button class="ft" id="s_sig" onclick="setSort('sig')">Signal strength</button>
+        </span></div>
+      <div class="list" id="list"><div class="r yes"><div class="nm">Eye Pruritus</div><div class="tk"><i style="width:74%"></i></div><div class="rt">7 reports</div><div class="st">label changed</div><div class="rk">#5 by signal</div></div><div class="r yes"><div class="nm">Eye Irritation</div><div class="tk"><i style="width:68%"></i></div><div class="rt">9 reports</div><div class="st">label changed</div><div class="rk">#7 by signal</div></div><div class="r yes"><div class="nm">Eye Discharge</div><div class="tk"><i style="width:67%"></i></div><div class="rt">3 reports</div><div class="st">label changed</div><div class="rk">#8 by signal</div></div><div class="r yes"><div class="nm">Eye Pain</div><div class="tk"><i style="width:66%"></i></div><div class="rt">8 reports</div><div class="st">label changed</div><div class="rk">#9 by signal</div></div><div class="r yes"><div class="nm">Ocular Hyperaemia</div><div class="tk"><i style="width:52%"></i></div><div class="rt">4 reports</div><div class="st">label changed</div><div class="rk">#10 by signal</div></div><div class="r "><div class="nm">Foreign Body In Eye</div><div class="tk"><i style="width:100%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk">#1 by signal</div></div><div class="r "><div class="nm">Ocular Discomfort</div><div class="tk"><i style="width:83%"></i></div><div class="rt">6 reports</div><div class="st">—</div><div class="rk">#2 by signal</div></div><div class="r "><div class="nm">Erythema Of Eyelid</div><div class="tk"><i style="width:78%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk">#3 by signal</div></div><div class="r "><div class="nm">Eye Swelling</div><div class="tk"><i style="width:75%"></i></div><div class="rt">10 reports</div><div class="st">—</div><div class="rk">#4 by signal</div></div><div class="r "><div class="nm">Foreign Body Sensation In Eyes</div><div class="tk"><i style="width:71%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk">#6 by signal</div></div><div class="r "><div class="nm">Vision Blurred</div><div class="tk"><i style="width:39%"></i></div><div class="rt">5 reports</div><div class="st">—</div><div class="rk">#11 by signal</div></div><div class="r "><div class="nm">Inappropriate Schedule Of Drug Administration</div><div class="tk"><i style="width:21%"></i></div><div class="rt">3 reports</div><div class="st">—</div><div class="rk">#12 by signal</div></div></div>
     </div>
   </div>
 
@@ -270,8 +275,9 @@
   </div>
 
   <div class="banner" style="background:var(--tealsoft);border-color:#cde6e0;color:#1d4d46">
-    <b>Look at the order.</b> The ones that reached the label are not the ones with the strongest
-    signal. If signal strength alone told you what mattered, there would be no project here.</div>
+    <b>Look at the last column.</b> With the label changes pulled to the top, their place in the
+    signal ordering is the thing worth seeing — often a long way down. If signal strength alone told
+    you what mattered, there would be no project here.</div>
 </section>
 
 <!-- ───────────────── works ───────────────── -->
@@ -403,7 +409,14 @@ function upd(){
   el.style.background = `linear-gradient(90deg,var(--teal) 0%,var(--teal) ${pct}%,var(--line) ${pct}%,var(--line) 100%)`;
 }
 
-let filt = 'all', sel = null;
+let filt = 'all', sort = 'conf', sel = null;
+
+function setSort(v){
+  sort = v;
+  document.getElementById('s_conf').classList.toggle('on', v === 'conf');
+  document.getElementById('s_sig').classList.toggle('on', v === 'sig');
+  if (sel) draw(sel);
+}
 const NAMES = Object.keys(DRUGS);
 
 function setF(f){
@@ -430,12 +443,15 @@ function renderList(){
 
 function draw(name){
   sel = name;
-  const rows = DRUGS[name], max = Math.max(...rows.map(r => Math.log10(r[2]+1)));
+  let rows = DRUGS[name].slice();
+  if (sort === 'conf') rows.sort((a, b) => (b[4] - a[4]) || (a[5] - b[5]));
+  const max = Math.max(...rows.map(r => Math.log10(r[2]+1)));
   const [tot, conf] = META[name];
   document.getElementById('dname').textContent = name;
   document.getElementById('dmeta').textContent =
     `${tot} effects flagged · ${conf} later reached the label` +
-    (tot > rows.length ? ` · showing the ${rows.length} strongest` : '');
+    (tot > rows.length ? ` · showing ${rows.length}: the 15 strongest plus every label change`
+                       : '');
   document.getElementById('list').innerHTML = rows.map(r => {
     const w = Math.max(4, 100*Math.log10(r[2]+1)/max);
     return `<div class="r ${r[4] ? 'yes' : ''}">
@@ -443,7 +459,7 @@ function draw(name){
       <div class="tk"><i style="width:${w}%"></i></div>
       <div class="rt">${r[1]} reports</div>
       <div class="st">${r[4] ? 'label changed' : '—'}</div>
-      <div class="rk">${r[5] > 15 ? '#' + r[5] + ' by signal' : ''}</div></div>`;
+      <div class="rk">#${r[5]} by signal</div></div>`;
   }).join('');
   renderList();
 }

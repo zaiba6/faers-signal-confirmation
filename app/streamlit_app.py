@@ -137,6 +137,8 @@ elif page == "Explore":
     c1, c2 = st.columns([1, 2])
     with c1:
         only = st.toggle("Only drugs with a label change", value=False)
+        order = st.radio("Order the effects by",
+                         ["Label changes first", "Signal strength"], index=0)
         names = [n for n in DRUGS if not only or META[n][1] > 0]
         drug = st.selectbox(f"Drug ({len(names):,})", names,
                             index=next((i for i, n in enumerate(names)
@@ -149,8 +151,13 @@ elif page == "Explore":
         rows = pd.DataFrame(DRUGS[drug],
                             columns=["Adverse event", "Reports", "Signal strength",
                                      "Quarter", "confirmed", "rank"])
+        if order == "Label changes first":
+            rows = rows.sort_values(["confirmed", "rank"], ascending=[False, True])
+        rows = rows.reset_index(drop=True)
         rows["Outcome"] = rows.confirmed.map({1: "✓ label changed", 0: "—"})
-        rows["Rank by signal"] = rows["rank"].where(rows["rank"] > 15, "").astype(str)
+        # Shown on every row, not only the weak ones: with the label changes pulled to
+        # the top, their position in the signal ordering is the thing worth seeing.
+        rows["Rank by signal"] = "#" + rows["rank"].astype(str)
         shown = rows[["Adverse event", "Reports", "Signal strength", "Quarter",
                       "Outcome", "Rank by signal"]]
         st.dataframe(
@@ -169,11 +176,21 @@ elif page == "Explore":
 
     if tot > 15:
         st.caption(f"Showing this drug's 15 strongest signals plus every effect that reached the "
-                   f"label, however weak. Those carry their true rank in the last column — hiding "
-                   f"them would flatter the signal statistic.")
-    st.markdown('<div class="note calm"><b>Look at the order.</b> The effects that reached the label '
-                'are not the ones with the strongest signal. If signal strength alone told you what '
-                'mattered, there would be no project here.</div>', unsafe_allow_html=True)
+                   f"label, however weak. The last column is each effect's place in the signal "
+                   f"ordering, out of {tot:,} — hiding the weak ones would flatter the statistic.")
+    hits = [r for r in DRUGS[drug] if r[4]]
+    if hits and order == "Label changes first":
+        ranks = ", ".join("#" + str(r[5]) for r in sorted(hits, key=lambda r: r[5])[:6])
+        tail = "" if len(hits) <= 6 else f" and {len(hits)-6} more"
+        st.markdown(f'<div class="note calm"><b>Look at the last column.</b> The effects that '
+                    f'reached the label sit at {ranks}{tail} in the signal ordering, out of '
+                    f'{tot:,}. If signal strength alone told you what mattered, there would be no '
+                    f'project here.</div>', unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="note calm"><b>Look at the order.</b> The effects that reached the '
+                    'label are not the ones with the strongest signal. If signal strength alone '
+                    'told you what mattered, there would be no project here.</div>',
+                    unsafe_allow_html=True)
 
 # ───────────────────────────────────────────────────────────── works
 elif page == "Does it work?":

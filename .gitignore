@@ -23,3 +23,6 @@ data/processed/labels/s2_label_changes.csv
 # Live crawl logs (progress only; the reports under results/ hold the findings)
 results/*.log
 results/phase_b1/crawl.log
+
+# built copies that live next to the design page
+app/design/watchlist_lockbox.csv

@@ -21,8 +21,12 @@ $PY scripts/diagnostics/interpretation.py
 echo "== figures ==============================================================="
 $PY scripts/story_figures.py
 
+echo "== watchlist export ======================================================"
+$PY scripts/export_watchlist.py
+
 echo "== collect the results ==================================================="
 $PY scripts/build_results.py
 
 echo
-echo "OK. results.json, references/tables/*.csv|.tex, figures/story/*.png, figures/diagnostics/*.png"
+echo "OK. results.json, references/tables/*.csv|.tex (watchlist included),"
+echo "    figures/story/*.png, figures/diagnostics/*.png"

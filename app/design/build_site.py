@@ -11,6 +11,7 @@ import json, math
 from pathlib import Path
 
 D = Path(__file__).parent
+ROOT_REPO = D.parents[1]
 curve = json.loads((D / "lockbox_curve.json").read_text())
 drugs = json.loads((D / "drugs.json").read_text())
 
@@ -135,6 +136,13 @@ HTML = """<!doctype html>
   .r.yes{background:#f4fbf9}
   .r.yes .tk i{background:var(--teal)}
   .r.yes .st{color:var(--tealdeep);font-weight:650}
+  .dl-btn{display:inline-block;margin-top:26px;background:var(--teal);color:#fff;text-decoration:none;
+      font-size:16.5px;font-weight:650;padding:15px 28px;border-radius:12px;box-shadow:var(--shadow)}
+  .dl-btn:hover{background:var(--tealdeep)}
+  .r.hd{background:var(--paper);font-size:13.5px;font-weight:700;letter-spacing:.05em;
+      text-transform:uppercase;color:var(--mute)}
+  .r .ev{flex:1;font-size:16px}
+  .r.gap{color:var(--mute);font-style:italic}
   .legend{display:flex;gap:22px;margin-top:18px;font-size:15px;color:var(--body)}
   .key{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:8px}
 
@@ -182,6 +190,7 @@ HTML = """<!doctype html>
       <a href="#data">The data</a>
       <a href="#explore">Explore</a>
       <a href="#works">Does it work?</a>
+      <a href="#export">Take it away</a>
       <a href="#limits">Limits</a>
     </nav>
   </div>
@@ -311,6 +320,30 @@ HTML = """<!doctype html>
     <b>The honest headline.</b> The model sorts the list well and still hands you nothing in the first
     hundred — the first real signal sits at number 112, twelve places past where a reviewer would stop.
     Sorting a long list well is not the same as having a useful shortlist.</div>
+</section>
+
+<!-- ───────────────── export ───────────────── -->
+<section id="export">
+  <div class="eyebrow">Take it away</div>
+  <h2>The whole ranked list, as a spreadsheet</h2>
+  <p class="sub">All 27,690 flagged pairs from the held-out window, in the order the model put them,
+    with what actually happened to each one.<button class="i" onclick="pop('p5')">i</button></p>
+  <div class="pop" id="p5"><b>Why the outcome column is in there.</b> So you can check the ranking
+    instead of believing it. Sort by the last column and see for yourself how far down the first
+    confirmed pair sits.</div>
+
+  <a class="dl-btn" href="watchlist_lockbox.csv" download>⭳&nbsp;&nbsp;Download the watchlist (CSV, 1.8 MB)</a>
+
+  <div class="list" style="margin-top:28px">
+    <div class="r hd"><div class="nm">Drug</div><div class="ev">Adverse event</div>
+      <div class="rt">Rank</div><div class="st">Outcome</div></div>
+    __PREVIEW__
+  </div>
+
+  <div class="banner" style="margin-top:26px"><b>There is no probability column, on purpose.</b>
+    The scores are not calibrated, so a “61% chance” beside a real drug name would be invented.
+    What the model makes is an order; the file carries the order and nothing more. The first rows of
+    the file say so, and say that the top 100 contained none of the 52.</div>
 </section>
 
 <!-- ───────────────── limits ───────────────── -->
@@ -493,3 +526,33 @@ static = (out.replace('<div class="list" id="list"></div>',
                       f'the label</span>'))
 (D / "signal_checker_static.html").write_text(static)
 print("wrote app/design/signal_checker_static.html (for the Figma importer)")
+
+# ── watchlist preview rows, read from the exported CSV so they can't drift ──
+wl = ROOT_REPO / "references/tables/watchlist_lockbox.csv"
+import csv as _csv
+with wl.open() as fh:
+    rdr = _csv.DictReader(r for r in fh if not r.startswith("#"))
+    rows = [r for r in rdr]
+pick = rows[:4] + [None] + [rows[111]]            # the top 4, a gap, then rank 112
+prev = []
+for r in pick:
+    if r is None:
+        prev.append('<div class="r gap"><div class="nm">…</div>'
+                    '<div class="ev">107 more, none of them confirmed</div>'
+                    '<div class="rt"></div><div class="st"></div></div>')
+        continue
+    hit = r["label_changed_within_36m"] == "1"
+    prev.append(f'<div class="r {"yes" if hit else ""}"><div class="nm">'
+                f'{r["drug"].replace(chr(92), " / ").title()}</div>'
+                f'<div class="ev">{r["adverse_event"].title()}</div>'
+                f'<div class="rt">#{r["rank"]}</div>'
+                f'<div class="st">{"label changed" if hit else "—"}</div></div>')
+out = out.replace("__PREVIEW__", "\n    ".join(prev))
+static = static.replace("__PREVIEW__", "\n    ".join(prev))
+(D / "signal_checker.html").write_text(out)
+(D / "signal_checker_static.html").write_text(static)
+
+# serve the CSV next to the page
+import shutil
+shutil.copy(wl, D / "watchlist_lockbox.csv")
+print(f"preview rows inlined; watchlist copied into app/design/")

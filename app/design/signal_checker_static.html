@@ -119,6 +119,13 @@
   .r.yes{background:#f4fbf9}
   .r.yes .tk i{background:var(--teal)}
   .r.yes .st{color:var(--tealdeep);font-weight:650}
+  .dl-btn{display:inline-block;margin-top:26px;background:var(--teal);color:#fff;text-decoration:none;
+      font-size:16.5px;font-weight:650;padding:15px 28px;border-radius:12px;box-shadow:var(--shadow)}
+  .dl-btn:hover{background:var(--tealdeep)}
+  .r.hd{background:var(--paper);font-size:13.5px;font-weight:700;letter-spacing:.05em;
+      text-transform:uppercase;color:var(--mute)}
+  .r .ev{flex:1;font-size:16px}
+  .r.gap{color:var(--mute);font-style:italic}
   .legend{display:flex;gap:22px;margin-top:18px;font-size:15px;color:var(--body)}
   .key{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:8px}
 
@@ -166,6 +173,7 @@
       <a href="#data">The data</a>
       <a href="#explore">Explore</a>
       <a href="#works">Does it work?</a>
+      <a href="#export">Take it away</a>
       <a href="#limits">Limits</a>
     </nav>
   </div>
@@ -302,6 +310,35 @@
     <b>The honest headline.</b> The model sorts the list well and still hands you nothing in the first
     hundred — the first real signal sits at number 112, twelve places past where a reviewer would stop.
     Sorting a long list well is not the same as having a useful shortlist.</div>
+</section>
+
+<!-- ───────────────── export ───────────────── -->
+<section id="export">
+  <div class="eyebrow">Take it away</div>
+  <h2>The whole ranked list, as a spreadsheet</h2>
+  <p class="sub">All 27,690 flagged pairs from the held-out window, in the order the model put them,
+    with what actually happened to each one.<button class="i" onclick="pop('p5')">i</button></p>
+  <div class="pop" id="p5"><b>Why the outcome column is in there.</b> So you can check the ranking
+    instead of believing it. Sort by the last column and see for yourself how far down the first
+    confirmed pair sits.</div>
+
+  <a class="dl-btn" href="watchlist_lockbox.csv" download>⭳&nbsp;&nbsp;Download the watchlist (CSV, 1.8 MB)</a>
+
+  <div class="list" style="margin-top:28px">
+    <div class="r hd"><div class="nm">Drug</div><div class="ev">Adverse event</div>
+      <div class="rt">Rank</div><div class="st">Outcome</div></div>
+    <div class="r "><div class="nm">Dimethyl Fumarate</div><div class="ev">Pain In Extremity</div><div class="rt">#1</div><div class="st">—</div></div>
+    <div class="r "><div class="nm">Ibuprofen</div><div class="ev">Dyspnoea</div><div class="rt">#2</div><div class="st">—</div></div>
+    <div class="r "><div class="nm">Sacubitril / Valsartan</div><div class="ev">Somnolence</div><div class="rt">#3</div><div class="st">—</div></div>
+    <div class="r "><div class="nm">Treprostinil</div><div class="ev">Insomnia</div><div class="rt">#4</div><div class="st">—</div></div>
+    <div class="r gap"><div class="nm">…</div><div class="ev">107 more, none of them confirmed</div><div class="rt"></div><div class="st"></div></div>
+    <div class="r yes"><div class="nm">Zinc</div><div class="ev">Anaemia</div><div class="rt">#112</div><div class="st">label changed</div></div>
+  </div>
+
+  <div class="banner" style="margin-top:26px"><b>There is no probability column, on purpose.</b>
+    The scores are not calibrated, so a “61% chance” beside a real drug name would be invented.
+    What the model makes is an order; the file carries the order and nothing more. The first rows of
+    the file say so, and say that the top 100 contained none of the 52.</div>
 </section>
 
 <!-- ───────────────── limits ───────────────── -->

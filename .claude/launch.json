@@ -3,6 +3,10 @@
   "configurations": [
     { "name": "design", "runtimeExecutable": "/usr/local/bin/python3",
       "runtimeArgs": ["-m", "http.server", "8777", "--directory", "app/design"],
-      "port": 8777 }
+      "port": 8777 },
+    { "name": "streamlit", "runtimeExecutable": "/usr/local/bin/python3",
+      "runtimeArgs": ["-m", "streamlit", "run", "app/streamlit_app.py",
+                      "--server.port", "8501", "--server.headless", "true"],
+      "port": 8501 }
   ]
 }

@@ -571,4 +571,13 @@ static = static.replace("__PREVIEW__", "\n    ".join(prev))
 # serve the CSV next to the page
 import shutil
 shutil.copy(wl, D / "watchlist_lockbox.csv")
-print(f"preview rows inlined; watchlist copied into app/design/")
+
+# docs/ is what GitHub Pages publishes, so it is written from the same build rather
+# than copied by hand - otherwise the live site drifts from the one in the repo.
+docs = ROOT_REPO / "docs"
+docs.mkdir(exist_ok=True)
+(docs / "index.html").write_text(out)
+shutil.copy(wl, docs / "watchlist_lockbox.csv")
+(docs / ".nojekyll").write_text("")        # stop Jekyll touching the files
+print(f"preview rows inlined; watchlist copied into app/design/ and docs/")
+print(f"docs/index.html written for GitHub Pages")

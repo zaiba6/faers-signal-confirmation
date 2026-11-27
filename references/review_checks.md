@@ -58,3 +58,26 @@ Across the whole cohort: 241,427 rows, 241,427 have a baseline label, **0 have a
 
 So survivors are all 'not already labelled' by construction - the filter ran at build time and removed the rest. The review's point stands anyway: that filter uses the SAME lexical matcher as the outcome. A label saying 'sedation' where the term is 'somnolence' passes the filter as new, and a later revision using the term then scores as a confirmation. Matcher misses therefore contaminate both sides of Y.
 
+
+## 7. Follow-up: is it picking drugs or pairs?
+
+The review was right that I misread the drug-level baseline. "Events flagged for the
+drug" scored AUROC 0.277, which inverted is **0.723** — drugs flagged for fewer events
+get confirmed more often. That is a strong drug-level signal, not "nowhere near".
+
+Two checks settle what it means:
+
+| ranking | AUROC |
+|---|---|
+| the model, pooled | 0.780 |
+| fewer events flagged for the drug | 0.723 |
+| the drug's historical label-change rate, pre-lock-box | **0.525** |
+| **the model, within drug** | **0.769** |
+
+The historical-rate baseline the review asked for does not work: 0.525, essentially
+chance. And within-drug AUROC is 0.769 against a pooled 0.780 — if the model were
+mostly picking drugs, this would collapse toward 0.5, and it does not. The pair-level
+claim survives.
+
+The caveat is size: only 47 drugs have both a positive and a negative, giving 1,263
+comparable within-drug pairs. It is the right test and it is a small one.

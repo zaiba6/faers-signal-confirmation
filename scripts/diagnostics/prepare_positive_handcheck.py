@@ -170,6 +170,15 @@ for p in pos.itertuples():
     hit = mine.label_text.str.upper().apply(lambda t: any(x in t for x in pr))
     prior = mine[(mine.change_date_iso < qend) & hit].sort_values("change_date_iso")
 
+    # Which probe found it matters as much as whether one did. SUBSTANCE USE DISORDER
+    # hits "Nervous System Disorders" on the bare word DISORDER, which is not a prior
+    # mention of anything. Record the probe so a generic hit can be dismissed on sight
+    # instead of being read out of the full text.
+    pp = ""
+    if len(prior):
+        up = prior.label_text.iloc[0].upper()
+        pp = next((x for x in pr if x in up), "")
+
     ev, ev_probe = window(ctext, p.pt_clean)
     rows.append(dict(
         drug=p.drug_ai, adverse_event=p.pt_clean, flagged=p.detection_quarter, reports=p.reports,
@@ -178,6 +187,7 @@ for p in pos.itertuples():
         n_candidate_changes=len(conf),
         search_probes=" | ".join(pr[:6]),
         prior_mentions=len(prior),
+        prior_probe=pp,
         earliest_prior_date=prior.change_date_iso.iloc[0] if len(prior) else "",
         earliest_prior_section=prior.section_name.iloc[0] if len(prior) else "",
         earliest_prior_text=window(prior.label_text.iloc[0], p.pt_clean)[0] if len(prior) else "",

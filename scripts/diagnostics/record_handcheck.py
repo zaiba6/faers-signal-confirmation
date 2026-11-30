@@ -29,6 +29,8 @@ YN = {"yes", "no", "unsure", ""}
 
 src = Path(sys.argv[1]).read_text() if len(sys.argv) > 1 else sys.stdin.read()
 d = pd.read_csv(SHEET)
+for _c in COLS:                                  # blank columns load as float64
+    d[_c] = d[_c].astype("object")
 
 updates, errors = {}, []
 for ln, line in enumerate(src.splitlines(), 1):

@@ -3,8 +3,9 @@
  "provenance_flags": {
   "held_out": "lock-box 2022Q3-2023Q2, scored once on the frozen spec (decision 139)",
   "dev_folds": "development windows; used to choose things, so optimistic",
-  "ai_judged": "labelled by an AI pass, not author-verified (decisions 130, 131)",
-  "simulated": "sensitivity analysis, not a measurement"
+  "ai_judged": "labelled by an AI pass, not author-verified (decisions 130, 131); 70 of the 90 recall rows are still in this class",
+  "simulated": "sensitivity analysis, not a measurement",
+  "ai_spotchecked": "AI pass, author blind-checked a purposive 20 of 90 rows on 2026-12-01: both `yes` rows upheld, 12/12 `no` upheld, 1 `umbrella` overturned (decision 147)"
  },
  "app_levers": [
   {
@@ -314,9 +315,9 @@
     100.0
    ],
    "source": "references/recall_final.json",
-   "provenance": "ai_judged",
-   "decision": 134,
-   "note": "PRIMARY target (decision 138)"
+   "provenance": "ai_spotchecked",
+   "decision": 147,
+   "note": "PRIMARY target (decision 138). Both `yes` rows upheld blind by the author (decision 147)"
   },
   {
    "metric": "implied matcher misses, strict",
@@ -326,44 +327,44 @@
     10344
    ],
    "source": "references/recall_final.json",
-   "provenance": "ai_judged",
-   "decision": 134,
+   "provenance": "ai_spotchecked",
+   "decision": 147,
    "note": ""
   },
   {
    "metric": "matcher recall %, strict_plus_umbrella",
-   "value": 8.4,
+   "value": 8.6,
    "ci_95": [
     3.5,
-    36.4
+    40.1
    ],
    "source": "references/recall_final.json",
-   "provenance": "ai_judged",
-   "decision": 134,
-   "note": "broader construct, sensitivity only"
+   "provenance": "ai_spotchecked",
+   "decision": 147,
+   "note": "broader construct, sensitivity only. 8.4 -> 8.6 after the author overturned one umbrella (decision 147)"
   },
   {
    "metric": "implied matcher misses, strict_plus_umbrella",
-   "value": 90286,
+   "value": 88217,
    "ci_95": [
-    14482,
-    229481
+    12413,
+    227412
    ],
    "source": "references/recall_final.json",
-   "provenance": "ai_judged",
-   "decision": 134,
+   "provenance": "ai_spotchecked",
+   "decision": 147,
    "note": ""
   },
   {
    "metric": "matcher recall %, strict+umbrella, id71 dropped",
-   "value": 26.7,
+   "value": 28.6,
    "ci_95": [
-    19.1,
-    40.1
+    21.1,
+    44.5
    ],
    "source": "references/recall_final.json",
-   "provenance": "ai_judged",
-   "decision": 134,
+   "provenance": "ai_spotchecked",
+   "decision": 147,
    "note": "one row moves it threefold"
   },
   {

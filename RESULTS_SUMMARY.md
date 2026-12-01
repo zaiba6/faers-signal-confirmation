@@ -62,9 +62,18 @@ confirmations are unrelated to what the model thinks, fold 1's AUROC falls from 
 it can see, AUROC is flat at 0.702–0.707 across the whole range and only lift falls. Both are
 reported as the bracket they are.
 
-**And the recall judgements are AI-made and not author-verified** (decisions 130, 131). Decision
-130's line *"Author spot-checked rows: ___"* is still blank. Until it is filled, every recall
-number — and the two lock-box recall arms — carries the `ai_judged` flag.
+**The recall judgements are AI-made and now partly author-verified** (decisions 130, 131, 147).
+Decision 130's blank is filled: on 2026-12-01 the author blind-checked a purposive 20 of the 90
+rows, with the AI's call withheld. **Both `yes` rows were upheld** — they are the entire numerator
+of the strict figure — along with 12 of 12 `no` rows drawn from the stratum likeliest to hide a
+missed confirmation. One `umbrella` was overturned, moving that arm 8.4% → 8.6%.
+
+So 66.7% survives an independent read and is flagged `ai_spotchecked` rather than `ai_judged`.
+What it does **not** buy: 70 of the 90 rows are still AI-only, the interval is unmoved, and the
+figure still rests on two confirmed misses in 78 judged rows — decision 133's *too few confirmed
+events to estimate* stands. The check raises confidence in the pass; it does not narrow anything.
+One branch is now refuted rather than merely unused: sensitivity *(d) id40 → no*, which would have
+put strict recall at 80.1%, is retired — the author called that row `yes` blind.
 
 ## Precision, by contrast, is now author-verified
 

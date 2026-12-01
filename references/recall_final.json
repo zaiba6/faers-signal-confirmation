@@ -39,19 +39,19 @@
    "sensitivity": "as judged",
    "arm": "strict_plus_umbrella",
    "n_judged": 78,
-   "misses": 90286,
+   "misses": 88217,
    "misses_ci": [
-    14482,
-    229481
+    12413,
+    227412
    ],
-   "recall_pct": 8.4,
+   "recall_pct": 8.6,
    "recall_ci_boot": [
     3.5,
-    36.4
+    40.1
    ],
    "recall_ci_wilson": [
     2.2,
-    24.7
+    25.9
    ]
   },
   "(a) drop id71|strict": {
@@ -77,19 +77,19 @@
    "sensitivity": "(a) drop id71",
    "arm": "strict_plus_umbrella",
    "n_judged": 77,
-   "misses": 22758,
+   "misses": 20689,
    "misses_ci": [
-    12413,
-    35171
+    10344,
+    31033
    ],
-   "recall_pct": 26.7,
+   "recall_pct": 28.6,
    "recall_ci_boot": [
-    19.1,
-    40.1
+    21.1,
+    44.5
    ],
    "recall_ci_wilson": [
-    2.9,
-    38.3
+    3.0,
+    41.4
    ]
   },
   "(b) contested umbrella -> no|strict": {
@@ -191,19 +191,19 @@
    "sensitivity": "(d) id40 -> no  [not requested]",
    "arm": "strict_plus_umbrella",
    "n_judged": 78,
-   "misses": 88217,
+   "misses": 86148,
    "misses_ci": [
-    12413,
-    227412
+    10344,
+    225343
    ],
-   "recall_pct": 8.6,
+   "recall_pct": 8.8,
    "recall_ci_boot": [
-    3.5,
-    40.1
+    3.6,
+    44.5
    ],
    "recall_ci_wilson": [
     2.2,
-    25.9
+    27.2
    ]
   }
  }

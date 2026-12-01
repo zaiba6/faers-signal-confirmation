@@ -383,8 +383,10 @@ HTML = """<!doctype html>
       <div class="pop" id="l4">Two numbers, and only one of them is solid. When the matcher does fire it is
         usually right: all 52 confirmations in the held-out window were checked by hand, one at a time, and
         48 hold up — about 92%. What it MISSES is the weak number, roughly one in three, and that rests on a
-        small sample judged by an AI pass a person hasn't reviewed. Precision is verified; recall is not, and
-        it is labelled that way everywhere it appears.</div></div>
+        small sample first judged by an AI pass. Twenty of those rows have since been re-read by hand, blind,
+        and the two that drive the figure both held. That is reassuring, not conclusive: seventy rows are
+        still AI-only and the whole estimate turns on two confirmed misses. It is labelled that way
+        everywhere it appears.</div></div>
 
     <div class="li"><h3>Some “new” effects were already on the label<button class="i" onclick="pop('l6')">i</button></h3>
       <p>The check for what a label already said reads one product per ingredient — and on 19 of the 52 that

@@ -6,13 +6,18 @@
 #   27,690 flagged pairs, of which 52 did get an FDA label change within 36 months.
 #   Of the top 100 rows, 0 were later confirmed.
 #   The first confirmed pair appears at rank 112.
-#   So the ranking is better than chance overall and still empty at the top. Read it that way.
+#   An empty top 100 reads like a verdict and is not one: at this model's lift, 0 is the
+#   single most likely count there (P = 0.39), because 52 positives in 27,690 rows is too
+#   sparse to measure a list that short. Further down, where the arithmetic works: 4 by
+#   rank 250, 13 by rank 1,000 - a quarter of all 52, about 7x what random picking gives.
 #
 # THERE IS NO PROBABILITY COLUMN ON PURPOSE. The model is not calibrated, so any percentage
 # next to a drug would be made up. `rank` and `percentile` are positions in a list, nothing more.
 #
 # `label_changed_within_36m` is the outcome as the matcher found it. The matcher only spots a
 # change when the label text names the event, so it misses some - see decisions 130-134.
+# When it DOES fire it is usually right: all 52 were hand-checked and 48 hold up (92%),
+# decision 144. Recall is the weak side, not precision.
 #
 rank,percentile,drug,adverse_event,quarter_flagged,reports,signal_strength_ror_lower_bound,label_changed_within_36m
 1,100.0,DIMETHYL FUMARATE,PAIN IN EXTREMITY,2022Q3,1180,1.0,0

@@ -313,9 +313,12 @@
   </div>
 
   <div class="banner" style="background:var(--coralsoft);border-color:#f0d3c6;color:#7a3b22">
-    <b>The honest headline.</b> The model sorts the list well and still hands you nothing in the first
-    hundred — the first real signal sits at number 112, twelve places past where a reviewer would stop.
-    Sorting a long list well is not the same as having a useful shortlist.</div>
+    <b>The honest headline.</b> The first real signal sits at number 112, so a reviewer who stopped at a
+    hundred would have found nothing. That is not the verdict it looks like: with 52 confirmations among
+    27,690 pairs, a model ranking exactly this well returns an empty first hundred about four times in ten.
+    The window is too thin to judge a shortlist of that size. What it can show: by 250 the list holds 4
+    confirmations, eight times what picking at random gives, and by 1,000 it holds 13 — a quarter of every
+    confirmation in the window.</div>
 </section>
 
 <!-- ───────────────── export ───────────────── -->
@@ -344,7 +347,8 @@
   <div class="banner" style="margin-top:26px"><b>There is no probability column, on purpose.</b>
     The scores are not calibrated, so a “61% chance” beside a real drug name would be invented.
     What the model makes is an order; the file carries the order and nothing more. The first rows of
-    the file say so, and say that the top 100 contained none of the 52.</div>
+    the file say so, and say that the top 100 contained none of the 52 — and that at this base rate an
+    empty hundred is roughly what chance alone would hand you.</div>
 </section>
 
 <!-- ───────────────── limits ───────────────── -->
@@ -371,9 +375,19 @@
     <div class="li"><h3>Finding the label changes is imperfect<button class="i" onclick="pop('l4')">i</button></h3>
       <p>A change is spotted when the label names the side effect. Worded differently, it gets missed —
         roughly one in three.</p>
-      <div class="pop" id="l4">That estimate rests on a hand-check of a small sample, and the sample was
-        judged by an AI pass that a person hasn't reviewed yet. It is the weakest number on this page and
+      <div class="pop" id="l4">Two numbers, and only one of them is solid. When the matcher does fire it is
+        usually right: all 52 confirmations in the held-out window were checked by hand, one at a time, and
+        48 hold up — about 92%. What it MISSES is the weak number, roughly one in three, and that rests on a
+        small sample judged by an AI pass a person hasn't reviewed. Precision is verified; recall is not, and
         it is labelled that way everywhere it appears.</div></div>
+
+    <div class="li"><h3>Some “new” effects were already on the label<button class="i" onclick="pop('l6')">i</button></h3>
+      <p>The check for what a label already said reads one product per ingredient — and on 19 of the 52 that
+        was a different product, sometimes a different route entirely.</p>
+      <div class="pop" id="l6">An eye drop was checked against an oral tablet's label, an IV sedative against
+        a sublingual film's. So a pair whose effect was already documented can still enter the list and be
+        counted as newly confirmed. Of the 52, 10 turned out to be already labelled before the flag — and
+        that is a floor, not a count, because nothing in the data marks the rest.</div></div>
 
     <div class="li"><h3>The scores are not probabilities<button class="i" onclick="pop('l5')">i</button></h3>
       <p>They put signals in order, nothing more. A score of 0.8 does not mean an 80% chance of anything.</p>

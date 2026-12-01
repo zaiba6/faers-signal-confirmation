@@ -33,10 +33,13 @@ Measured random-scoring noise floor p95 = 1.63.
 
 ## What we cannot claim
 
-1. **That it is usable at the operating point.** Precision@100 = 0.00: zero of the top 100 ranked
-   signals were confirmed. The best-ranked confirmation sits at rank 112 of 27,690. Good ranking
-   across a very sparse window is compatible with an empty review queue, and here it is
-   (decision 139).
+1. **That it is usable at the operating point — or that it isn't.** Precision@100 = 0.00: zero of
+   the top 100 ranked signals were confirmed, and the best-ranked confirmation sits at rank 112 of
+   27,690. Decision 139 called this an operational failure. That reading does not hold: at the lift
+   this model shows, **P(zero in the top 100) = 0.39** (`references/review_checks.md`), so an empty
+   hundred is the single most likely outcome and separates nothing. 52 positives in 27,690 rows is
+   too sparse to measure K = 100 at all. What the same file does measure, at k where the arithmetic
+   works: 4 found by 250 (8.5x random), 13 by 1,000 (6.9x, 25% of all positives).
 2. **That it beats LightGBM.** That was a development-fold result (+2.24 [+0.55, +5.22], decision
    120E) and the held-out window did not reproduce it (−0.64 [−3.80, +0.51]). Both numbers are
    printed; neither is averaged.
@@ -62,6 +65,32 @@ reported as the bracket they are.
 **And the recall judgements are AI-made and not author-verified** (decisions 130, 131). Decision
 130's line *"Author spot-checked rows: ___"* is still blank. Until it is filled, every recall
 number — and the two lock-box recall arms — carries the `ai_judged` flag.
+
+## Precision, by contrast, is now author-verified
+
+All 52 lock-box positives were adjudicated by hand, one at a time, on a worksheet carrying no rank
+or score (decisions 142, 144; `references/handcheck_results.md`).
+
+| Figure | Count | Share |
+|---|---|---|
+| **Matcher precision** | 48/52 | **92.3%** |
+| **Baseline leakage** (effect already labelled) | 10/52 | **19.2%, a floor** |
+| Change genuinely added the effect | 40/52 | 76.9% |
+| Drug mapping wrong | 4/52 | 7.7% |
+
+The 52 are every positive in the window, so each share is exact for 2022Q3–2023Q2; the Wilson
+interval (precision 81.8–97.0%) applies only to generalising elsewhere (decision 143). All four
+false positives are **one** failure mode — the PT matched a procedure, a trial population, an
+indication or a baseline risk factor rather than an adverse effect — and a context filter on
+*"patients with X"* / *"eligible for"* would catch every one.
+
+**The baseline filter is blind** (decision 145). SrLC stores label *changes*, never the approval
+label, and the DailyMed baseline built to cover that attaches one SPL per ingredient — a different
+product from the confirming one on **19 of the 52**, often a different route (PRECEDEX for IGALMI,
+SALAGEN for VUITY, CETRAXAL for systemic CIPRO). Verified directly: the attached label does not
+contain the term and `event_match` correctly returns False on it, so the matcher was handed the
+wrong label rather than failing. `already_labelled` = 0 across all 241,427 survivors is therefore
+not evidence that none was labelled — it is what a filter returns when it cannot see.
 
 ## Settled along the way
 

@@ -306,12 +306,25 @@ def fig8():
     ax.minorticks_off()
     ax.set_ylabel("Lift")
     ax.legend(fontsize=8.5, loc="lower center", bbox_to_anchor=(.5, 1.04), ncol=2)
-    ax.set_title("If the event matcher's misses were put back, the result survives\non one window of three", pad=44)
+    # Counted from the file rather than typed, so the headline cannot go stale again the way the
+    # provisional run's did (decision 150).
+    nsurv = sum(v["holds_under_both"] for v in y["pre_committed_reading"]["by_fold"].values())
+    WORD = {0: "no", 1: "one", 2: "two", 3: "three"}
+    ax.set_title(f"If the event matcher's misses were put back, the result survives\n"
+                 f"on {WORD[nsurv]} window{'' if nsurv == 1 else 's'} of {WORD[len(folds)]}",
+                 pad=44)
+    umb = y["recall_arms"]["strict_plus_umbrella"]
+    nu = sum(v["holds_under_both"] for v in umb["pre_committed_reading"]["by_fold"].values())
     save(fig, "story_08_y_incompleteness.png",
-         f"PROVISIONAL: uses the pre-November recall estimate ({y['recall_used_pct']}%); the fresh "
-         "adjudication is pending. Both simulated arms assume the missed confirmations are invisible "
-         "to the model, which is the worst case - and it is the case that was written down in advance, "
-         "so it is the one that counts. This is the binding limitation on the whole project.")
+         f"Recall {y['recall_used_pct']}% against the strict target (decision 138), from the "
+         f"adjudicated worksheet - author spot-checked, decision 147. Both simulated arms assume the "
+         f"missed confirmations are invisible to the model, which is the worst case, and it is the "
+         f"case that was written down in advance, so it is the one that counts. The pre-committed "
+         f"reading asks for ALL {len(folds)} windows, so it is still not met. Under the broader "
+         f"umbrella construct ({umb['recall_used_pct']}% recall) it "
+         + (f"fails on all {WORD[len(folds)]}. " if nu == 0 else
+            f"holds on {WORD[nu]} of {WORD[len(folds)]}. ")
+         + "This is the binding limitation on the whole project.")
 
 
 # ---------------------------------------------------------------- 9. calibration
@@ -353,11 +366,18 @@ def fig9():
     fig.suptitle("Raw predicted probabilities sit one to two orders of magnitude above the truth",
                  fontweight="bold", y=1.0)
     fig.subplots_adjust(bottom=.22)
+    # the range is READ from the fitted slopes, not typed, for the three series drawn here
+    slopes = [c[m][v]["calibration_slope"]
+              for f in rare for c in [f["calibration"]]
+              for m in ("logistic_l2", "firth")
+              for v in ("raw", "weight_corrected")
+              if isinstance(c[m].get(v), dict)]   # firth has no weighted fit to correct
+    lo, hi = min(slopes), max(slopes)
     save(fig, "story_09_calibration.png",
          "Class weighting inflates the predicted odds by a known factor; subtracting it fixes the "
-         "LEVEL but not the SPREAD - every calibration slope in this project is between 0.16 and "
-         "0.56, so the curves stay flatter than the diagonal. Treat the output as a ranking, never "
-         "as a risk. Firth, fitted unweighted, is the only model whose raw output reads as a "
+         f"LEVEL but not the SPREAD - every calibration slope drawn here is between {lo:.2f} and "
+         f"{hi:.2f}, so the curves stay flatter than the diagonal. Treat the output as a ranking, "
+         "never as a risk. Firth, fitted unweighted, is the only model whose raw output reads as a "
          "probability.")
 
 

@@ -1,10 +1,11 @@
 """Decision 117(B): what Y's missing positives would do to the phase C results.
 
-PROVISIONAL (decision 126). This runs on the decision 119/120 matcher and the rebuilt Y, but
-the recall figure driving the implied miss count is still the PRE-119 one (35.0%, decision
-118A): decision 125's fresh sample is drawn and not yet adjudicated. A different recall moves
-the implied miss count and so the simulated lift. Every output this script writes carries the
-provisional label, and the run is repeated unlabelled once the worksheet is judged.
+NO LONGER PROVISIONAL (decision 150). Decision 126 said this run would be repeated, unlabelled,
+once decision 125's worksheet was judged; it has been (decisions 130/131, author spot-checked in
+147), so the recall driving the implied miss count now comes from that worksheet rather than the
+pre-119 sample's 35.0%, which is retired. The recall estimate itself has two arms, so the
+simulation is run under BOTH: strict 66.7% is the primary target (decision 138) and carries the
+pre-committed reading; strict+umbrella 8.6% is a sensitivity.
 
 Run: /usr/local/bin/python3 scripts/phase_c_y_incompleteness.py [confirmed_event_3y]
 Out: references/phase_c_y_incompleteness_<rule>_<target>.json
@@ -78,14 +79,36 @@ def strata_by_pair():
     return g
 
 
-rc = json.loads((REF / "recall_eval_rescored.json").read_text())
-# The PRE-LOCK-BOX scope, not the headline one. Every fold here tests pre-lock-box quarters, so the
-# recall that applies to them is the one measured on the same period - 35.0%, slightly worse than
-# the 37.7% over all quarters, which makes this the more conservative of the two anyway.
-sc = next(s for s in rc["scopes"] if "lock-box excluded" in s["scope"])
-RECALL = sc["recall_pct"] / 100
-MISS_RATE = {st: sc["per_stratum"][st]["miss_rate_pct"] / 100 for st in ORDER}
-print(f"recall {100*RECALL:.1f}%  stratum miss rates {MISS_RATE}")
+# Decision 126 said this run is repeated, UNLABELLED, once decision 125's worksheet is judged.
+# It has been (decisions 130/131, author spot-checked in 147), so the recall driving the implied
+# miss count now comes from that worksheet rather than the pre-119 sample's 35.0%.
+#
+# recall_final.py already restricts to pre-lock-box rows, which is exactly the scope these folds
+# need: every fold tests a pre-lock-box quarter. The recall percentage is taken from its JSON so
+# this run cannot disagree with results.json; the per-stratum miss rates are counted here, because
+# recall_final.json does not carry them.
+#
+# The recall estimate itself now has two arms, so the simulation is run under BOTH. Strict is the
+# primary target (decision 138) and carries the pre-committed reading; the umbrella construct is a
+# sensitivity, and a punishing one - it implies an order of magnitude more misses.
+RJ = pd.read_csv(REF / "recall_judged_v2.csv", keep_default_na=False)
+RJ = RJ[RJ.lockbox_quarter != "YES"].copy()
+RJ["call"] = RJ.judgement.str.strip().str.lower()
+RJ = RJ[RJ.call.isin(["yes", "no", "umbrella"])]
+RF = json.loads((REF / "recall_final.json").read_text())["arms"]
+
+PRIMARY = "strict"
+RECALL_ARMS = {}
+for arm, hit in (("strict", {"yes"}), ("strict_plus_umbrella", {"yes", "umbrella"})):
+    g = RJ.groupby("stratum").call.apply(lambda c: c.isin(hit).mean())
+    a = RF[f"as judged|{arm}"]
+    RECALL_ARMS[arm] = dict(recall=a["recall_pct"] / 100,
+                            recall_pct=a["recall_pct"],
+                            recall_ci_boot=a["recall_ci_boot"],
+                            n_judged=a["n_judged"],
+                            miss_rate={st: round(float(g.get(st, 0.0)), 4) for st in ORDER})
+    print(f"{arm:22} recall {a['recall_pct']}%  stratum miss rates "
+          f"{RECALL_ARMS[arm]['miss_rate']}")
 
 f = duckdb.connect().execute(f"select * from read_parquet('{FEAT}')").df()
 tgt = duckdb.connect().execute(f"""
@@ -98,16 +121,16 @@ COLS = [c for c in f.columns
 COLS = [c for c in COLS if f[c].nunique(dropna=False) >= 2]
 strata = strata_by_pair()
 
-PROVISIONAL = ("provisional: recall from pre-119 sample, replace after 3B "
-               "(decision 125's fresh worksheet, references/recall_judged_v2.csv)")
-
-out = {"provisional": PROVISIONAL, "rule": describe(RULE), "target": TARGET,
-       "decision": 117, "rerun_under": 126,
-       "recall_used_pct": round(100 * RECALL, 1), "recall_source": "recall_eval_rescored.json, "
-       + sc["scope"], "stratum_miss_rates_pct": {k: round(100 * v, 1) for k, v in MISS_RATE.items()},
-       "replicates": REPS, "seed": SEED,
+out = {"rule": describe(RULE), "target": TARGET, "decision": 117, "rerun_under": 126,
+       "supersedes": "the provisional run that used the pre-decision-119 recall of 35.0%; that "
+                     "figure is retired (decisions 130/131/147)",
+       "recall_source": "references/recall_judged_v2.csv, pre-lock-box rows only; recall_pct from "
+                        "references/recall_final.json",
+       "primary_arm": PRIMARY, "replicates": REPS, "seed": SEED,
        "scope_note": "evaluation only; models are NOT retrained under the simulated Y",
-       "folds": []}
+       "recall_arms": {}}
+
+sim = {ra: [] for ra in RECALL_ARMS}
 panels = []
 
 for fd in FOLDS:
@@ -129,63 +152,80 @@ for fd in FOLDS:
                                         random_state=0).fit(tr[COLS], ytr)
                      .predict_proba(te[COLS])[:, 1],
          "ror_lcl_baseline": te.ror_lcl.fillna(te.ror_lcl.min()).values}
-
-    elig = np.where((yte == 0) & te.stratum.notna().values)[0]
-    n_miss = int(round(yte.sum() * (1 / RECALL - 1)))
-    # The implied miss count can exceed the number of rows that could carry a miss. That is itself
-    # a finding - it would mean the recall estimate is inconsistent with the candidate set - so it
-    # is recorded rather than quietly clipped, and the draw is capped at what exists.
-    drawn = min(n_miss, len(elig))
-    w = te.stratum.iloc[elig].map(MISS_RATE).fillna(0).values
-    rng = np.random.default_rng(SEED)
-    arms = {}
-    for arm, probs in (("uniform", None),
-                       ("lexically_concentrated", w / w.sum() if w.sum() > 0 else None)):
-        res = {k: [] for k in S}
-        for _ in range(REPS):
-            pick = rng.choice(elig, drawn, replace=False, p=probs)
-            ysim = yte.copy(); ysim[pick] = 1
-            pv = ysim.mean()
-            for k, s in S.items():
-                res[k].append(average_precision_score(ysim, s) / pv)
-        arms[arm] = {k: dict(median_lift=round(float(np.median(v)), 2),
-                             lo=round(float(np.percentile(v, 2.5)), 2),
-                             hi=round(float(np.percentile(v, 97.5)), 2))
-                     for k, v in res.items()}
-        if arm == "uniform":
-            panels.append((fd["name"], np.array(res["logistic_l2"])))
-        else:
-            panels[-1] = (fd["name"], panels[-1][1], np.array(res["logistic_l2"]))
-
     base = {k: round(float(average_precision_score(yte, s) / prev), 2) for k, s in S.items()}
-    row = dict(name=fd["name"], test=f"{telo}-{tehi}", n_test=int(len(te)),
-               pos_test=int(yte.sum()), prevalence_test_pct=round(100 * prev, 3),
-               eligible_rows=int(len(elig)),
-               eligible_by_stratum=te.stratum.iloc[elig].value_counts().to_dict(),
-               implied_misses=n_miss, misses_drawn=drawn,
-               implied_exceeded_eligible=bool(n_miss > len(elig)),
-               simulated_prevalence_pct=round(100 * (yte.sum() + drawn) / len(te), 3),
-               measured_lift=base, arms=arms)
-    out["folds"].append(row)
+    elig = np.where((yte == 0) & te.stratum.notna().values)[0]
+
+    # The models are fitted once per fold and simulated under both recall arms: the recall figure
+    # changes the SIMULATED Y, never the scores.
+    for ra, cfg in RECALL_ARMS.items():
+        n_miss = int(round(yte.sum() * (1 / cfg["recall"] - 1)))
+        # The implied miss count can exceed the number of rows that could carry a miss. That is
+        # itself a finding - it means the recall estimate is inconsistent with the candidate set -
+        # so it is recorded rather than quietly clipped, and the draw is capped at what exists.
+        drawn = min(n_miss, len(elig))
+        w = te.stratum.iloc[elig].map(cfg["miss_rate"]).fillna(0).values
+        rng = np.random.default_rng(SEED)
+        arms, keep = {}, {}
+        for arm, probs in (("uniform", None),
+                           ("lexically_concentrated", w / w.sum() if w.sum() > 0 else None)):
+            res = {k: [] for k in S}
+            for _ in range(REPS):
+                pick = rng.choice(elig, drawn, replace=False, p=probs)
+                ysim = yte.copy(); ysim[pick] = 1
+                pv = ysim.mean()
+                for k, sc in S.items():
+                    res[k].append(average_precision_score(ysim, sc) / pv)
+            arms[arm] = {k: dict(median_lift=round(float(np.median(v)), 2),
+                                 lo=round(float(np.percentile(v, 2.5)), 2),
+                                 hi=round(float(np.percentile(v, 97.5)), 2))
+                         for k, v in res.items()}
+            keep[arm] = np.array(res["logistic_l2"])
+        sim[ra].append(dict(
+            name=fd["name"], test=f"{telo}-{tehi}", n_test=int(len(te)),
+            pos_test=int(yte.sum()), prevalence_test_pct=round(100 * prev, 3),
+            eligible_rows=int(len(elig)),
+            eligible_by_stratum=te.stratum.iloc[elig].value_counts().to_dict(),
+            implied_misses=n_miss, misses_drawn=drawn,
+            implied_exceeded_eligible=bool(n_miss > len(elig)),
+            simulated_prevalence_pct=round(100 * (yte.sum() + drawn) / len(te), 3),
+            measured_lift=base, arms=arms))
+        if ra == PRIMARY:
+            panels.append((fd["name"], keep["uniform"], keep["lexically_concentrated"]))
 
 # The pre-committed reading of decision 117(B), applied mechanically against the noise floors that
 # phase_c_splits.py measured on these same folds.
 sp = json.loads((REF / artifact("phase_c", RULE, f"_{TARGET}.json")).read_text())
 floor = {r["name"]: r["random_lift_null"]["p95"] for r in sp["folds"]}
-verdict = {}
-for r in out["folds"]:
-    fl = floor[r["name"]]
-    holds = {a: r["arms"][a]["logistic_l2"]["lo"] > fl for a in r["arms"]}
-    verdict[r["name"]] = dict(noise_floor_p95=fl, logistic_holds_under=holds,
-                              holds_under_both=all(holds.values()))
-out["pre_committed_reading"] = dict(
-    rule="the headline stands if the simulated lift's 2.5th percentile stays above the fold's "
-         "measured random-lift p95 under BOTH arms (decision 117B)",
-    by_fold=verdict, headline_stands=all(v["holds_under_both"] for v in verdict.values()))
+for ra, cfg in RECALL_ARMS.items():
+    verdict = {}
+    for r in sim[ra]:
+        fl = floor[r["name"]]
+        holds = {a: r["arms"][a]["logistic_l2"]["lo"] > fl for a in r["arms"]}
+        verdict[r["name"]] = dict(noise_floor_p95=fl, logistic_holds_under=holds,
+                                  holds_under_both=all(holds.values()))
+    out["recall_arms"][ra] = dict(
+        recall_used_pct=cfg["recall_pct"], recall_ci_boot=cfg["recall_ci_boot"],
+        n_judged=cfg["n_judged"],
+        stratum_miss_rates_pct={k: round(100 * v, 1) for k, v in cfg["miss_rate"].items()},
+        folds=sim[ra],
+        pre_committed_reading=dict(
+            rule="the headline stands if the simulated lift's 2.5th percentile stays above the "
+                 "fold's measured random-lift p95 under BOTH arms (decision 117B)",
+            by_fold=verdict,
+            headline_stands=all(v["holds_under_both"] for v in verdict.values())))
+
+# The primary arm is mirrored at the top level so readers of this file, and story_figures.py,
+# see the decision 138 target without having to know the arm names.
+pa = out["recall_arms"][PRIMARY]
+out.update({k: pa[k] for k in ("recall_used_pct", "stratum_miss_rates_pct", "folds",
+                               "pre_committed_reading")})
+
+(REF / artifact("phase_c_y_incompleteness", RULE, f"_{TARGET}.json")).write_text(
+    json.dumps(out, indent=1))
 
 fig, ax = plt.subplots(1, len(panels), figsize=(4.8 * len(panels), 4.2))
 for a, (name, uni, conc) in zip(np.atleast_1d(ax), panels):
-    r = next(x for x in out["folds"] if x["name"] == name)
+    r = next(x for x in sim[PRIMARY] if x["name"] == name)
     a.hist(uni, bins=40, alpha=.55, color="#4a6fa5", label="arm A: uniform")
     a.hist(conc, bins=40, alpha=.55, color="#c2532a", label="arm B: lexically concentrated")
     a.axvline(r["measured_lift"]["logistic_l2"], c="k", lw=1.4, label="measured (Y as built)")
@@ -193,10 +233,15 @@ for a, (name, uni, conc) in zip(np.atleast_1d(ax), panels):
     a.set_title(f"{name}: logistic lift if {r['misses_drawn']} missed positives were restored",
                 fontsize=9)
     a.set_xlabel("AUPRC / prevalence"); a.legend(fontsize=7)
-fig.suptitle("PROVISIONAL - recall from the pre-decision-119 sample; replace after the\n"
-             "decision 125 worksheet is adjudicated", fontsize=8, color="crimson", y=1.02)
+fig.suptitle(f"Recall {pa['recall_used_pct']}% (strict, decisions 130/131/147). "
+             f"Umbrella sensitivity in the JSON.", fontsize=8, y=1.02)
 plt.tight_layout()
-plt.savefig(FIG / artifact("phase_c_y_incompleteness", RULE, f"_{TARGET}.png"), dpi=150); plt.close()
+plt.savefig(FIG / artifact("phase_c_y_incompleteness", RULE, f"_{TARGET}.png"), dpi=150)
+plt.close()
 
-(REF / artifact("phase_c_y_incompleteness", RULE, f"_{TARGET}.json")).write_text(json.dumps(out, indent=1))
-print(json.dumps(out["pre_committed_reading"], indent=1))
+for ra in out["recall_arms"]:
+    v = out["recall_arms"][ra]
+    print(f"\n{ra}: recall {v['recall_used_pct']}%  headline_stands="
+          f"{v['pre_committed_reading']['headline_stands']}")
+    for n, d in v["pre_committed_reading"]["by_fold"].items():
+        print(f"   {n}: holds_under_both={d['holds_under_both']}  floor={d['noise_floor_p95']}")

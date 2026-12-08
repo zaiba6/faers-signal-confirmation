@@ -1,11 +1,16 @@
 """Build the Signal Checker prototype into one self-contained HTML page.
 
-Run: /usr/local/bin/python3 app/design/build_site.py
+Run: /usr/local/bin/python3 app/design/build_explorer_data.py   (only when the
+     cohort changes - writes explorer.json, which this script inlines)
+     /usr/local/bin/python3 app/design/build_site.py
 Out: app/design/signal_checker.html
+     app/design/signal_checker_static.html   (for the Figma importer)
+     docs/index.html                         (what GitHub Pages publishes)
 
 Embeds the real numbers so the controls work: the recall curve from the scored
-lock-box, and three drugs with their flagged effects. Nothing on the page is a
-placeholder. Self-contained, so it also feeds the Figma importer.
+lock-box, and every flagged drug-event pair in the cohort. Nothing on the page is
+a placeholder and nothing in the explorer is sampled or truncated. Self-contained,
+so it also feeds the Figma importer.
 """
 import json, math
 from pathlib import Path
@@ -13,7 +18,8 @@ from pathlib import Path
 D = Path(__file__).parent
 ROOT_REPO = D.parents[1]
 curve = json.loads((D / "lockbox_curve.json").read_text())
-drugs = json.loads((D / "drugs.json").read_text())
+# built by app/design/build_explorer_data.py straight from the cohort parquet
+X = json.loads((D / "explorer.json").read_text())
 
 HTML = """<!doctype html>
 <html lang="en">
@@ -133,7 +139,7 @@ HTML = """<!doctype html>
   .r .tk i{display:block;height:14px;border-radius:7px;background:#c9d2d9}
   .r .rt{width:88px;text-align:right;font-size:14.5px;color:var(--mute)}
   .r .st{width:136px;text-align:right;font-size:14.5px;color:var(--mute)}
-  .r .rk{width:96px;text-align:right;font-size:13px;color:var(--mute)}
+  .r .rk{width:132px;text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
   .r.yes{background:#f4fbf9}
   .r.yes .tk i{background:var(--teal)}
   .r.yes .st{color:var(--tealdeep);font-weight:650}
@@ -146,6 +152,29 @@ HTML = """<!doctype html>
   .r.gap{color:var(--mute);font-style:italic}
   .legend{display:flex;gap:22px;margin-top:18px;font-size:15px;color:var(--body)}
   .key{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:8px}
+  .tabs{display:flex;gap:8px;margin-top:26px;align-items:center;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:10px 18px;
+      font-size:15px;font-weight:650;color:var(--body);cursor:pointer;font-family:inherit}
+  .tab:hover{border-color:var(--teal);color:var(--teal)}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tabs .sp{margin-left:auto}
+  .ptools{display:flex;gap:12px;align-items:center;margin-top:28px;flex-wrap:wrap}
+  .ptools .search{flex:1;min-width:280px;border:1px solid var(--line);border-radius:13px;
+      background:var(--card);box-shadow:var(--shadow)}
+  .r.click{cursor:pointer}
+  .r.click:hover{background:var(--line2)}
+  .r.yes.click:hover{background:#eaf6f3}
+  .r .dg{flex:1;font-size:16px;font-weight:620}
+  .r .lk{cursor:pointer}
+  .r .lk:hover{color:var(--teal);text-decoration:underline}
+  .r .ar{color:var(--mute);width:16px;text-align:right;font-size:15px}
+  .more{padding:14px 22px;border-top:1px solid var(--line2);text-align:center;
+      font-size:14.5px;color:var(--mute);background:var(--paper)}
+  .more button{border:1px solid var(--line);background:var(--card);border-radius:999px;
+      padding:8px 18px;font-size:14px;font-weight:650;color:var(--body);cursor:pointer;
+      font-family:inherit;margin-left:10px}
+  .more button:hover{border-color:var(--teal);color:var(--teal)}
+  .empty{padding:34px 22px;text-align:center;color:var(--mute);font-size:15.5px}
 
   /* ── slider ─────────────────────────────────────────── */
   .sliderwrap{background:var(--card);border:1px solid var(--line);border-radius:15px;
@@ -247,35 +276,55 @@ HTML = """<!doctype html>
 <!-- ───────────────── explore ───────────────── -->
 <section id="explore">
   <div class="eyebrow">Explore</div>
-  <h2>Look up a drug</h2>
-  <p class="sub">1,755 drugs and 22,733 drug–effect pairs. Pick one to see its flagged effects,
-    strongest signal first. Green means the FDA did later write it into the
-    label.<button class="i" onclick="pop('p4')">i</button></p>
-  <div class="pop" id="p4"><b>Which effects are shown?</b> Some drugs are flagged for hundreds. The list shows
-    each drug's fifteen strongest signals — where a reviewer would start — <b>plus every effect that did
-    reach the label</b>, however weak its signal was. Those carry their true rank on the right, and they
-    are often a long way down. Hiding them would have flattered the signal statistic.</div>
+  <h2>Browse every flagged pair</h2>
+  <p class="sub">All __NPAIRS__ flagged drug–effect pairs: __NDRUGS__ drugs, __NEVENTS__ effects,
+    __NPOS__ of which the FDA later wrote into a label. Start from a drug, from an effect, or from the
+    pairs themselves — and click any row to follow it the other
+    way.<button class="i" onclick="pop('p4')">i</button></p>
+  <div class="pop" id="p4"><b>What a row is.</b> One drug, one effect, and the quarter the pair first
+    crossed the flagging rule — at least three reports with the lower end of its reporting-odds interval
+    above 1. <b>Green</b> means a safety labelling change named that effect for that drug within the next
+    three years. In the drug and effect views the bar is the strength of the signal at flagging; the rank
+    beside every row is where it sits when the signal statistic alone does the ordering. Those ranks
+    are the thing to look at: the confirmed ones are often a long way down.</div>
 
-  <div class="explorer">
+  <div class="tabs" id="xtabs">
+    <button class="tab on" data-mode="drug">By drug</button>
+    <button class="tab" data-mode="event">By effect</button>
+    <button class="tab" data-mode="pair">All pairs</button>
+    <span class="sp"></span>
+    <button class="ft on" data-filt="all">Everything</button>
+    <button class="ft" data-filt="conf">Only label changes</button>
+  </div>
+
+  <div class="explorer" id="pane_browse">
     <aside class="side">
       <div class="search"><span class="mg">&#9906;</span>
-        <input id="q" placeholder="Search 1,755 drugs…" oninput="renderList()"></div>
-      <div class="filters">
-        <button class="ft on" id="f_all" onclick="setF('all')">All drugs</button>
-        <button class="ft" id="f_conf" onclick="setF('conf')">Only with a label change</button>
-      </div>
+        <input id="q" placeholder="Search drugs&hellip;"></div>
       <div class="druglist" id="druglist"></div>
       <div class="count" id="count"></div>
     </aside>
 
     <div>
-      <div class="dhead"><h3 id="dname">—</h3><span class="m" id="dmeta"></span>
+      <div class="dhead"><h3 id="dname">&mdash;</h3><span class="m" id="dmeta"></span>
         <span class="sortby">
-          <button class="ft on" id="s_conf" onclick="setSort('conf')">Label changes first</button>
-          <button class="ft" id="s_sig" onclick="setSort('sig')">Signal strength</button>
+          <button class="ft on" data-sort="conf">Label changes first</button>
+          <button class="ft" data-sort="sig">Signal strength</button>
         </span></div>
       <div class="list" id="list"></div>
     </div>
+  </div>
+
+  <div id="pane_pairs" style="display:none">
+    <div class="ptools">
+      <div class="search"><span class="mg">&#9906;</span>
+        <input id="pq" placeholder="Search any drug or effect&hellip;"></div>
+      <button class="ft on" data-sort="conf">Label changes first</button>
+      <button class="ft" data-sort="sig">Signal strength</button>
+    </div>
+    <div class="dhead" style="margin-top:20px"><h3 id="pname">All flagged pairs</h3>
+      <span class="m" id="pmeta"></span></div>
+    <div class="list" id="plist"></div>
   </div>
 
   <div class="legend">
@@ -285,8 +334,8 @@ HTML = """<!doctype html>
   </div>
 
   <div class="banner" style="background:var(--tealsoft);border-color:#cde6e0;color:#1d4d46">
-    <b>Look at the last column.</b> With the label changes pulled to the top, their place in the
-    signal ordering is the thing worth seeing — often a long way down. If signal strength alone told
+    <b>Look at the rank column.</b> With the label changes pulled to the top, their place in the
+    signal ordering is the thing worth seeing &mdash; often a long way down. If signal strength alone told
     you what mattered, there would be no project here.</div>
 </section>
 
@@ -303,8 +352,8 @@ HTML = """<!doctype html>
   <div class="grid g2">
     <div class="card"><div class="num">1 in 530</div>
       <div class="cap">hit rate if you read flagged signals in any old order</div></div>
-    <div class="card tealish"><div class="num">5× better</div>
-      <div class="cap">real ones pushed much higher once the model sorts them</div></div>
+    <div class="card tealish"><div class="num">4.8× better</div>
+      <div class="cap">real ones pushed much higher once the model sorts them<br><span style="font-size:14px;color:var(--mute)">lift 4.84, 95% CI 2.62 to 8.37</span></div></div>
   </div>
 
   <div class="sliderwrap">
@@ -408,8 +457,7 @@ HTML = """<!doctype html>
 </main>
 
 <script>
-const CURVE = __CURVE__, DATA = __DRUGS__, TOTPOS = __POS__, N = __N__;
-const DRUGS = DATA.drugs, META = DATA.meta;
+const CURVE = __CURVE__, X = __EXPLORER__, TOTPOS = __POS__, N = __N__;
 
 function pop(id){ document.getElementById(id).classList.toggle('open'); }
 
@@ -430,65 +478,196 @@ function upd(){
   el.style.background = `linear-gradient(90deg,var(--teal) 0%,var(--teal) ${pct}%,var(--line) ${pct}%,var(--line) 100%)`;
 }
 
-let filt = 'all', sort = 'conf', sel = null;
+// ── explorer ────────────────────────────────────────────────────────────────
+// X.pairs is every flagged pair, already ordered by signal strength (ror_lcl)
+// descending, so a pair's position inside a drug's or an effect's index IS its
+// rank by signal. Nothing here is truncated.
+const XD = X.drugs, XE = X.events, XQ = X.quarters, XP = X.pairs;
+const XDL = XD.map(n => n.toLowerCase()), XEL = XE.map(n => n.toLowerCase());
 
-function setSort(v){
-  sort = v;
-  document.getElementById('s_conf').classList.toggle('on', v === 'conf');
-  document.getElementById('s_sig').classList.toggle('on', v === 'sig');
-  if (sel) draw(sel);
+const byDrug = XD.map(() => []), byEvent = XE.map(() => []);
+const confDrug = new Int32Array(XD.length), confEvent = new Int32Array(XE.length);
+const confIdx = [];
+for (let i = 0; i < XP.length; i++){
+  const p = XP[i];
+  byDrug[p[0]].push(i); byEvent[p[1]].push(i);
+  if (p[5]){ confDrug[p[0]]++; confEvent[p[1]]++; confIdx.push(i); }
 }
-const NAMES = Object.keys(DRUGS);
+const rankD = new Int32Array(XP.length), rankE = new Int32Array(XP.length);
+byDrug.forEach(ix => ix.forEach((i, k) => rankD[i] = k + 1));
+byEvent.forEach(ix => ix.forEach((i, k) => rankE[i] = k + 1));
+const nConfDrug = confDrug.filter(c => c).length, nConfEvent = confEvent.filter(c => c).length;
 
-function setF(f){
-  filt = f;
-  document.getElementById('f_all').classList.toggle('on', f === 'all');
-  document.getElementById('f_conf').classList.toggle('on', f === 'conf');
-  renderList();
+let mode = 'drug', filt = 'all', sort = 'conf';
+let selD = 0, selE = 0, shown = 150, pshown = 150;
+const PAGE = 150;
+const $ = id => document.getElementById(id);
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const n0 = v => v.toLocaleString();
+
+// confirmed first, then the rest — both already in signal order, so this is a
+// stable partition rather than a sort of a quarter-million rows.
+function order(ix){
+  if (sort !== 'conf') return ix;
+  const a = [], b = [];
+  for (const i of ix) (XP[i][5] ? a : b).push(i);
+  return a.concat(b);
 }
 
-function renderList(){
-  const q = document.getElementById('q').value.trim().toLowerCase();
-  const hits = NAMES.filter(n =>
-    (filt === 'all' || META[n][1] > 0) && (!q || n.toLowerCase().includes(q)));
-  document.getElementById('count').textContent =
-    hits.length.toLocaleString() + ' of ' + NAMES.length.toLocaleString() + ' drugs';
-  document.getElementById('druglist').innerHTML = hits.slice(0, 400).map(n => {
-    const [tot, conf] = META[n];
-    return `<div class="dl ${n === sel ? 'on' : ''}" onclick="draw(${JSON.stringify(n)})">
-      <div class="dn">${n}</div>
-      <div class="dc">${tot} flagged</div>
-      ${conf ? `<span class="badge">${conf}</span>` : ''}</div>`;
-  }).join('') || '<div class="count">nothing matches</div>';
+function rowHTML(i, kind, mx){
+  const p = XP[i];
+  const name = kind === 'event' ? XE[p[1]] : XD[p[0]];
+  const w = Math.max(4, 100 * Math.log10(p[3] + 1) / mx);
+  const rk = kind === 'event' ? rankD[i] : rankE[i];
+  const of = kind === 'event' ? 'for this drug' : 'for this effect';
+  const to = kind === 'event' ? `data-event="${p[1]}"` : `data-drug="${p[0]}"`;
+  return `<div class="r click ${p[5] ? 'yes' : ''}" ${to}>
+    <div class="nm">${esc(name)}</div>
+    <div class="tk"><i style="width:${w}%"></i></div>
+    <div class="rt">${p[2]} reports</div>
+    <div class="st">${p[5] ? 'label changed' : '&mdash;'}</div>
+    <div class="rk">#${rk} ${of}</div></div>`;
 }
 
-function draw(name){
-  sel = name;
-  let rows = DRUGS[name].slice();
-  if (sort === 'conf') rows.sort((a, b) => (b[4] - a[4]) || (a[5] - b[5]));
-  const max = Math.max(...rows.map(r => Math.log10(r[2]+1)));
-  const [tot, conf] = META[name];
-  document.getElementById('dname').textContent = name;
-  document.getElementById('dmeta').textContent =
-    `${tot} effects flagged · ${conf} later reached the label` +
-    (tot > rows.length ? ` · showing ${rows.length}: the 15 strongest plus every label change`
-                       : '');
-  document.getElementById('list').innerHTML = rows.map(r => {
-    const w = Math.max(4, 100*Math.log10(r[2]+1)/max);
-    return `<div class="r ${r[4] ? 'yes' : ''}">
-      <div class="nm">${r[0]}</div>
-      <div class="tk"><i style="width:${w}%"></i></div>
-      <div class="rt">${r[1]} reports</div>
-      <div class="st">${r[4] ? 'label changed' : '—'}</div>
-      <div class="rk">#${r[5]} by signal</div></div>`;
+function renderSide(){
+  const names = mode === 'drug' ? XD : XE;
+  const low = mode === 'drug' ? XDL : XEL;
+  const idx = mode === 'drug' ? byDrug : byEvent;
+  const cf = mode === 'drug' ? confDrug : confEvent;
+  const sel = mode === 'drug' ? selD : selE;
+  const q = $('q').value.trim().toLowerCase();
+  const hits = [];
+  for (let i = 0; i < names.length; i++){
+    if (filt === 'conf' && !cf[i]) continue;
+    if (q && !low[i].includes(q)) continue;
+    hits.push(i);
+  }
+  hits.sort((a, b) => (cf[b] - cf[a]) || (idx[b].length - idx[a].length)
+                      || (names[a] < names[b] ? -1 : 1));
+  const word = mode === 'drug' ? 'drugs' : 'effects';
+  const conf = filt === 'conf';
+  const pool = conf ? (mode === 'drug' ? nConfDrug : nConfEvent) : names.length;
+  $('count').textContent = (hits.length === pool ? n0(pool) : `${n0(hits.length)} of ${n0(pool)}`)
+    + ` ${word}` + (conf ? ' with a label change' : '');
+  $('druglist').innerHTML = hits.slice(0, 400).map(i => {
+    const n = conf ? cf[i] : idx[i].length;
+    return `<div class="dl ${i === sel ? 'on' : ''}" ${mode === 'drug'
+      ? `data-drug="${i}"` : `data-event="${i}"`}>
+      <div class="dn">${esc(names[i])}</div>
+      <div class="dc">${n0(n)} ${conf ? 'label changes' : 'flagged'}</div>
+      ${cf[i] && !conf ? `<span class="badge">${cf[i]}</span>` : ''}</div>`;
+  }).join('') || '<div class="empty">nothing matches</div>';
+  if (hits.length > 400)
+    $('druglist').innerHTML += `<div class="empty">400 shown &mdash; keep typing to narrow it</div>`;
+}
+
+function renderDetail(){
+  const isDrug = mode === 'drug';
+  const names = isDrug ? XD : XE;
+  const sel = isDrug ? selD : selE;
+  let ix = (isDrug ? byDrug : byEvent)[sel];
+  const tot = ix.length, cf = (isDrug ? confDrug : confEvent)[sel];
+  if (filt === 'conf') ix = ix.filter(i => XP[i][5]);
+  ix = order(ix);
+  $('dname').textContent = names[sel];
+  $('dmeta').innerHTML = isDrug
+    ? `${n0(tot)} effects flagged &middot; ${cf} later reached the label`
+    : `flagged for ${n0(tot)} drugs &middot; ${cf} later reached a label`;
+  if (!ix.length){ $('list').innerHTML = '<div class="empty">no label changes here</div>'; return; }
+  const page = ix.slice(0, shown);
+  const mx = Math.max(...page.map(i => Math.log10(XP[i][3] + 1)));
+  const kind = isDrug ? 'event' : 'drug';
+  let html = page.map(i => rowHTML(i, kind, mx)).join('');
+  if (ix.length > page.length)
+    html += `<div class="more">showing ${n0(page.length)} of ${n0(ix.length)}
+      <button data-page="browse">Show ${n0(Math.min(PAGE, ix.length - page.length))} more</button></div>`;
+  $('list').innerHTML = html;
+}
+
+function pairIdx(){
+  const q = $('pq').value.trim().toLowerCase();
+  const src = filt === 'conf' ? confIdx : null;
+  const n = src ? src.length : XP.length;
+  const out = [];
+  for (let k = 0; k < n; k++){
+    const i = src ? src[k] : k;
+    if (q){ const p = XP[i]; if (!XDL[p[0]].includes(q) && !XEL[p[1]].includes(q)) continue; }
+    out.push(i);
+  }
+  return order(out);
+}
+
+function renderPairs(){
+  const ix = pairIdx();
+  $('pmeta').innerHTML = `${n0(ix.length)} pairs &middot; `
+    + `${n0(ix.reduce((a, i) => a + XP[i][5], 0))} reached a label`;
+  if (!ix.length){ $('plist').innerHTML = '<div class="empty">nothing matches</div>'; return; }
+  const page = ix.slice(0, pshown);
+  let html = page.map(i => {
+    const p = XP[i];
+    return `<div class="r ${p[5] ? 'yes' : ''}">
+      <div class="dg lk" data-drug="${p[0]}">${esc(XD[p[0]])}</div>
+      <div class="ar">&rarr;</div>
+      <div class="dg lk" data-event="${p[1]}">${esc(XE[p[1]])}</div>
+      <div class="rt">${p[2]} reports</div>
+      <div class="rt">${XQ[p[4]]}</div>
+      <div class="rk">#${n0(i + 1)} by signal</div>
+      <div class="st">${p[5] ? 'label changed' : '&mdash;'}</div></div>`;
   }).join('');
-  renderList();
+  if (ix.length > page.length)
+    html += `<div class="more">showing ${n0(page.length)} of ${n0(ix.length)}
+      <button data-page="pairs">Show ${n0(Math.min(PAGE, ix.length - page.length))} more</button></div>`;
+  $('plist').innerHTML = html;
 }
 
-setF('all');
+function render(){
+  const pair = mode === 'pair';
+  $('pane_browse').style.display = pair ? 'none' : '';
+  $('pane_pairs').style.display = pair ? '' : 'none';
+  document.querySelectorAll('#xtabs .tab').forEach(b =>
+    b.classList.toggle('on', b.dataset.mode === mode));
+  document.querySelectorAll('[data-filt]').forEach(b =>
+    b.classList.toggle('on', b.dataset.filt === filt));
+  document.querySelectorAll('[data-sort]').forEach(b =>
+    b.classList.toggle('on', b.dataset.sort === sort));
+  if (pair){ renderPairs(); return; }
+  $('q').placeholder = mode === 'drug' ? 'Search drugs\u2026' : 'Search effects\u2026';
+  renderSide();
+  renderDetail();
+}
+
+// following a row across to the other list drops the search box's text, because that
+// text was typed against the list you are leaving; picking inside the list keeps it.
+function goDrug(i){ if (mode !== 'drug') $('q').value = ''; selD = i; mode = 'drug'; shown = PAGE; render(); }
+function goEvent(i){ if (mode !== 'event') $('q').value = ''; selE = i; mode = 'event'; shown = PAGE; render(); }
+
+document.getElementById('explore').addEventListener('click', e => {
+  const t = e.target;
+  const tab = t.closest('[data-mode]');
+  if (tab){ mode = tab.dataset.mode; shown = PAGE; pshown = PAGE; render(); return; }
+  const f = t.closest('[data-filt]');
+  if (f){ filt = f.dataset.filt; shown = PAGE; pshown = PAGE; render(); return; }
+  const so = t.closest('[data-sort]');
+  if (so){ sort = so.dataset.sort; shown = PAGE; pshown = PAGE; render(); return; }
+  const pg = t.closest('[data-page]');
+  if (pg){ if (pg.dataset.page === 'pairs') pshown += PAGE; else shown += PAGE; render(); return; }
+  // no element carrying one of these ever contains an element carrying the other,
+  // so at most one of the two lookups can hit.
+  const ev = t.closest('[data-event]');
+  if (ev){ goEvent(+ev.dataset.event); return; }
+  const dg = t.closest('[data-drug]');
+  if (dg){ goDrug(+dg.dataset.drug); return; }
+});
+$('q').addEventListener('input', () => { renderSide(); });
+$('pq').addEventListener('input', () => { pshown = PAGE; renderPairs(); });
+
 // Open on a drug small enough to see whole: every flagged effect fits on one screen,
 // and the ones that reached the label are plainly not the strongest.
-draw(NAMES.find(n => META[n][0] <= 14 && META[n][1] >= 4) || NAMES[0]);
+selD = XD.findIndex((n, i) => byDrug[i].length <= 14 && confDrug[i] >= 4);
+if (selD < 0) selD = 0;
+selE = XE.indexOf('Hypersensitivity');
+if (selE < 0) selE = 0;
+render();
 upd();
 
 const secs = [...document.querySelectorAll('section')];
@@ -512,50 +691,58 @@ chart = "\n    ".join(
     f'<div class="cb"><span>{r}</span><i class="{"hi" if y in ("2022","2023") else ""}" '
     f'style="height:{100*n/mx:.0f}%"></i><b>{y}</b></div>' for y, n, r in YEARS)
 
-pairs_shown = sum(len(v) for v in drugs["drugs"].values())
+n_pairs, n_drugs, n_events = len(X["pairs"]), len(X["drugs"]), len(X["events"])
+n_pos = sum(p[5] for p in X["pairs"])
 
 # default slider position = the stop nearest 100
 kdef = min(range(len(curve["curve"])), key=lambda i: abs(curve["curve"][i][0] - 100))
 
 out = (HTML.replace("__CHART__", chart)
            .replace("__CURVE__", json.dumps(curve["curve"]))
-           .replace("__DRUGS__", json.dumps(drugs))
+           .replace("__EXPLORER__", json.dumps(X, separators=(",", ":")))
            .replace("__POS__", str(curve["pos"])).replace("__N__", str(curve["n"]))
-           .replace("__KMAX__", str(len(curve["curve"]) - 1)).replace("__KDEF__", str(kdef)))
+           .replace("__KMAX__", str(len(curve["curve"]) - 1)).replace("__KDEF__", str(kdef))
+           .replace("__NPAIRS__", f"{n_pairs:,}").replace("__NDRUGS__", f"{n_drugs:,}")
+           .replace("__NEVENTS__", f"{n_events:,}").replace("__NPOS__", f"{n_pos:,}"))
 (D / "signal_checker.html").write_text(out)
 print(f"wrote app/design/signal_checker.html  ({len(out):,} bytes, "
-      f"{len(drugs['drugs']):,} drugs / {pairs_shown:,} pairs, "
+      f"{n_drugs:,} drugs / {n_events:,} effects / {n_pairs:,} pairs / {n_pos:,} confirmed, "
       f"{len(curve['curve'])} slider stops)")
 
 # A second copy with the JavaScript-driven parts already filled in. The Figma importer
 # serializes the document, so anything a script writes at runtime would arrive empty.
-first = next((n for n, m in drugs["meta"].items() if m[0] <= 14 and m[1] >= 4),
-             list(drugs["drugs"])[0])
-rows = sorted(drugs["drugs"][first], key=lambda r: (-r[4], r[5]))
-tot, conf = drugs["meta"][first]
-mxl = max(math.log10(r[2] + 1) for r in rows)
+by_drug, conf_drug = {}, {}
+for p in X["pairs"]:                       # payload is already signal-strength ordered
+    by_drug.setdefault(p[0], []).append(p)
+    conf_drug[p[0]] = conf_drug.get(p[0], 0) + p[5]
+first = next(i for i in by_drug if len(by_drug[i]) <= 14 and conf_drug.get(i, 0) >= 4)
+rows = [(p, k + 1) for k, p in enumerate(by_drug[first])]
+rows.sort(key=lambda t: (-t[0][5], t[1]))
+tot, conf = len(by_drug[first]), conf_drug[first]
+mxl = max(math.log10(p[3] + 1) for p, _ in rows)
 listhtml = "".join(
-    f'<div class="r {"yes" if r[4] else ""}"><div class="nm">{r[0]}</div>'
-    f'<div class="tk"><i style="width:{max(4, 100*math.log10(r[2]+1)/mxl):.0f}%"></i></div>'
-    f'<div class="rt">{r[1]} reports</div>'
-    f'<div class="st">{"label changed" if r[4] else "—"}</div>'
-    f'<div class="rk">#{r[5]} by signal</div></div>'
-    for r in rows)
+    f'<div class="r click {"yes" if p[5] else ""}"><div class="nm">{X["events"][p[1]]}</div>'
+    f'<div class="tk"><i style="width:{max(4, 100*math.log10(p[3]+1)/mxl):.0f}%"></i></div>'
+    f'<div class="rt">{p[2]} reports</div>'
+    f'<div class="st">{"label changed" if p[5] else "&mdash;"}</div>'
+    f'<div class="rk">#{rk} for this drug</div></div>'
+    for p, rk in rows)
+side = sorted(by_drug, key=lambda i: (-conf_drug.get(i, 0), -len(by_drug[i])))[:12]
 sidehtml = "".join(
-    f'<div class="dl {"on" if n == first else ""}"><div class="dn">{n}</div>'
-    f'<div class="dc">{drugs["meta"][n][0]} flagged</div>'
-    + (f'<span class="badge">{drugs["meta"][n][1]}</span>' if drugs["meta"][n][1] else "")
-    + "</div>" for n in list(drugs["drugs"])[:12])
+    f'<div class="dl {"on" if i == first else ""}"><div class="dn">{X["drugs"][i]}</div>'
+    f'<div class="dc">{len(by_drug[i]):,} flagged</div>'
+    + (f'<span class="badge">{conf_drug[i]}</span>' if conf_drug.get(i) else "")
+    + "</div>" for i in side)
 static = (out.replace('<div class="list" id="list"></div>',
                       f'<div class="list" id="list">{listhtml}</div>')
              .replace('<div class="druglist" id="druglist"></div>',
                       f'<div class="druglist" id="druglist">{sidehtml}</div>')
              .replace('<div class="count" id="count"></div>',
-                      f'<div class="count" id="count">{len(drugs["drugs"]):,} drugs</div>')
-             .replace('<h3 id="dname">—</h3>', f'<h3 id="dname">{first}</h3>')
+                      f'<div class="count" id="count">{n_drugs:,} of {n_drugs:,} drugs</div>')
+             .replace('<h3 id="dname">&mdash;</h3>', f'<h3 id="dname">{X["drugs"][first]}</h3>')
              .replace('<span class="m" id="dmeta"></span>',
-                      f'<span class="m" id="dmeta">{tot} effects flagged · {conf} later reached '
-                      f'the label</span>'))
+                      f'<span class="m" id="dmeta">{tot} effects flagged &middot; {conf} later '
+                      f'reached the label</span>'))
 (D / "signal_checker_static.html").write_text(static)
 print("wrote app/design/signal_checker_static.html (for the Figma importer)")
 

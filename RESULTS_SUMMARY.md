@@ -54,13 +54,22 @@ Measured random-scoring noise floor p95 = 1.63.
 The event matcher under-counts confirmations. Against the primary **strict** target (the label
 names the event, decision 138) measured recall is **66.7%**, but on two judged rows of 78, with a
 bootstrap interval of 44.5–100.0 — which decision 133 describes in prose as *too few confirmed
-events to estimate*. A broader umbrella construct would imply 8.4%.
+events to estimate*. A broader umbrella construct would imply 8.6%.
 
 What that costs depends on an assumption nothing here can test (decisions 136, 137). If the missed
 confirmations are unrelated to what the model thinks, fold 1's AUROC falls from 0.706 to 0.628 at
 66.7% recall and to 0.49 further down the range. If they look to the model like the confirmations
 it can see, AUROC is flat at 0.702–0.707 across the whole range and only lift falls. Both are
 reported as the bracket they are.
+
+The same question asked of **lift**, across all three development windows, was re-run on the
+adjudicated recall (decision 150; the earlier run used the retired 35.0% figure). At 66.7% recall
+the implied misses fall from 171/117/80 to 46/31/21 per window, and the simulated lift's 2.5th
+percentile clears the window's own noise floor on **two windows of three** — 2.48 vs 1.37 and 2.04
+vs 1.55, against 1.43 vs 1.59 on the third. **The pre-committed reading of decision 117(B) asks for
+all three, so it is still not met**, and under the umbrella construct's 8.6% recall the result
+fails on all three. The direction of travel is better than the provisional run showed; the bar it
+was measured against has not moved.
 
 **The recall judgements are AI-made and now partly author-verified** (decisions 130, 131, 147).
 Decision 130's blank is filled: on 2026-12-01 the author blind-checked a purposive 20 of the 90

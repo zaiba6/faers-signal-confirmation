@@ -15,6 +15,24 @@ semantically valid, not on whether the labelling change was new.
 EXACT for that window. The interval applies only to generalising the matcher's
 behaviour to other windows (decision 143).
 
+## Two splits that are easy to conflate
+
+The table above is computed on all 52. "Change genuinely added it" (40) and
+"Baseline leakage" (10) are SEPARATE columns of the worksheet, not complements,
+and neither is restricted to the real matches:
+
+| | count |
+|---|---|
+| Real match AND the change added the effect | 38 |
+| Real match, change did not add it, effect already on the label | 8 |
+| Real match, change did not add it, effect not previously on the label (ids 3, 9) | 2 |
+| False positive | 4 |
+
+So 40/52 counts two false-positive rows whose change did add *something*, and
+the 10-row leakage figure counts two false positives as well. On the real
+matches alone the split is 38 + 10. Quoting "38" and "40/52" side by side is
+not a contradiction, but either one needs its base stated.
+
 ## The four false positives
 
 - **TALAZOPARIB TOSYLATE + TRANSFUSION** (id 2) - Author: transfusion is a PROCEDURE triggered by anaemia, not an adverse event. Same bucket as stem cell transplant in id 10.

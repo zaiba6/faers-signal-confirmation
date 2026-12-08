@@ -219,8 +219,8 @@
 <!-- ───────────────── overview ───────────────── -->
 <section id="top">
   <div class="eyebrow">FDA adverse event reports, 2016–2023</div>
-  <h1>When a side effect starts<br>showing up, does the label<br>ever catch up?</h1>
-  <p class="lede">Some drug and side-effect pairs get flagged because they appear together far more
+  <h1>When an adverse event starts<br>showing up, does the label<br>ever catch up?</h1>
+  <p class="lede">Some drug and event pairs get flagged because they appear together far more
     often than chance would explain. Only a few ever lead the FDA to change the drug's label.
     This tool tries to tell which.</p>
 
@@ -270,18 +270,18 @@
 <section id="explore">
   <div class="eyebrow">Explore</div>
   <h2>Browse every flagged pair</h2>
-  <p class="sub">All 241,427 flagged drug–effect pairs: 1,755 drugs, 13,494 effects,
-    964 of which the FDA later wrote into a label. Start from a drug, from an effect, or from the
+  <p class="sub">All 241,427 flagged drug–event pairs: 1,755 drugs, 13,494 events,
+    964 of which the FDA later wrote into a label. Start from a drug, from an event, or from the
     pairs themselves. Click any row to follow it the other way.<button class="i" onclick="pop('p4')">i</button></p>
-  <div class="pop" id="p4"><b>What a row is.</b> One drug, one effect, and the quarter the pair first
+  <div class="pop" id="p4"><b>What a row is.</b> One drug, one event, and the quarter the pair first
     crossed the flagging rule. That rule is three reports or more, with the lower end of the reporting-odds
-    interval above 1. <b>Green</b> means a safety labelling change named that effect for that drug within the next
-    three years. In the drug and effect views, the bar is the strength of the signal at flagging. The rank beside each row is where it sits when the signal statistic alone does the ordering. Those ranks
+    interval above 1. <b>Green</b> means a safety labelling change named that event for that drug within the next
+    three years. In the drug and event views, the bar is the strength of the signal at flagging. The rank beside each row is where it sits when the signal statistic alone does the ordering. Those ranks
     are the thing to look at: the confirmed ones are often a long way down.</div>
 
   <div class="tabs" id="xtabs">
     <button class="tab on" data-mode="drug">By drug</button>
-    <button class="tab" data-mode="event">By effect</button>
+    <button class="tab" data-mode="event">By event</button>
     <button class="tab" data-mode="pair">All pairs</button>
     <span class="sp"></span>
     <button class="ft on" data-filt="all">Everything</button>
@@ -297,7 +297,7 @@
     </aside>
 
     <div>
-      <div class="dhead"><h3 id="dname">Prednisolone Acetate / Sulfacetamide Sodium</h3><span class="m" id="dmeta">12 effects flagged &middot; 5 later reached the label</span>
+      <div class="dhead"><h3 id="dname">Prednisolone Acetate / Sulfacetamide Sodium</h3><span class="m" id="dmeta">12 events flagged &middot; 5 later reached the label</span>
         <span class="sortby" id="bsortby"></span></div>
       <div class="list" id="list"><div class="r click yes"><div class="nm">Eye Pruritus</div><div class="tk"><i style="width:74%"></i></div><div class="rt">7 reports</div><div class="st">label changed</div><div class="rk">#5 for this drug</div></div><div class="r click yes"><div class="nm">Eye Irritation</div><div class="tk"><i style="width:68%"></i></div><div class="rt">9 reports</div><div class="st">label changed</div><div class="rk">#7 for this drug</div></div><div class="r click yes"><div class="nm">Eye Discharge</div><div class="tk"><i style="width:67%"></i></div><div class="rt">3 reports</div><div class="st">label changed</div><div class="rk">#8 for this drug</div></div><div class="r click yes"><div class="nm">Eye Pain</div><div class="tk"><i style="width:66%"></i></div><div class="rt">8 reports</div><div class="st">label changed</div><div class="rk">#9 for this drug</div></div><div class="r click yes"><div class="nm">Ocular Hyperaemia</div><div class="tk"><i style="width:52%"></i></div><div class="rt">4 reports</div><div class="st">label changed</div><div class="rk">#10 for this drug</div></div><div class="r click "><div class="nm">Foreign Body In Eye</div><div class="tk"><i style="width:100%"></i></div><div class="rt">3 reports</div><div class="st">&mdash;</div><div class="rk">#1 for this drug</div></div><div class="r click "><div class="nm">Ocular Discomfort</div><div class="tk"><i style="width:83%"></i></div><div class="rt">6 reports</div><div class="st">&mdash;</div><div class="rk">#2 for this drug</div></div><div class="r click "><div class="nm">Erythema Of Eyelid</div><div class="tk"><i style="width:78%"></i></div><div class="rt">3 reports</div><div class="st">&mdash;</div><div class="rk">#3 for this drug</div></div><div class="r click "><div class="nm">Eye Swelling</div><div class="tk"><i style="width:75%"></i></div><div class="rt">10 reports</div><div class="st">&mdash;</div><div class="rk">#4 for this drug</div></div><div class="r click "><div class="nm">Foreign Body Sensation In Eyes</div><div class="tk"><i style="width:71%"></i></div><div class="rt">3 reports</div><div class="st">&mdash;</div><div class="rk">#6 for this drug</div></div><div class="r click "><div class="nm">Vision Blurred</div><div class="tk"><i style="width:39%"></i></div><div class="rt">5 reports</div><div class="st">&mdash;</div><div class="rk">#11 for this drug</div></div><div class="r click "><div class="nm">Inappropriate Schedule Of Drug Administration</div><div class="tk"><i style="width:21%"></i></div><div class="rt">3 reports</div><div class="st">&mdash;</div><div class="rk">#12 for this drug</div></div></div>
     </div>
@@ -306,7 +306,7 @@
   <div id="pane_pairs" style="display:none">
     <div class="ptools">
       <div class="search"><span class="mg">&#9906;</span>
-        <input id="pq" placeholder="Search any drug or effect&hellip;"></div>
+        <input id="pq" placeholder="Search any drug or event&hellip;"></div>
       <span class="sortby" id="psortby"></span>
     </div>
     <div class="dhead" style="margin-top:20px"><h3 id="pname">All flagged pairs</h3>
@@ -407,9 +407,9 @@
         anticipated from report data. It has not been validated for any clinical or regulatory use.</div></div>
 
     <div class="li"><h3>“No label change” doesn't mean safe<button class="i" onclick="pop('l2')">i</button></h3>
-      <p>It means the FDA didn't update that label within three years. Plenty of real effects never do.</p>
+      <p>It means the FDA didn't update that label within three years. Plenty of real events never do.</p>
       <div class="pop" id="l2">So the thing being predicted is a regulatory action, not a biological fact.
-        A pair the tool ranks low may still be a genuine side effect that simply never reached a label.</div></div>
+        A pair the tool ranks low may still be a genuine adverse event that never reached a label.</div></div>
 
     <div class="li"><h3>Reports are voluntary and uneven<button class="i" onclick="pop('l3')">i</button></h3>
       <p>News coverage, lawsuits and reminders all move report counts, and none of that is about the drug.</p>
@@ -417,7 +417,7 @@
       observations, and they make the signal look stronger than it is.</div></div>
 
     <div class="li"><h3>Finding the label changes is imperfect<button class="i" onclick="pop('l4')">i</button></h3>
-      <p>A change is spotted when the label names the side effect. Worded differently, it gets missed. That is roughly one in three.</p>
+      <p>A change is spotted when the label names the event. Worded differently, it gets missed. That is roughly one in three.</p>
       <div class="pop" id="l4">Two numbers, and only one of them is solid. When the matcher does fire it is usually right. All 52 confirmations in the held-out window were checked by
       hand, one at a time, and 48 hold up, about 92%. What it MISSES is the weak number, roughly one in
       three. That rests on a small sample first judged by an AI pass. Twenty of those rows have since been
@@ -425,11 +425,11 @@
       conclusive. Seventy rows are still AI-only, and the whole estimate turns on two confirmed misses. It is labelled that way
         everywhere it appears.</div></div>
 
-    <div class="li"><h3>Some “new” effects were already on the label<button class="i" onclick="pop('l6')">i</button></h3>
+    <div class="li"><h3>Some “new” events were already on the label<button class="i" onclick="pop('l6')">i</button></h3>
       <p>The check for what a label already said reads one product per ingredient. On 19 of the 52 that was a
       different product, sometimes a different route.</p>
       <div class="pop" id="l6">An eye drop was checked against an oral tablet's label, an IV sedative against
-        a sublingual film's. So a pair whose effect was already documented can still enter the list and be
+        a sublingual film's. So a pair whose event was already documented can still enter the list and be
         counted as newly confirmed. Of the 52, 10 turned out to be already labelled before the flag. That is a floor, not a count, because
         nothing in the data marks the rest.</div></div>
 
@@ -468,7 +468,7 @@ function upd(){
 
 // ── explorer ────────────────────────────────────────────────────────────────
 // X.pairs is every flagged pair, already ordered by signal strength (ror_lcl)
-// descending, so a pair's position inside a drug's or an effect's index IS its
+// descending, so a pair's position inside a drug's or an event's index IS its
 // rank by signal. Nothing here is truncated.
 const XD = X.drugs, XE = X.events, XQ = X.quarters, XP = X.pairs;
 const XDL = XD.map(n => n.toLowerCase()), XEL = XE.map(n => n.toLowerCase());
@@ -494,9 +494,9 @@ const MAXKEYS = 3;
 let bsort = [{k: 'outcome', d: -1}], psort = [{k: 'outcome', d: -1}];
 let selD = 0, selE = 0, shown = 20, pshown = 150;
 const PAGE = 150;
-// The drug and effect tables open at 20 rows. A drug can be flagged for hundreds,
+// The drug and event tables open at 20 rows. A drug can be flagged for hundreds,
 // and the point of the view is the shape of the list, not its tail.
-const BPAGE = 20, STEPS = [50, 100];
+const BPAGE = 20, STEPS = [25, 100];
 const $ = id => document.getElementById(id);
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const n0 = v => v.toLocaleString();
@@ -570,7 +570,7 @@ function rowHTML(i, kind, mx){
   const name = kind === 'event' ? XE[p[1]] : XD[p[0]];
   const w = Math.max(4, 100 * Math.log10(p[3] + 1) / mx);
   const rk = kind === 'event' ? rankD[i] : rankE[i];
-  const of = kind === 'event' ? 'for this drug' : 'for this effect';
+  const of = kind === 'event' ? 'for this drug' : 'for this event';
   const to = kind === 'event' ? `data-event="${p[1]}"` : `data-drug="${p[0]}"`;
   return `<div class="r click ${p[5] ? 'yes' : ''}" ${to}>
     <div class="nm">${esc(name)}</div>
@@ -595,7 +595,7 @@ function renderSide(){
   }
   hits.sort((a, b) => (cf[b] - cf[a]) || (idx[b].length - idx[a].length)
                       || (names[a] < names[b] ? -1 : 1));
-  const word = mode === 'drug' ? 'drugs' : 'effects';
+  const word = mode === 'drug' ? 'drugs' : 'events';
   const conf = filt === 'conf';
   const pool = conf ? (mode === 'drug' ? nConfDrug : nConfEvent) : names.length;
   $('count').textContent = (hits.length === pool ? n0(pool) : `${n0(hits.length)} of ${n0(pool)}`)
@@ -622,7 +622,7 @@ function renderDetail(){
   ix = order(ix, bsort);
   $('dname').textContent = names[sel];
   $('dmeta').innerHTML = isDrug
-    ? `${n0(tot)} effects flagged &middot; ${cf} later reached the label`
+    ? `${n0(tot)} events flagged &middot; ${cf} later reached the label`
     : `flagged for ${n0(tot)} drugs &middot; ${cf} later reached a label`;
   const kind = isDrug ? 'event' : 'drug';
   const head = `<div class="r hd">`
@@ -705,7 +705,7 @@ function render(){
     readout('psortby', psort, PAIRNAMES);
     renderPairs(); return;
   }
-  $('q').placeholder = mode === 'drug' ? 'Search drugs…' : 'Search effects…';
+  $('q').placeholder = mode === 'drug' ? 'Search drugs…' : 'Search events…';
   readout('bsortby', bsort, mode === 'drug' ? DRUGNAMES : EVENTNAMES);
   renderSide();
   renderDetail();
@@ -723,7 +723,7 @@ function readout(id, st, names){
     : 'click a column heading to sort';
 }
 
-// The name column is 'Event' in drug mode and 'Drug' in effect mode, so a sort on
+// The name column is 'Event' in drug mode and 'Drug' in event mode, so a sort on
 // it has to follow the move across - otherwise the heading you clicked is no longer
 // the one the list is sorted by.
 function setMode(m){
@@ -776,7 +776,7 @@ $('pq').addEventListener('input', () => {
   pqt = setTimeout(() => { pshown = PAGE; renderPairs(); }, 120);
 });
 
-// Open on a drug small enough to see whole: every flagged effect fits on one screen,
+// Open on a drug small enough to see whole: every flagged event fits on one screen,
 // and the ones that reached the label are plainly not the strongest.
 selD = XD.findIndex((n, i) => byDrug[i].length <= 14 && confDrug[i] >= 4);
 if (selD < 0) selD = 0;

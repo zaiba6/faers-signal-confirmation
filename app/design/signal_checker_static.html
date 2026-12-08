@@ -233,8 +233,8 @@
       <div class="cap">so nearly everything flagged comes to nothing
         <button class="i" onclick="pop('p1')">i</button></div>
       <div class="pop" id="p1"><b>Why so few?</b> A flag only means the pair appears unusually often in
-        voluntary reports. Most of those have an ordinary explanation — the illness itself, another drug,
-        a wave of reports after a news story. The label only changes when the evidence holds up.</div>
+        voluntary reports. Most have an ordinary explanation. The illness itself, another drug, a wave of reports
+        after a news story. The label only changes when the evidence holds up.</div>
     </div>
   </div>
 
@@ -247,11 +247,9 @@
   <div class="eyebrow">The data</div>
   <h2>Steady flagging, falling confirmation</h2>
   <p class="sub">A pair counts as flagged when it has at least three reports and appears more often than
-    expected. Bars are how many were flagged that year; the figure above each is the share that later
-    reached a label change.<button class="i" onclick="pop('p2')">i</button></p>
-  <div class="pop" id="p2"><b>Is this just missing recent records?</b> No — it was checked. The drop shows
-    up at twelve months after flagging, a point that closed years ago and can't still be waiting on
-    paperwork. It's a real change over time.</div>
+    expected. Bars are how many were flagged that year. The figure above each bar is the share that later reached a label change.<button class="i" onclick="pop('p2')">i</button></p>
+  <div class="pop" id="p2"><b>Is this just missing recent records?</b> No. It was checked. The drop shows up at twelve months after flagging, a point that closed years ago and
+  cannot still be waiting on paperwork. It is a real change over time.</div>
 
   <div class="chart">
     <div class="cb"><span>0.81%</span><i class="" style="height:96%"></i><b>2016</b></div>
@@ -274,13 +272,11 @@
   <h2>Browse every flagged pair</h2>
   <p class="sub">All 241,427 flagged drug–effect pairs: 1,755 drugs, 13,494 effects,
     964 of which the FDA later wrote into a label. Start from a drug, from an effect, or from the
-    pairs themselves — and click any row to follow it the other
-    way.<button class="i" onclick="pop('p4')">i</button></p>
+    pairs themselves. Click any row to follow it the other way.<button class="i" onclick="pop('p4')">i</button></p>
   <div class="pop" id="p4"><b>What a row is.</b> One drug, one effect, and the quarter the pair first
-    crossed the flagging rule — at least three reports with the lower end of its reporting-odds interval
-    above 1. <b>Green</b> means a safety labelling change named that effect for that drug within the next
-    three years. In the drug and effect views the bar is the strength of the signal at flagging; the rank
-    beside every row is where it sits when the signal statistic alone does the ordering. Those ranks
+    crossed the flagging rule. That rule is three reports or more, with the lower end of the reporting-odds
+    interval above 1. <b>Green</b> means a safety labelling change named that effect for that drug within the next
+    three years. In the drug and effect views, the bar is the strength of the signal at flagging. The rank beside each row is where it sits when the signal statistic alone does the ordering. Those ranks
     are the thing to look at: the confirmed ones are often a long way down.</div>
 
   <div class="tabs" id="xtabs">
@@ -326,16 +322,16 @@
 
   <div class="banner" style="background:var(--tealsoft);border-color:#cde6e0;color:#1d4d46">
     <b>Look at the rank column.</b> With the label changes pulled to the top, their place in the
-    signal ordering is the thing worth seeing &mdash; often a long way down. If signal strength alone told
-    you what mattered, there would be no project here.</div>
+    signal ordering is the thing worth seeing. It is often a long way down. If signal strength alone told you
+    what mattered, there would be no project here.</div>
 </section>
 
 <!-- ───────────────── works ───────────────── -->
 <section id="works">
   <div class="eyebrow">Does it work?</div>
   <h2>Tested once, on years it had never seen</h2>
-  <p class="sub">The model learned from 2016–2019 and was tested on late 2022 and early 2023 — 27,690
-    flagged pairs holding 52 real ones. No second attempt.<button class="i" onclick="pop('p3')">i</button></p>
+  <p class="sub">The model learned from 2016–2019 and was tested on late 2022 and early 2023. That window holds 27,690
+  flagged pairs and 52 real ones. No second attempt.<button class="i" onclick="pop('p3')">i</button></p>
   <div class="pop" id="p3"><b>Why that matters.</b> Testing on a later stretch of time, kept sealed until
     the end, is the closest you can get to asking how it would do tomorrow. Testing on a random slice of
     the same years would let it learn from the future.</div>
@@ -363,11 +359,10 @@
   </div>
 
   <div class="banner" style="background:var(--coralsoft);border-color:#f0d3c6;color:#7a3b22">
-    <b>The honest headline.</b> The first real signal sits at number 112, so a reviewer who stopped at a
-    hundred would have found nothing. That is not the verdict it looks like: with 52 confirmations among
-    27,690 pairs, a model ranking exactly this well returns an empty first hundred about four times in ten.
-    The window is too thin to judge a shortlist of that size. What it can show: by 250 the list holds 4
-    confirmations, eight times what picking at random gives, and by 1,000 it holds 13 — a quarter of every
+    <b>The honest headline.</b> The first real signal sits at number 112. A reviewer who stopped at a hundred
+    would have found nothing. But 52 confirmations in 27,690 pairs is thin. At this model's ranking, an
+    empty first hundred comes up four times in ten. A list that short cannot be judged. Read 250 and you
+    find 4, eight times what random picking gives. Read 1,000 and you find 13, a quarter of every
     confirmation in the window.</div>
 </section>
 
@@ -395,10 +390,9 @@
   </div>
 
   <div class="banner" style="margin-top:26px"><b>There is no probability column, on purpose.</b>
-    The scores are not calibrated, so a “61% chance” beside a real drug name would be invented.
-    What the model makes is an order; the file carries the order and nothing more. The first rows of
-    the file say so, and say that the top 100 contained none of the 52 — and that at this base rate an
-    empty hundred is roughly what chance alone would hand you.</div>
+    The scores are not calibrated, so a “61% chance” beside a real drug name would be invented. The model makes
+    an order. The file carries that order and nothing else. Its first rows say so, and record that the top
+    100 held none of the 52.</div>
 </section>
 
 <!-- ───────────────── limits ───────────────── -->
@@ -419,27 +413,25 @@
 
     <div class="li"><h3>Reports are voluntary and uneven<button class="i" onclick="pop('l3')">i</button></h3>
       <p>News coverage, lawsuits and reminders all move report counts, and none of that is about the drug.</p>
-      <div class="pop" id="l3">Pairs whose reports arrive in one big burst are excluded for this reason —
-        they aren't independent observations, and they make the signal look stronger than it is.</div></div>
+      <div class="pop" id="l3">Pairs whose reports arrive in one big burst are excluded for this reason. They aren't independent
+      observations, and they make the signal look stronger than it is.</div></div>
 
     <div class="li"><h3>Finding the label changes is imperfect<button class="i" onclick="pop('l4')">i</button></h3>
-      <p>A change is spotted when the label names the side effect. Worded differently, it gets missed —
-        roughly one in three.</p>
-      <div class="pop" id="l4">Two numbers, and only one of them is solid. When the matcher does fire it is
-        usually right: all 52 confirmations in the held-out window were checked by hand, one at a time, and
-        48 hold up — about 92%. What it MISSES is the weak number, roughly one in three, and that rests on a
-        small sample first judged by an AI pass. Twenty of those rows have since been re-read by hand, blind,
-        and the two that drive the figure both held. That is reassuring, not conclusive: seventy rows are
-        still AI-only and the whole estimate turns on two confirmed misses. It is labelled that way
+      <p>A change is spotted when the label names the side effect. Worded differently, it gets missed. That is roughly one in three.</p>
+      <div class="pop" id="l4">Two numbers, and only one of them is solid. When the matcher does fire it is usually right. All 52 confirmations in the held-out window were checked by
+      hand, one at a time, and 48 hold up, about 92%. What it MISSES is the weak number, roughly one in
+      three. That rests on a small sample first judged by an AI pass. Twenty of those rows have since been
+      re-read by hand, blind, and the two that drive the figure both held. That is reassuring, not
+      conclusive. Seventy rows are still AI-only, and the whole estimate turns on two confirmed misses. It is labelled that way
         everywhere it appears.</div></div>
 
     <div class="li"><h3>Some “new” effects were already on the label<button class="i" onclick="pop('l6')">i</button></h3>
-      <p>The check for what a label already said reads one product per ingredient — and on 19 of the 52 that
-        was a different product, sometimes a different route entirely.</p>
+      <p>The check for what a label already said reads one product per ingredient. On 19 of the 52 that was a
+      different product, sometimes a different route.</p>
       <div class="pop" id="l6">An eye drop was checked against an oral tablet's label, an IV sedative against
         a sublingual film's. So a pair whose effect was already documented can still enter the list and be
-        counted as newly confirmed. Of the 52, 10 turned out to be already labelled before the flag — and
-        that is a floor, not a count, because nothing in the data marks the rest.</div></div>
+        counted as newly confirmed. Of the 52, 10 turned out to be already labelled before the flag. That is a floor, not a count, because
+        nothing in the data marks the rest.</div></div>
 
     <div class="li"><h3>The scores are not probabilities<button class="i" onclick="pop('l5')">i</button></h3>
       <p>They put signals in order, nothing more. A score of 0.8 does not mean an 80% chance of anything.</p>
@@ -614,7 +606,7 @@ function renderSide(){
       ${cf[i] && !conf ? `<span class="badge">${cf[i]}</span>` : ''}</div>`;
   }).join('') || '<div class="empty">nothing matches</div>';
   if (hits.length > 400)
-    $('druglist').innerHTML += `<div class="empty">400 shown &mdash; keep typing to narrow it</div>`;
+    $('druglist').innerHTML += `<div class="empty">400 shown. Keep typing to narrow it.</div>`;
 }
 
 function renderDetail(){

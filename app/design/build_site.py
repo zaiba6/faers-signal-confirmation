@@ -131,6 +131,10 @@ HTML = """<!doctype html>
   .dhead .m{font-size:15px;color:var(--mute)}
   .dhead .sortby{margin-left:auto;font-size:14px;color:var(--mute)}
   .ptools .sortby{font-size:14px;color:var(--mute)}
+  .sortby b{font-weight:620;color:var(--body)}
+  .sortby button{border:none;background:none;font:inherit;color:var(--teal);
+      cursor:pointer;padding:0 0 0 8px;text-decoration:underline}
+  .r.hd [data-sk].on2{color:var(--body)}
   .list{background:var(--card);border:1px solid var(--line);border-radius:15px;
         overflow:hidden;box-shadow:var(--shadow)}
   .r{display:flex;align-items:center;gap:16px;padding:13px 22px;border-top:1px solid var(--line2)}
@@ -314,7 +318,7 @@ HTML = """<!doctype html>
 
     <div>
       <div class="dhead"><h3 id="dname">&mdash;</h3><span class="m" id="dmeta"></span>
-        <span class="sortby">click a column heading to sort</span></div>
+        <span class="sortby" id="bsortby"></span></div>
       <div class="list" id="list"></div>
     </div>
   </div>
@@ -323,7 +327,7 @@ HTML = """<!doctype html>
     <div class="ptools">
       <div class="search"><span class="mg">&#9906;</span>
         <input id="pq" placeholder="Search any drug or effect&hellip;"></div>
-      <span class="sortby">click a column heading to sort</span>
+      <span class="sortby" id="psortby"></span>
     </div>
     <div class="dhead" style="margin-top:20px"><h3 id="pname">All flagged pairs</h3>
       <span class="m" id="pmeta"></span></div>
@@ -502,8 +506,11 @@ byEvent.forEach(ix => ix.forEach((i, k) => rankE[i] = k + 1));
 const nConfDrug = confDrug.filter(c => c).length, nConfEvent = confEvent.filter(c => c).length;
 
 let mode = 'drug', filt = 'all';
-// one sort per pane. d = -1 puts the largest first, d = 1 the smallest.
-let bsort = {k: 'outcome', d: -1}, psort = {k: 'outcome', d: -1};
+// One sort per pane, held as a stack: the first entry decides the order and the
+// rest break its ties, so clicking a second heading keeps the first one's work.
+// d = -1 puts the largest first, d = 1 the smallest.
+const MAXKEYS = 3;
+let bsort = [{k: 'outcome', d: -1}], psort = [{k: 'outcome', d: -1}];
 let selD = 0, selE = 0, shown = 150, pshown = 150;
 const PAGE = 150;
 const $ = id => document.getElementById(id);
@@ -513,39 +520,65 @@ const n0 = v => v.toLocaleString();
 // XD and XE are themselves alphabetical, so sorting by name is an integer sort on
 // the index, and never a localeCompare across a quarter of a million rows.
 const KEYVAL = {
-  drug:    i => XP[i][0],
-  event:   i => XP[i][1],
+  drug:    i => XP[i][0],        // XD is alphabetical, so the index sorts by name
+  event:   i => XP[i][1],        // and so is XE
   reports: i => XP[i][2],
+  signal:  i => XP[i][3],
   quarter: i => XP[i][4],
+  outcome: i => XP[i][5],
+  rank:    i => -i,              // #1 is the strongest signal, so rank runs with -i
 };
-// `ix` always arrives in signal order (XP is ror_lcl descending), which is also
-// rank order, so those two keys are a reverse at most and the outcome key is a
-// stable partition. Only the rest pay for a real sort. JS sort is stable, so ties
-// keep signal order.
+// `ix` always arrives in signal order (XP is ror_lcl descending), so a lone signal
+// or rank key is a reverse at most and a lone outcome key is a two-bucket split.
+// Those two shortcuts matter: renderPairs runs on every keystroke over as many as
+// 241,427 rows. Anything stacked pays for one real sort, on a click, not a keypress.
 function order(ix, st){
-  if (st.k === 'signal' || st.k === 'rank'){
-    const asIs = st.k === 'rank' ? st.d === 1 : st.d === -1;
-    return asIs ? ix : ix.slice().reverse();
+  if (!st.length) return ix;
+  if (st.length === 1){
+    const {k, d} = st[0];
+    if (k === 'signal' || k === 'rank'){
+      const asIs = k === 'rank' ? d === 1 : d === -1;
+      return asIs ? ix : ix.slice().reverse();
+    }
+    if (k === 'outcome'){
+      const a = [], b = [];
+      for (const i of ix) (XP[i][5] ? a : b).push(i);
+      return d === -1 ? a.concat(b) : b.concat(a);
+    }
   }
-  if (st.k === 'outcome'){
-    const a = [], b = [];
-    for (const i of ix) (XP[i][5] ? a : b).push(i);
-    return st.d === -1 ? a.concat(b) : b.concat(a);
-  }
-  const f = KEYVAL[st.k];
-  return ix.slice().sort((p, q) => st.d * (f(p) - f(q)));
+  return ix.slice().sort((p, q) => {
+    for (const {k, d} of st){
+      const v = d * (KEYVAL[k](p) - KEYVAL[k](q));
+      if (v) return v;
+    }
+    return p - q;                // last resort: the cohort's own signal order
+  });
 }
 
-const ARROW = d => d === 1 ? ' \u2191' : ' \u2193';
+const ARROW = d => d === 1 ? '\u2191' : '\u2193';
+const SUP = ['', '\u00b9', '\u00b2', '\u00b3'];
 function th(st, k, label, cls){
-  const on = st.k === k;
-  return `<div class="${cls} ${on ? 'on' : ''}" data-sk="${k}">${label}${on ? ARROW(st.d) : ''}</div>`;
+  const at = st.findIndex(e => e.k === k);
+  const mark = at < 0 ? ''
+    : ` ${ARROW(st[at].d)}${st.length > 1 ? SUP[at + 1] : ''}`;
+  return `<div class="${cls} ${at === 0 ? 'on' : at > 0 ? 'on2' : ''}" `
+       + `data-sk="${k}">${label}${mark}</div>`;
 }
 // a fresh column opens the way people expect it to: names A-Z and ranks from #1,
 // everything else largest first.
 const ASC_FIRST = {drug: 1, event: 1, rank: 1};
+// Clicking the column that is already deciding the order reverses it. Clicking any
+// other heading makes it the decider and pushes the old one down to break its ties,
+// which is what "let the other column stay" means.
 function setSort(st, k){
-  if (st.k === k) st.d = -st.d; else { st.k = k; st.d = ASC_FIRST[k] || -1; }
+  const at = st.findIndex(e => e.k === k);
+  if (at === 0){ st[0].d = -st[0].d; return; }
+  const e = at > 0 ? st.splice(at, 1)[0] : {k, d: ASC_FIRST[k] || -1};
+  st.unshift(e);
+  st.length = Math.min(st.length, MAXKEYS);
+}
+function sortWords(st, names){
+  return st.map((e, n) => `${n ? 'then ' : ''}${names[e.k]} ${ARROW(e.d)}`).join(', ');
 }
 
 function rowHTML(i, kind, mx){
@@ -677,10 +710,26 @@ function render(){
     b.classList.toggle('on', b.dataset.mode === mode));
   document.querySelectorAll('[data-filt]').forEach(b =>
     b.classList.toggle('on', b.dataset.filt === filt));
-  if (pair){ renderPairs(); return; }
+  if (pair){
+    readout('psortby', psort, PAIRNAMES);
+    renderPairs(); return;
+  }
   $('q').placeholder = mode === 'drug' ? 'Search drugs\u2026' : 'Search effects\u2026';
+  readout('bsortby', bsort, mode === 'drug' ? DRUGNAMES : EVENTNAMES);
   renderSide();
   renderDetail();
+}
+
+const BASE = {reports: 'Reports', signal: 'Signal', outcome: 'Outcome', rank: 'Rank',
+              quarter: 'Flagged'};
+const DRUGNAMES = Object.assign({event: 'Effect'}, BASE);
+const EVENTNAMES = Object.assign({drug: 'Drug'}, BASE);
+const PAIRNAMES = Object.assign({drug: 'Drug', event: 'Effect'}, BASE);
+
+function readout(id, st, names){
+  $(id).innerHTML = st.length
+    ? `sorted by <b>${sortWords(st, names)}</b><button data-reset="1">reset</button>`
+    : 'click a column heading to sort';
 }
 
 // The name column is 'Effect' in drug mode and 'Drug' in effect mode, so a sort on
@@ -688,7 +737,8 @@ function render(){
 // the one the list is sorted by.
 function setMode(m){
   if (m !== mode && m !== 'pair' && mode !== 'pair'){
-    if (bsort.k === 'event' || bsort.k === 'drug') bsort.k = m === 'drug' ? 'event' : 'drug';
+    const want = m === 'drug' ? 'event' : 'drug';
+    for (const e of bsort) if (e.k === 'event' || e.k === 'drug') e.k = want;
   }
   mode = m; shown = PAGE; pshown = PAGE;
 }
@@ -703,6 +753,12 @@ document.getElementById('explore').addEventListener('click', e => {
   if (tab){ setMode(tab.dataset.mode); render(); return; }
   const f = t.closest('[data-filt]');
   if (f){ filt = f.dataset.filt; shown = PAGE; pshown = PAGE; render(); return; }
+  const rs = t.closest('[data-reset]');
+  if (rs){
+    const st = mode === 'pair' ? psort : bsort;
+    st.length = 0; st.push({k: 'outcome', d: -1});
+    shown = PAGE; pshown = PAGE; render(); return;
+  }
   const so = t.closest('[data-sk]');
   if (so){
     if (mode === 'pair'){ setSort(psort, so.dataset.sk); pshown = PAGE; }
@@ -719,7 +775,13 @@ document.getElementById('explore').addEventListener('click', e => {
   if (dg){ goDrug(+dg.dataset.drug); return; }
 });
 $('q').addEventListener('input', () => { renderSide(); });
-$('pq').addEventListener('input', () => { pshown = PAGE; renderPairs(); });
+// A one-character query still leaves ~235,000 pairs, and with three sort keys
+// stacked that is a real sort on every keystroke. Coalesce the bursts.
+let pqt = 0;
+$('pq').addEventListener('input', () => {
+  clearTimeout(pqt);
+  pqt = setTimeout(() => { pshown = PAGE; renderPairs(); }, 120);
+});
 
 // Open on a drug small enough to see whole: every flagged effect fits on one screen,
 // and the ones that reached the label are plainly not the strongest.

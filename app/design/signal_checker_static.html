@@ -492,8 +492,11 @@ let mode = 'drug', filt = 'all';
 // d = -1 puts the largest first, d = 1 the smallest.
 const MAXKEYS = 3;
 let bsort = [{k: 'outcome', d: -1}], psort = [{k: 'outcome', d: -1}];
-let selD = 0, selE = 0, shown = 150, pshown = 150;
+let selD = 0, selE = 0, shown = 20, pshown = 150;
 const PAGE = 150;
+// The drug and effect tables open at 20 rows. A drug can be flagged for hundreds,
+// and the point of the view is the shape of the list, not its tail.
+const BPAGE = 20, STEPS = [50, 100];
 const $ = id => document.getElementById(id);
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const n0 = v => v.toLocaleString();
@@ -623,7 +626,7 @@ function renderDetail(){
     : `flagged for ${n0(tot)} drugs &middot; ${cf} later reached a label`;
   const kind = isDrug ? 'event' : 'drug';
   const head = `<div class="r hd">`
-    + th(bsort, kind, isDrug ? 'Effect' : 'Drug', 'nm')
+    + th(bsort, kind, isDrug ? 'Event' : 'Drug', 'nm')
     + th(bsort, 'signal', 'Signal', 'tk')
     + th(bsort, 'reports', 'Reports', 'rt')
     + th(bsort, 'outcome', 'Outcome', 'st')
@@ -633,10 +636,17 @@ function renderDetail(){
   const page = ix.slice(0, shown);
   const mx = Math.max(...page.map(i => Math.log10(XP[i][3] + 1)));
   let html = head + page.map(i => rowHTML(i, kind, mx)).join('');
-  if (ix.length > page.length)
-    html += `<div class="more">showing ${n0(page.length)} of ${n0(ix.length)}
-      <button data-page="browse">Show ${n0(Math.min(PAGE, ix.length - page.length))} more</button></div>`;
+  if (ix.length > page.length) html += moreBar(page.length, ix.length);
   $('list').innerHTML = html;
+}
+
+// Steps, not a running "show more". At 20 rows the question is how much further you
+// want to go, and one click answers it. Sizes already passed are left out.
+function moreBar(n, tot){
+  const btns = STEPS.filter(s => s > n && s < tot)
+      .map(s => `<button data-show="${s}">Show ${n0(s)}</button>`).join('')
+    + `<button data-show="all">Show all ${n0(tot)}</button>`;
+  return `<div class="more">showing ${n0(n)} of ${n0(tot)}${btns}</div>`;
 }
 
 function pairIdx(){
@@ -658,7 +668,7 @@ function renderPairs(){
     + `${n0(ix.reduce((a, i) => a + XP[i][5], 0))} reached a label`;
   const head = `<div class="r hd">`
     + th(psort, 'drug', 'Drug', 'dg') + `<div class="ar"></div>`
-    + th(psort, 'event', 'Effect', 'dg')
+    + th(psort, 'event', 'Event', 'dg')
     + th(psort, 'reports', 'Reports', 'rt')
     + th(psort, 'quarter', 'Flagged', 'rt')
     + th(psort, 'rank', 'Rank', 'rk')
@@ -703,9 +713,9 @@ function render(){
 
 const BASE = {reports: 'Reports', signal: 'Signal', outcome: 'Outcome', rank: 'Rank',
               quarter: 'Flagged'};
-const DRUGNAMES = Object.assign({event: 'Effect'}, BASE);
+const DRUGNAMES = Object.assign({event: 'Event'}, BASE);
 const EVENTNAMES = Object.assign({drug: 'Drug'}, BASE);
-const PAIRNAMES = Object.assign({drug: 'Drug', event: 'Effect'}, BASE);
+const PAIRNAMES = Object.assign({drug: 'Drug', event: 'Event'}, BASE);
 
 function readout(id, st, names){
   $(id).innerHTML = st.length
@@ -713,7 +723,7 @@ function readout(id, st, names){
     : 'click a column heading to sort';
 }
 
-// The name column is 'Effect' in drug mode and 'Drug' in effect mode, so a sort on
+// The name column is 'Event' in drug mode and 'Drug' in effect mode, so a sort on
 // it has to follow the move across - otherwise the heading you clicked is no longer
 // the one the list is sorted by.
 function setMode(m){
@@ -721,7 +731,7 @@ function setMode(m){
     const want = m === 'drug' ? 'event' : 'drug';
     for (const e of bsort) if (e.k === 'event' || e.k === 'drug') e.k = want;
   }
-  mode = m; shown = PAGE; pshown = PAGE;
+  mode = m; shown = BPAGE; pshown = PAGE;
 }
 // following a row across to the other list drops the search box's text, because that
 // text was typed against the list you are leaving; picking inside the list keeps it.
@@ -733,21 +743,23 @@ document.getElementById('explore').addEventListener('click', e => {
   const tab = t.closest('[data-mode]');
   if (tab){ setMode(tab.dataset.mode); render(); return; }
   const f = t.closest('[data-filt]');
-  if (f){ filt = f.dataset.filt; shown = PAGE; pshown = PAGE; render(); return; }
+  if (f){ filt = f.dataset.filt; shown = BPAGE; pshown = PAGE; render(); return; }
   const rs = t.closest('[data-reset]');
   if (rs){
     const st = mode === 'pair' ? psort : bsort;
     st.length = 0; st.push({k: 'outcome', d: -1});
-    shown = PAGE; pshown = PAGE; render(); return;
+    shown = BPAGE; pshown = PAGE; render(); return;
   }
   const so = t.closest('[data-sk]');
   if (so){
     if (mode === 'pair'){ setSort(psort, so.dataset.sk); pshown = PAGE; }
-    else { setSort(bsort, so.dataset.sk); shown = PAGE; }
+    else { setSort(bsort, so.dataset.sk); shown = BPAGE; }
     render(); return;
   }
+  const sh = t.closest('[data-show]');
+  if (sh){ const v = sh.dataset.show; shown = v === 'all' ? 1e9 : +v; render(); return; }
   const pg = t.closest('[data-page]');
-  if (pg){ if (pg.dataset.page === 'pairs') pshown += PAGE; else shown += PAGE; render(); return; }
+  if (pg){ pshown += PAGE; render(); return; }
   // no element carrying one of these ever contains an element carrying the other,
   // so at most one of the two lookups can hit.
   const ev = t.closest('[data-event]');

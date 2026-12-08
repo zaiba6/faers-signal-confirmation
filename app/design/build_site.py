@@ -129,7 +129,8 @@ HTML = """<!doctype html>
   .dhead{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
   .dhead h3{font-size:22px}
   .dhead .m{font-size:15px;color:var(--mute)}
-  .dhead .sortby{margin-left:auto;display:flex;gap:7px}
+  .dhead .sortby{margin-left:auto;font-size:14px;color:var(--mute)}
+  .ptools .sortby{font-size:14px;color:var(--mute)}
   .list{background:var(--card);border:1px solid var(--line);border-radius:15px;
         overflow:hidden;box-shadow:var(--shadow)}
   .r{display:flex;align-items:center;gap:16px;padding:13px 22px;border-top:1px solid var(--line2)}
@@ -148,6 +149,12 @@ HTML = """<!doctype html>
   .dl-btn:hover{background:var(--tealdeep)}
   .r.hd{background:var(--paper);font-size:13.5px;font-weight:700;letter-spacing:.05em;
       text-transform:uppercase;color:var(--mute)}
+  .r.hd .tk{background:none;height:auto;border-radius:0}
+  .r.hd .nm,.r.hd .dg{font-size:13.5px;font-weight:700}
+  .r.hd [data-sk]{cursor:pointer;user-select:none;white-space:nowrap}
+  .r.hd [data-sk]:hover{color:var(--teal)}
+  .r.hd [data-sk].on{color:var(--ink)}
+  .r.hd .ar{visibility:hidden}
   .r .ev{flex:1;font-size:16px}
   .r.gap{color:var(--mute);font-style:italic}
   .legend{display:flex;gap:22px;margin-top:18px;font-size:15px;color:var(--body)}
@@ -307,10 +314,7 @@ HTML = """<!doctype html>
 
     <div>
       <div class="dhead"><h3 id="dname">&mdash;</h3><span class="m" id="dmeta"></span>
-        <span class="sortby">
-          <button class="ft on" data-sort="conf">Label changes first</button>
-          <button class="ft" data-sort="sig">Signal strength</button>
-        </span></div>
+        <span class="sortby">click a column heading to sort</span></div>
       <div class="list" id="list"></div>
     </div>
   </div>
@@ -319,8 +323,7 @@ HTML = """<!doctype html>
     <div class="ptools">
       <div class="search"><span class="mg">&#9906;</span>
         <input id="pq" placeholder="Search any drug or effect&hellip;"></div>
-      <button class="ft on" data-sort="conf">Label changes first</button>
-      <button class="ft" data-sort="sig">Signal strength</button>
+      <span class="sortby">click a column heading to sort</span>
     </div>
     <div class="dhead" style="margin-top:20px"><h3 id="pname">All flagged pairs</h3>
       <span class="m" id="pmeta"></span></div>
@@ -498,20 +501,51 @@ byDrug.forEach(ix => ix.forEach((i, k) => rankD[i] = k + 1));
 byEvent.forEach(ix => ix.forEach((i, k) => rankE[i] = k + 1));
 const nConfDrug = confDrug.filter(c => c).length, nConfEvent = confEvent.filter(c => c).length;
 
-let mode = 'drug', filt = 'all', sort = 'conf';
+let mode = 'drug', filt = 'all';
+// one sort per pane. d = -1 puts the largest first, d = 1 the smallest.
+let bsort = {k: 'outcome', d: -1}, psort = {k: 'outcome', d: -1};
 let selD = 0, selE = 0, shown = 150, pshown = 150;
 const PAGE = 150;
 const $ = id => document.getElementById(id);
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const n0 = v => v.toLocaleString();
 
-// confirmed first, then the rest — both already in signal order, so this is a
-// stable partition rather than a sort of a quarter-million rows.
-function order(ix){
-  if (sort !== 'conf') return ix;
-  const a = [], b = [];
-  for (const i of ix) (XP[i][5] ? a : b).push(i);
-  return a.concat(b);
+// XD and XE are themselves alphabetical, so sorting by name is an integer sort on
+// the index, and never a localeCompare across a quarter of a million rows.
+const KEYVAL = {
+  drug:    i => XP[i][0],
+  event:   i => XP[i][1],
+  reports: i => XP[i][2],
+  quarter: i => XP[i][4],
+};
+// `ix` always arrives in signal order (XP is ror_lcl descending), which is also
+// rank order, so those two keys are a reverse at most and the outcome key is a
+// stable partition. Only the rest pay for a real sort. JS sort is stable, so ties
+// keep signal order.
+function order(ix, st){
+  if (st.k === 'signal' || st.k === 'rank'){
+    const asIs = st.k === 'rank' ? st.d === 1 : st.d === -1;
+    return asIs ? ix : ix.slice().reverse();
+  }
+  if (st.k === 'outcome'){
+    const a = [], b = [];
+    for (const i of ix) (XP[i][5] ? a : b).push(i);
+    return st.d === -1 ? a.concat(b) : b.concat(a);
+  }
+  const f = KEYVAL[st.k];
+  return ix.slice().sort((p, q) => st.d * (f(p) - f(q)));
+}
+
+const ARROW = d => d === 1 ? ' \u2191' : ' \u2193';
+function th(st, k, label, cls){
+  const on = st.k === k;
+  return `<div class="${cls} ${on ? 'on' : ''}" data-sk="${k}">${label}${on ? ARROW(st.d) : ''}</div>`;
+}
+// a fresh column opens the way people expect it to: names A-Z and ranks from #1,
+// everything else largest first.
+const ASC_FIRST = {drug: 1, event: 1, rank: 1};
+function setSort(st, k){
+  if (st.k === k) st.d = -st.d; else { st.k = k; st.d = ASC_FIRST[k] || -1; }
 }
 
 function rowHTML(i, kind, mx){
@@ -568,16 +602,23 @@ function renderDetail(){
   let ix = (isDrug ? byDrug : byEvent)[sel];
   const tot = ix.length, cf = (isDrug ? confDrug : confEvent)[sel];
   if (filt === 'conf') ix = ix.filter(i => XP[i][5]);
-  ix = order(ix);
+  ix = order(ix, bsort);
   $('dname').textContent = names[sel];
   $('dmeta').innerHTML = isDrug
     ? `${n0(tot)} effects flagged &middot; ${cf} later reached the label`
     : `flagged for ${n0(tot)} drugs &middot; ${cf} later reached a label`;
-  if (!ix.length){ $('list').innerHTML = '<div class="empty">no label changes here</div>'; return; }
+  const kind = isDrug ? 'event' : 'drug';
+  const head = `<div class="r hd">`
+    + th(bsort, kind, isDrug ? 'Effect' : 'Drug', 'nm')
+    + th(bsort, 'signal', 'Signal', 'tk')
+    + th(bsort, 'reports', 'Reports', 'rt')
+    + th(bsort, 'outcome', 'Outcome', 'st')
+    + th(bsort, 'rank', 'Rank', 'rk') + `</div>`;
+  if (!ix.length){
+    $('list').innerHTML = head + '<div class="empty">no label changes here</div>'; return; }
   const page = ix.slice(0, shown);
   const mx = Math.max(...page.map(i => Math.log10(XP[i][3] + 1)));
-  const kind = isDrug ? 'event' : 'drug';
-  let html = page.map(i => rowHTML(i, kind, mx)).join('');
+  let html = head + page.map(i => rowHTML(i, kind, mx)).join('');
   if (ix.length > page.length)
     html += `<div class="more">showing ${n0(page.length)} of ${n0(ix.length)}
       <button data-page="browse">Show ${n0(Math.min(PAGE, ix.length - page.length))} more</button></div>`;
@@ -594,16 +635,24 @@ function pairIdx(){
     if (q){ const p = XP[i]; if (!XDL[p[0]].includes(q) && !XEL[p[1]].includes(q)) continue; }
     out.push(i);
   }
-  return order(out);
+  return order(out, psort);
 }
 
 function renderPairs(){
   const ix = pairIdx();
   $('pmeta').innerHTML = `${n0(ix.length)} pairs &middot; `
     + `${n0(ix.reduce((a, i) => a + XP[i][5], 0))} reached a label`;
-  if (!ix.length){ $('plist').innerHTML = '<div class="empty">nothing matches</div>'; return; }
+  const head = `<div class="r hd">`
+    + th(psort, 'drug', 'Drug', 'dg') + `<div class="ar"></div>`
+    + th(psort, 'event', 'Effect', 'dg')
+    + th(psort, 'reports', 'Reports', 'rt')
+    + th(psort, 'quarter', 'Flagged', 'rt')
+    + th(psort, 'rank', 'Rank', 'rk')
+    + th(psort, 'outcome', 'Outcome', 'st') + `</div>`;
+  if (!ix.length){
+    $('plist').innerHTML = head + '<div class="empty">nothing matches</div>'; return; }
   const page = ix.slice(0, pshown);
-  let html = page.map(i => {
+  let html = head + page.map(i => {
     const p = XP[i];
     return `<div class="r ${p[5] ? 'yes' : ''}">
       <div class="dg lk" data-drug="${p[0]}">${esc(XD[p[0]])}</div>
@@ -628,27 +677,38 @@ function render(){
     b.classList.toggle('on', b.dataset.mode === mode));
   document.querySelectorAll('[data-filt]').forEach(b =>
     b.classList.toggle('on', b.dataset.filt === filt));
-  document.querySelectorAll('[data-sort]').forEach(b =>
-    b.classList.toggle('on', b.dataset.sort === sort));
   if (pair){ renderPairs(); return; }
   $('q').placeholder = mode === 'drug' ? 'Search drugs\u2026' : 'Search effects\u2026';
   renderSide();
   renderDetail();
 }
 
+// The name column is 'Effect' in drug mode and 'Drug' in effect mode, so a sort on
+// it has to follow the move across - otherwise the heading you clicked is no longer
+// the one the list is sorted by.
+function setMode(m){
+  if (m !== mode && m !== 'pair' && mode !== 'pair'){
+    if (bsort.k === 'event' || bsort.k === 'drug') bsort.k = m === 'drug' ? 'event' : 'drug';
+  }
+  mode = m; shown = PAGE; pshown = PAGE;
+}
 // following a row across to the other list drops the search box's text, because that
 // text was typed against the list you are leaving; picking inside the list keeps it.
-function goDrug(i){ if (mode !== 'drug') $('q').value = ''; selD = i; mode = 'drug'; shown = PAGE; render(); }
-function goEvent(i){ if (mode !== 'event') $('q').value = ''; selE = i; mode = 'event'; shown = PAGE; render(); }
+function goDrug(i){ if (mode !== 'drug') $('q').value = ''; selD = i; setMode('drug'); render(); }
+function goEvent(i){ if (mode !== 'event') $('q').value = ''; selE = i; setMode('event'); render(); }
 
 document.getElementById('explore').addEventListener('click', e => {
   const t = e.target;
   const tab = t.closest('[data-mode]');
-  if (tab){ mode = tab.dataset.mode; shown = PAGE; pshown = PAGE; render(); return; }
+  if (tab){ setMode(tab.dataset.mode); render(); return; }
   const f = t.closest('[data-filt]');
   if (f){ filt = f.dataset.filt; shown = PAGE; pshown = PAGE; render(); return; }
-  const so = t.closest('[data-sort]');
-  if (so){ sort = so.dataset.sort; shown = PAGE; pshown = PAGE; render(); return; }
+  const so = t.closest('[data-sk]');
+  if (so){
+    if (mode === 'pair'){ setSort(psort, so.dataset.sk); pshown = PAGE; }
+    else { setSort(bsort, so.dataset.sk); shown = PAGE; }
+    render(); return;
+  }
   const pg = t.closest('[data-page]');
   if (pg){ if (pg.dataset.page === 'pairs') pshown += PAGE; else shown += PAGE; render(); return; }
   // no element carrying one of these ever contains an element carrying the other,
